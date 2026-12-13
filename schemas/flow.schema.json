@@ -1,0 +1,493 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/flow.schema.json",
+  "title": "Arcade state machine",
+  "description": "States are keyed by ID. Null screen IDs identify states without a dedicated screen. State IDs, screen IDs, input IDs, event IDs, and cue IDs are resolved by consumers.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "initial_state": {
+      "$ref": "common.schema.json#/definitions/Identifier"
+    },
+    "states": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/definitions/Identifier"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "boot",
+              "self_test",
+              "service_test",
+              "attract",
+              "coin_up",
+              "start",
+              "stage_intro",
+              "ready",
+              "gameplay",
+              "challenging_stage",
+              "life_lost",
+              "crash",
+              "round_clear",
+              "tally",
+              "game_over",
+              "high_score_entry",
+              "high_score_management",
+              "port_extension",
+              "other"
+            ]
+          },
+          "screen_id": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entry_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "per_frame_systems": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Identifier"
+            }
+          },
+          "exit_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "timers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "duration": {
+                  "$ref": "common.schema.json#/definitions/TimeValue"
+                },
+                "start_on": {
+                  "enum": [
+                    "entry",
+                    "action"
+                  ]
+                },
+                "repeat": {
+                  "type": "boolean"
+                },
+                "pause_while": {
+                  "$ref": "common.schema.json#/definitions/Condition"
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "id",
+                "duration",
+                "start_on",
+                "repeat",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "interruptible_by": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Identifier"
+            },
+            "uniqueItems": true
+          },
+          "transitions": {
+            "description": "Evaluate in ascending priority order. The first eligible transition wins. Priorities must be unique within a state.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priority": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "trigger": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "always",
+                            "entry",
+                            "frame"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "timer"
+                        },
+                        "timer_id": {
+                          "$ref": "common.schema.json#/definitions/Identifier"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "timer_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "event"
+                        },
+                        "event_id": {
+                          "$ref": "common.schema.json#/definitions/Identifier"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "event_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "input"
+                        },
+                        "input_id": {
+                          "$ref": "common.schema.json#/definitions/Identifier"
+                        },
+                        "edge": {
+                          "enum": [
+                            "pressed",
+                            "released",
+                            "held"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "input_id",
+                        "edge"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "condition"
+                        },
+                        "when": {
+                          "$ref": "common.schema.json#/definitions/Condition"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "when"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "guard": {
+                  "$ref": "common.schema.json#/definitions/Condition"
+                },
+                "target_state": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "side_effects": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Action"
+                  }
+                },
+                "audio_cues": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Identifier"
+                  }
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "priority",
+                "trigger",
+                "guard",
+                "target_state",
+                "side_effects",
+                "audio_cues",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reset_persistence_rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "$ref": "common.schema.json#/definitions/ResetScope"
+                },
+                "variables": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Identifier"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "operation": {
+                  "enum": [
+                    "reset",
+                    "preserve",
+                    "restore",
+                    "snapshot"
+                  ]
+                },
+                "value": {
+                  "$ref": "common.schema.json#/definitions/Scalar"
+                }
+              },
+              "required": [
+                "on",
+                "variables",
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          },
+          "attract_segment": {
+            "enum": [
+              "title",
+              "instructions",
+              "scoring",
+              "scripted_demo",
+              "high_score",
+              "other"
+            ]
+          },
+          "start_player_count": {
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "port_extension_kind": {
+            "enum": [
+              "coco_menu",
+              "options",
+              "keybinds",
+              "credits",
+              "debug_menu",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "screen_id",
+          "entry_actions",
+          "per_frame_systems",
+          "exit_actions",
+          "timers",
+          "interruptible_by",
+          "transitions",
+          "reset_persistence_rules",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "attract"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "attract_segment"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "start"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "start_player_count"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "port_extension"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "port_extension_kind"
+              ]
+            }
+          }
+        ]
+      },
+      "minProperties": 1
+    },
+    "attract_cycle": {
+      "type": "object",
+      "properties": {
+        "ordered_states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "state_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "measured_duration": {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "common.schema.json#/definitions/TimeValue"
+                      },
+                      {
+                        "properties": {
+                          "unit": {
+                            "const": "arcade_frames"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "state_id",
+              "measured_duration",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total_cycle_duration": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/definitions/TimeValue"
+                },
+                {
+                  "properties": {
+                    "unit": {
+                      "const": "arcade_frames"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "demo_sound_gating": {
+          "type": "object",
+          "properties": {
+            "enabled_when": {
+              "$ref": "common.schema.json#/definitions/Condition"
+            },
+            "applies_to": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "uniqueItems": true
+            },
+            "evidence": {
+              "$ref": "common.schema.json#/definitions/EvidenceRef"
+            }
+          },
+          "required": [
+            "enabled_when",
+            "applies_to",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ordered_states",
+        "total_cycle_duration",
+        "demo_sound_gating"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "initial_state",
+    "states",
+    "attract_cycle"
+  ],
+  "additionalProperties": false
+}

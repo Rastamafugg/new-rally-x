@@ -1,0 +1,3171 @@
+{
+  "schema": "arcade-extraction-v1",
+  "initial_state": "boot_self_test",
+  "states": {
+    "boot_self_test": {
+      "id": "boot_self_test",
+      "name": "Boot Self Test",
+      "category": "self_test",
+      "screen_id": "boot_self_test",
+      "entry_actions": [
+        {
+          "operation": "run_boot_checks",
+          "args": {}
+        }
+      ],
+      "per_frame_systems": [
+        "watchdog"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$38CC",
+              "$38DF"
+            ]
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "port_boot_menu_enabled",
+            "args": {}
+          },
+          "target_state": "coco_main_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "boot_checks_finished",
+            "args": {}
+          },
+          "target_state": "attract_title_cast",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$390B",
+              "$0573",
+              "$0586"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              761,
+              761
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [
+        {
+          "on": "boot",
+          "variables": [
+            "credits",
+            "scores",
+            "record_latch"
+          ],
+          "operation": "reset"
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$3800",
+          "$3967",
+          "$39B1",
+          "$39FA",
+          "$390B"
+        ],
+        "trace_run": "attract",
+        "frame_range": [
+          13,
+          761
+        ]
+      }
+    },
+    "service_test_mode": {
+      "id": "service_test_mode",
+      "name": "Service Test Mode",
+      "category": "service_test",
+      "screen_id": "service_test_mode",
+      "entry_actions": [
+        {
+          "operation": "select_interrupt_mode",
+          "args": {
+            "mode": {
+              "literal": 2
+            },
+            "vector": {
+              "literal": "$3FFE"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "watchdog",
+        "service_dip_display",
+        "service_inputs",
+        "service_sound",
+        "service_history"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "not": {
+              "predicate": "service_dip_active",
+              "args": {}
+            }
+          },
+          "target_state": "boot_self_test",
+          "side_effects": [
+            {
+              "operation": "run_flip_pattern_and_reset",
+              "args": {}
+            }
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$38E6",
+              "$3904",
+              "$390B"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "service_staff_credit_unlocked"
+          },
+          "guard": true,
+          "target_state": "service_staff_credit",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$3DDD",
+              "$3DF0",
+              "$3E0D"
+            ],
+            "trace_run": "service",
+            "frame_range": [
+              1055,
+              1055
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$3804",
+          "$38CC",
+          "$3A52",
+          "$3CA8"
+        ],
+        "trace_run": "service",
+        "frame_range": [
+          850,
+          850
+        ]
+      }
+    },
+    "service_staff_credit": {
+      "id": "service_staff_credit",
+      "name": "Service Staff Credit",
+      "category": "service_test",
+      "screen_id": "service_staff_credit",
+      "entry_actions": [
+        {
+          "operation": "display_staff_credit",
+          "args": {}
+        }
+      ],
+      "per_frame_systems": [
+        "watchdog",
+        "service_inputs"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "not": {
+              "predicate": "service_dip_active",
+              "args": {}
+            }
+          },
+          "target_state": "boot_self_test",
+          "side_effects": [
+            {
+              "operation": "run_flip_pattern_and_reset",
+              "args": {}
+            }
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$38E6",
+              "$3904",
+              "$390B"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$3DDD",
+          "$3DF0",
+          "$3E0D"
+        ],
+        "trace_run": "service",
+        "frame_range": [
+          1055,
+          1055
+        ]
+      }
+    },
+    "attract_title_cast": {
+      "id": "attract_title_cast",
+      "name": "Attract Title Cast",
+      "category": "attract",
+      "screen_id": "attract_title_cast",
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 1
+            },
+            "session": {
+              "literal": 0
+            }
+          }
+        },
+        {
+          "operation": "start_sequence",
+          "args": {
+            "sequence_id": {
+              "literal": "attract_title_reveal"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "watchdog",
+        "coin_poll",
+        "tile_reveal"
+      ],
+      "exit_actions": [],
+      "timers": [
+        {
+          "id": "attract_title_cast_elapsed",
+          "duration": {
+            "value": 759,
+            "unit": "arcade_frames"
+          },
+          "start_on": "entry",
+          "repeat": false,
+          "pause_while": false,
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0586",
+              "$0594",
+              "$06B9",
+              "$06D9"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              761,
+              1519
+            ]
+          }
+        }
+      ],
+      "interruptible_by": [
+        "coin_inserted",
+        "service_credit",
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "operator": "gt",
+            "left": {
+              "variable": "credits"
+            },
+            "right": {
+              "literal": 0
+            }
+          },
+          "target_state": "credit_push_start",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$1718",
+              "$1738",
+              "$075A"
+            ],
+            "trace_run": "credit",
+            "frame_range": [
+              862,
+              862
+            ],
+            "notes": "Trace interrupts title. Other attract phases share the credit check."
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_open"
+          },
+          "guard": true,
+          "target_state": "coco_main_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "timer",
+            "timer_id": "attract_title_cast_elapsed"
+          },
+          "guard": true,
+          "target_state": "attract_demo_setup",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0586",
+              "$0594",
+              "$06B9",
+              "$06D9"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              761,
+              1519
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$0586",
+          "$0594",
+          "$0719"
+        ],
+        "trace_run": "attract",
+        "frame_range": [
+          761,
+          1519
+        ]
+      },
+      "attract_segment": "title"
+    },
+    "attract_demo_setup": {
+      "id": "attract_demo_setup",
+      "name": "Attract Demo Setup",
+      "category": "attract",
+      "screen_id": "attract_demo_play",
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 3
+            },
+            "session": {
+              "literal": 0
+            }
+          }
+        },
+        {
+          "operation": "setup_demo_grid",
+          "args": {
+            "maze_id": {
+              "literal": "maze_0"
+            },
+            "steering_maze_id": {
+              "literal": "maze_4_demo"
+            },
+            "internal_round": {
+              "literal": 2
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "watchdog",
+        "coin_poll",
+        "stage_opponents"
+      ],
+      "exit_actions": [],
+      "timers": [
+        {
+          "id": "attract_demo_setup_elapsed",
+          "duration": {
+            "value": 202,
+            "unit": "arcade_frames"
+          },
+          "start_on": "entry",
+          "repeat": false,
+          "pause_while": false,
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$085E",
+              "$08BF",
+              "$090E",
+              "$0952",
+              "$0A92",
+              "$0C04"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              1520,
+              1721
+            ]
+          }
+        }
+      ],
+      "interruptible_by": [
+        "coin_inserted",
+        "service_credit",
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "operator": "gt",
+            "left": {
+              "variable": "credits"
+            },
+            "right": {
+              "literal": 0
+            }
+          },
+          "target_state": "credit_push_start",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$1718",
+              "$1738",
+              "$075A"
+            ],
+            "trace_run": "credit",
+            "frame_range": [
+              862,
+              862
+            ],
+            "notes": "Trace interrupts title. Other attract phases share the credit check."
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "timer",
+            "timer_id": "attract_demo_setup_elapsed"
+          },
+          "guard": true,
+          "target_state": "attract_demo_play",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$085E",
+              "$08BF",
+              "$090E",
+              "$0952",
+              "$0A92",
+              "$0C04"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              1520,
+              1721
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$08BF",
+          "$090E",
+          "$1379",
+          "$1391"
+        ],
+        "trace_run": "attract",
+        "frame_range": [
+          1520,
+          1721
+        ],
+        "notes": "Grid compares to page $30. Attract placement temporarily consults page $34."
+      },
+      "attract_segment": "scripted_demo"
+    },
+    "attract_demo_play": {
+      "id": "attract_demo_play",
+      "name": "Attract Demo Play",
+      "category": "attract",
+      "screen_id": "attract_demo_play",
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 0
+            },
+            "session": {
+              "literal": 0
+            }
+          }
+        },
+        {
+          "operation": "enable_demo_ai",
+          "args": {
+            "maze_id": {
+              "literal": "maze_4_demo"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "publish_scroll_sprites",
+        "integrate_actors",
+        "publish_radar",
+        "stream_maze_edges",
+        "dispatch_foreground_phase",
+        "sound",
+        "coin_poll"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "coin_inserted",
+        "service_credit",
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "operator": "gt",
+            "left": {
+              "variable": "credits"
+            },
+            "right": {
+              "literal": 0
+            }
+          },
+          "target_state": "credit_push_start",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$1718",
+              "$1738",
+              "$075A"
+            ],
+            "trace_run": "credit",
+            "frame_range": [
+              862,
+              862
+            ],
+            "notes": "Trace interrupts title. Other attract phases share the credit check."
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "player_crash_enemy"
+          },
+          "guard": true,
+          "target_state": "attract_demo_crash",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0C04",
+              "$0C2C",
+              "$1DA2",
+              "$1DD7",
+              "$18C1"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              1722,
+              3241
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "player_crash_rock"
+          },
+          "guard": true,
+          "target_state": "attract_demo_crash",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0C04",
+              "$0C2C",
+              "$1DA2",
+              "$1DD7",
+              "$18C1"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              1722,
+              3241
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "round_cleared"
+          },
+          "guard": true,
+          "target_state": "attract_title_cast",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1A96",
+              "$073D"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$0C04",
+          "$0C4B",
+          "$1DA2",
+          "$1DD4"
+        ],
+        "trace_run": "attract",
+        "frame_range": [
+          1722,
+          3241
+        ],
+        "notes": "Autonomous steering and smoke assistance."
+      },
+      "attract_segment": "scripted_demo"
+    },
+    "attract_demo_crash": {
+      "id": "attract_demo_crash",
+      "name": "Attract Demo Crash",
+      "category": "attract",
+      "screen_id": "attract_demo_play",
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 3
+            },
+            "session": {
+              "literal": 0
+            }
+          }
+        },
+        {
+          "operation": "play_crash_sequence",
+          "args": {}
+        }
+      ],
+      "per_frame_systems": [
+        "watchdog",
+        "coin_poll"
+      ],
+      "exit_actions": [],
+      "timers": [
+        {
+          "id": "attract_demo_crash_elapsed",
+          "duration": {
+            "value": 120,
+            "unit": "arcade_frames"
+          },
+          "start_on": "entry",
+          "repeat": false,
+          "pause_while": false,
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$18C1",
+              "$073D",
+              "$0586"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              3242,
+              3361
+            ]
+          }
+        }
+      ],
+      "interruptible_by": [
+        "coin_inserted",
+        "service_credit",
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "operator": "gt",
+            "left": {
+              "variable": "credits"
+            },
+            "right": {
+              "literal": 0
+            }
+          },
+          "target_state": "credit_push_start",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$1718",
+              "$1738",
+              "$075A"
+            ],
+            "trace_run": "credit",
+            "frame_range": [
+              862,
+              862
+            ],
+            "notes": "Trace interrupts title. Other attract phases share the credit check."
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "timer",
+            "timer_id": "attract_demo_crash_elapsed"
+          },
+          "guard": true,
+          "target_state": "attract_title_cast",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$18C1",
+              "$073D",
+              "$0586"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              3242,
+              3361
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$18C1",
+          "$073D"
+        ],
+        "trace_run": "attract",
+        "frame_range": [
+          3242,
+          3361
+        ]
+      },
+      "attract_segment": "scripted_demo"
+    },
+    "credit_push_start": {
+      "id": "credit_push_start",
+      "name": "Credit Push Start",
+      "category": "coin_up",
+      "screen_id": "credit_push_start",
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 1
+            },
+            "session": {
+              "literal": 2
+            }
+          }
+        },
+        {
+          "operation": "show_credit_prompt",
+          "args": {}
+        }
+      ],
+      "per_frame_systems": [
+        "watchdog",
+        "coin_poll",
+        "start_buttons",
+        "start_lamps"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "event",
+            "event_id": "start_2p"
+          },
+          "guard": {
+            "operator": "ge",
+            "left": {
+              "variable": "credits"
+            },
+            "right": {
+              "literal": 2
+            }
+          },
+          "target_state": "game_join_start",
+          "side_effects": [
+            {
+              "operation": "consume_credits_and_select_sides",
+              "args": {
+                "count": {
+                  "literal": 2
+                }
+              }
+            }
+          ],
+          "audio_cues": [
+            "start_jingle"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0819",
+              "$0848"
+            ]
+          }
+        },
+        {
+          "priority": 11,
+          "trigger": {
+            "kind": "event",
+            "event_id": "start_1p"
+          },
+          "guard": {
+            "operator": "ge",
+            "left": {
+              "variable": "credits"
+            },
+            "right": {
+              "literal": 1
+            }
+          },
+          "target_state": "game_join_start",
+          "side_effects": [
+            {
+              "operation": "consume_credits_and_select_sides",
+              "args": {
+                "count": {
+                  "literal": 1
+                }
+              }
+            }
+          ],
+          "audio_cues": [
+            "start_jingle"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0819",
+              "$083B"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$075A",
+          "$0819",
+          "$084C"
+        ],
+        "trace_run": "credit",
+        "frame_range": [
+          862,
+          862
+        ]
+      }
+    },
+    "game_join_start": {
+      "id": "game_join_start",
+      "name": "Game Join Start",
+      "category": "other",
+      "screen_id": null,
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 3
+            },
+            "session": {
+              "literal": 2
+            }
+          }
+        },
+        {
+          "operation": "install_paid_irq",
+          "args": {
+            "vector": {
+              "literal": "$F7"
+            }
+          }
+        },
+        {
+          "operation": "initialize_participants",
+          "args": {}
+        }
+      ],
+      "per_frame_systems": [
+        "sound"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": true,
+          "target_state": "round_setup",
+          "side_effects": [
+            {
+              "operation": "advance_round",
+              "args": {}
+            }
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$085E",
+              "$08BF"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [
+        {
+          "on": "game",
+          "variables": [
+            "scores",
+            "lives",
+            "participant_mask",
+            "record_latch"
+          ],
+          "operation": "reset"
+        },
+        {
+          "on": "game",
+          "variables": [
+            "credits",
+            "high_score"
+          ],
+          "operation": "preserve"
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$085E",
+          "$0869",
+          "$08BF"
+        ],
+        "trace_run": "play",
+        "frame_range": [
+          931,
+          931
+        ]
+      }
+    },
+    "round_setup": {
+      "id": "round_setup",
+      "name": "Round Setup",
+      "category": "other",
+      "screen_id": "round_start",
+      "entry_actions": [
+        {
+          "operation": "initialize_round_or_restore_retry",
+          "args": {}
+        },
+        {
+          "operation": "show_round",
+          "args": {
+            "internal_round_offset": {
+              "literal": 1
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "build_maze_grid",
+        "place_rocks_and_flags"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "predicate": "round_setup_complete",
+                "args": {}
+              },
+              {
+                "operator": "bit_clear",
+                "left": {
+                  "variable": "internal_round"
+                },
+                "right": {
+                  "literal": 3
+                }
+              }
+            ]
+          },
+          "target_state": "challenging_stage_intro",
+          "side_effects": [],
+          "audio_cues": [
+            "challenge_intro"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0952",
+              "$09CA",
+              "$09D3"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "predicate": "round_setup_complete",
+                "args": {}
+              },
+              {
+                "not": {
+                  "operator": "bit_clear",
+                  "left": {
+                    "variable": "internal_round"
+                  },
+                  "right": {
+                    "literal": 3
+                  }
+                }
+              }
+            ]
+          },
+          "target_state": "round_start_jingle",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0952",
+              "$09CA",
+              "$0A92"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [
+        {
+          "on": "round",
+          "variables": [
+            "round_flag_count",
+            "flag_list",
+            "fuel",
+            "tier"
+          ],
+          "operation": "reset"
+        },
+        {
+          "on": "life",
+          "variables": [
+            "round_flag_count",
+            "remaining_flags",
+            "score"
+          ],
+          "operation": "preserve"
+        },
+        {
+          "on": "life",
+          "variables": [
+            "flag_ordinal",
+            "special_multiplier",
+            "fuel",
+            "tier"
+          ],
+          "operation": "reset"
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$08BF",
+          "$08E7",
+          "$0950",
+          "$0984"
+        ],
+        "trace_run": "play",
+        "frame_range": [
+          931,
+          1064
+        ]
+      }
+    },
+    "challenging_stage_intro": {
+      "id": "challenging_stage_intro",
+      "name": "Challenging Stage Intro",
+      "category": "stage_intro",
+      "screen_id": "challenging_stage_intro",
+      "entry_actions": [
+        {
+          "operation": "start_sequence",
+          "args": {
+            "sequence_id": {
+              "literal": "challenge_intro_sequence"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "tile_reveal",
+        "sound"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "intro_wait_and_audio_idle",
+            "args": {}
+          },
+          "target_state": "round_start_jingle",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0A85",
+              "$0A8B",
+              "$0A92"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$09CA",
+          "$09F0",
+          "$0A85",
+          "$0A90"
+        ],
+        "trace_run": "challenging",
+        "frame_range": [
+          1065,
+          1530
+        ],
+        "notes": "465 frames from intro branch to $0A92 in the seeded round-three run."
+      }
+    },
+    "round_start_jingle": {
+      "id": "round_start_jingle",
+      "name": "Round Start Jingle",
+      "category": "ready",
+      "screen_id": "round_start",
+      "entry_actions": [
+        {
+          "operation": "start_sequence",
+          "args": {
+            "sequence_id": {
+              "literal": "round_start_staging"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "stage_opponents",
+        "sound",
+        "grace_timer"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "predicate": "staging_finished",
+                "args": {}
+              },
+              {
+                "operator": "bit_clear",
+                "left": {
+                  "variable": "internal_round"
+                },
+                "right": {
+                  "literal": 3
+                }
+              }
+            ]
+          },
+          "target_state": "challenging_stage_play",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0AAE",
+              "$0C04",
+              "$0C27"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "predicate": "staging_finished",
+                "args": {}
+              },
+              {
+                "not": {
+                  "operator": "bit_clear",
+                  "left": {
+                    "variable": "internal_round"
+                  },
+                  "right": {
+                    "literal": 3
+                  }
+                }
+              }
+            ]
+          },
+          "target_state": "gameplay_normal",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0AAE",
+              "$0C04",
+              "$0C27"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$0A92",
+          "$0AAE",
+          "$0C04",
+          "$0C27"
+        ],
+        "trace_run": "play",
+        "frame_range": [
+          1064,
+          1234
+        ],
+        "notes": "First paid round takes 170 frames from $0A92 to activation. Later observed setups take 75. The game-join cue is requested earlier at $0869."
+      }
+    },
+    "gameplay_normal": {
+      "id": "gameplay_normal",
+      "name": "Gameplay Normal",
+      "category": "gameplay",
+      "screen_id": "gameplay_normal",
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 2
+            },
+            "session": {
+              "literal": 2
+            }
+          }
+        },
+        {
+          "operation": "request_audio",
+          "args": {
+            "cue_id": {
+              "literal": "normal_bgm"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "publish_scroll_sprites",
+        "integrate_actors",
+        "publish_radar",
+        "stream_maze_edges",
+        "dispatch_foreground_phase",
+        "sound",
+        "coin_poll",
+        "consume_fuel",
+        "collision_tests",
+        "advance_elapsed_tier"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "event",
+            "event_id": "player_crash_enemy"
+          },
+          "guard": true,
+          "target_state": "crash_life_lost",
+          "side_effects": [],
+          "audio_cues": [
+            "bang_crash"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$03BA",
+              "$18C1"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "event",
+            "event_id": "player_crash_rock"
+          },
+          "guard": true,
+          "target_state": "crash_life_lost",
+          "side_effects": [],
+          "audio_cues": [
+            "bang_crash"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$17C2",
+              "$1BAA"
+            ]
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "event",
+            "event_id": "round_cleared"
+          },
+          "guard": true,
+          "target_state": "round_clear_tally",
+          "side_effects": [],
+          "audio_cues": [
+            "round_clear"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1A96",
+              "$1AA1",
+              "$1AE9"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "flag_collected_lucky"
+          },
+          "guard": {
+            "operator": "lt",
+            "left": {
+              "variable": "round_flag_count"
+            },
+            "right": {
+              "literal": 10
+            }
+          },
+          "target_state": "lucky_flag_tally",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1E62",
+              "$1E70",
+              "$1E76",
+              "$1FA9"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$01F0",
+          "$0C04",
+          "$0C27",
+          "$0C4B"
+        ],
+        "ram_addresses": [
+          "$8020",
+          "$8021",
+          "$8022"
+        ],
+        "notes": "ISR mode 2, session 2. Foreground phases 0/2/4 steer, 1 runs opponent AI, 3 checks collisions, 5 publishes sprite assignment. Foreground phases can advance independently of vblank."
+      }
+    },
+    "challenging_stage_play": {
+      "id": "challenging_stage_play",
+      "name": "Challenging Stage Play",
+      "category": "challenging_stage",
+      "screen_id": "challenging_stage_play",
+      "entry_actions": [
+        {
+          "operation": "set_modes",
+          "args": {
+            "isr": {
+              "literal": 2
+            },
+            "session": {
+              "literal": 2
+            }
+          }
+        },
+        {
+          "operation": "request_audio",
+          "args": {
+            "cue_id": {
+              "literal": "challenging_bgm"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "publish_scroll_sprites",
+        "integrate_actors",
+        "publish_radar",
+        "stream_maze_edges",
+        "dispatch_foreground_phase",
+        "sound",
+        "coin_poll",
+        "consume_fuel",
+        "collision_tests",
+        "advance_elapsed_tier"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "event",
+            "event_id": "player_crash_enemy"
+          },
+          "guard": true,
+          "target_state": "crash_life_lost",
+          "side_effects": [],
+          "audio_cues": [
+            "bang_crash"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$03BA",
+              "$18C1"
+            ]
+          }
+        },
+        {
+          "priority": 5,
+          "trigger": {
+            "kind": "event",
+            "event_id": "player_crash_rock"
+          },
+          "guard": true,
+          "target_state": "crash_life_lost",
+          "side_effects": [],
+          "audio_cues": [
+            "bang_crash"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$17C2",
+              "$1BAA"
+            ]
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "event",
+            "event_id": "round_cleared"
+          },
+          "guard": true,
+          "target_state": "round_clear_tally",
+          "side_effects": [],
+          "audio_cues": [
+            "round_clear"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1A96",
+              "$1AA1",
+              "$1AE9"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "flag_collected_lucky"
+          },
+          "guard": {
+            "operator": "lt",
+            "left": {
+              "variable": "round_flag_count"
+            },
+            "right": {
+              "literal": 10
+            }
+          },
+          "target_state": "lucky_flag_tally",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1E62",
+              "$1E70",
+              "$1E76",
+              "$1FA9"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$01F0",
+          "$0C04",
+          "$0C27",
+          "$0C4B"
+        ],
+        "ram_addresses": [
+          "$8020",
+          "$8021",
+          "$8022"
+        ],
+        "notes": "ISR mode 2, session 2. Foreground phases 0/2/4 steer, 1 runs opponent AI, 3 checks collisions, 5 publishes sprite assignment. Foreground phases can advance independently of vblank."
+      }
+    },
+    "lucky_flag_tally": {
+      "id": "lucky_flag_tally",
+      "name": "Lucky Flag Tally",
+      "category": "tally",
+      "screen_id": "lucky_flag_tally",
+      "entry_actions": [
+        {
+          "operation": "set_isr_mode",
+          "args": {
+            "mode": {
+              "literal": 3
+            }
+          }
+        },
+        {
+          "operation": "snapshot_fuel",
+          "args": {}
+        },
+        {
+          "operation": "start_tally",
+          "args": {
+            "restore_fuel": {
+              "literal": true
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "fuel_score_transfer",
+        "sound"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "predicate": "lucky_fuel_restored",
+                "args": {}
+              },
+              {
+                "operator": "bit_clear",
+                "left": {
+                  "variable": "internal_round"
+                },
+                "right": {
+                  "literal": 3
+                }
+              }
+            ]
+          },
+          "target_state": "challenging_stage_play",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1E92",
+              "$1EA7"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "predicate": "lucky_fuel_restored",
+                "args": {}
+              },
+              {
+                "not": {
+                  "operator": "bit_clear",
+                  "left": {
+                    "variable": "internal_round"
+                  },
+                  "right": {
+                    "literal": 3
+                  }
+                }
+              }
+            ]
+          },
+          "target_state": "gameplay_normal",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1E92",
+              "$1EA7"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [
+        {
+          "on": "round",
+          "variables": [
+            "fuel_pair"
+          ],
+          "operation": "snapshot"
+        }
+      ],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1E6B",
+          "$1E92",
+          "$1EA7",
+          "$1FA9"
+        ],
+        "trace_run": "clear_and_lucky",
+        "frame_range": [
+          1255,
+          1587
+        ],
+        "notes": "Nonfinal paid pickup converts fuel, restores the saved pair and resets elapsed/empty/tier state."
+      }
+    },
+    "crash_life_lost": {
+      "id": "crash_life_lost",
+      "name": "Crash Life Lost",
+      "category": "life_lost",
+      "screen_id": "crash_life_lost",
+      "entry_actions": [
+        {
+          "operation": "set_isr_mode",
+          "args": {
+            "mode": {
+              "literal": 3
+            }
+          }
+        },
+        {
+          "operation": "hide_player",
+          "args": {}
+        },
+        {
+          "operation": "decrement_active_life",
+          "args": {}
+        }
+      ],
+      "per_frame_systems": [
+        "crash_presentation",
+        "sound"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "operator": "eq",
+            "left": {
+              "variable": "active_lives"
+            },
+            "right": {
+              "literal": 0
+            }
+          },
+          "target_state": "game_over",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$18E1",
+              "$1BC6",
+              "$1BCD"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "operator": "gt",
+            "left": {
+              "variable": "active_lives"
+            },
+            "right": {
+              "literal": 0
+            }
+          },
+          "target_state": "player_switch_or_retry",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$18E8",
+              "$1919",
+              "$1BC9"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$03BA",
+          "$18C1",
+          "$1BAA",
+          "$1960",
+          "$18E1"
+        ],
+        "trace_run": "play",
+        "frame_range": [
+          2238,
+          2238
+        ]
+      }
+    },
+    "round_clear_tally": {
+      "id": "round_clear_tally",
+      "name": "Round Clear Tally",
+      "category": "round_clear",
+      "screen_id": "round_clear_tally",
+      "entry_actions": [
+        {
+          "operation": "set_isr_mode",
+          "args": {
+            "mode": {
+              "literal": 3
+            }
+          }
+        },
+        {
+          "operation": "start_sequence",
+          "args": {
+            "sequence_id": {
+              "literal": "round_clear_sequence"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "fuel_score_transfer",
+        "sound"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "round_tally_finished",
+            "args": {}
+          },
+          "target_state": "round_setup",
+          "side_effects": [
+            {
+              "operation": "advance_round",
+              "args": {}
+            }
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1B0E",
+              "$1B1C",
+              "$08BF"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1A96",
+          "$1AE9",
+          "$1B0E",
+          "$1B1C"
+        ],
+        "trace_run": "clear_and_lucky",
+        "frame_range": [
+          1618,
+          2057
+        ],
+        "notes": "10th flag sets mode 3. Audio wait precedes countdown."
+      }
+    },
+    "player_switch_or_retry": {
+      "id": "player_switch_or_retry",
+      "name": "Player Switch Or Retry",
+      "category": "other",
+      "screen_id": null,
+      "entry_actions": [
+        {
+          "operation": "select_surviving_side",
+          "args": {}
+        },
+        {
+          "operation": "bind_active_player_rows",
+          "args": {}
+        },
+        {
+          "operation": "apply_cocktail_flip",
+          "args": {}
+        }
+      ],
+      "per_frame_systems": [],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 10,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "not": {
+                  "predicate": "has_surviving_side",
+                  "args": {}
+                }
+              },
+              {
+                "operator": "gt",
+                "left": {
+                  "variable": "credits"
+                },
+                "right": {
+                  "literal": 0
+                }
+              }
+            ]
+          },
+          "target_state": "credit_push_start",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1CFC",
+              "$1D06",
+              "$0573",
+              "$075A"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "has_surviving_side",
+            "args": {}
+          },
+          "target_state": "round_setup",
+          "side_effects": [
+            {
+              "operation": "select_retry_round_policy",
+              "args": {}
+            }
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$18E8",
+              "$191C",
+              "$1933",
+              "$1946",
+              "$08E7"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "not": {
+                  "predicate": "has_surviving_side",
+                  "args": {}
+                }
+              },
+              {
+                "operator": "eq",
+                "left": {
+                  "variable": "credits"
+                },
+                "right": {
+                  "literal": 0
+                }
+              }
+            ]
+          },
+          "target_state": "attract_title_cast",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1CFC",
+              "$1D06",
+              "$0573",
+              "$0586"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [
+        {
+          "on": "player",
+          "variables": [
+            "score",
+            "lives",
+            "round",
+            "remaining_flags",
+            "bonus_awards"
+          ],
+          "operation": "preserve"
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$18E8",
+          "$1919",
+          "$191C",
+          "$1933",
+          "$1946",
+          "$1CFC",
+          "$1D06"
+        ]
+      }
+    },
+    "game_over": {
+      "id": "game_over",
+      "name": "Game Over",
+      "category": "game_over",
+      "screen_id": "game_over",
+      "entry_actions": [
+        {
+          "operation": "start_sequence",
+          "args": {
+            "sequence_id": {
+              "literal": "game_over_sequence"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "sound",
+        "presentation_wait"
+      ],
+      "exit_actions": [],
+      "timers": [
+        {
+          "id": "game_over_elapsed",
+          "duration": {
+            "value": 159,
+            "unit": "arcade_frames"
+          },
+          "start_on": "entry",
+          "repeat": false,
+          "pause_while": false,
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1BCD",
+              "$1C5F",
+              "$1C66"
+            ],
+            "trace_run": "new_record",
+            "frame_range": [
+              2914,
+              3073
+            ]
+          }
+        }
+      ],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "timer",
+            "timer_id": "game_over_elapsed"
+          },
+          "guard": {
+            "operator": "eq",
+            "left": {
+              "variable": "record_latch"
+            },
+            "right": {
+              "literal": 1
+            }
+          },
+          "target_state": "new_record_celebration",
+          "side_effects": [],
+          "audio_cues": [
+            "new_record"
+          ],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1BCD",
+              "$1C5F",
+              "$1C66"
+            ],
+            "trace_run": "new_record",
+            "frame_range": [
+              2914,
+              3073
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "all": [
+              {
+                "operator": "eq",
+                "left": {
+                  "variable": "record_latch"
+                },
+                "right": {
+                  "literal": 0
+                }
+              },
+              {
+                "predicate": "game_over_wait_complete",
+                "args": {}
+              }
+            ]
+          },
+          "target_state": "player_switch_or_retry",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1C5F",
+              "$1CFC"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1BCD",
+          "$1C53",
+          "$1C5F"
+        ],
+        "trace_run": "new_record",
+        "frame_range": [
+          2914,
+          3072
+        ],
+        "notes": "Entry is the last-life branch at $1BCD. Game-over sprites are committed 96 frames later."
+      }
+    },
+    "new_record_celebration": {
+      "id": "new_record_celebration",
+      "name": "New Record Celebration",
+      "category": "high_score_entry",
+      "screen_id": "new_record_celebration",
+      "entry_actions": [
+        {
+          "operation": "start_sequence",
+          "args": {
+            "sequence_id": {
+              "literal": "new_record_sequence"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "sound",
+        "presentation_wait"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [
+        "service_mode_enabled"
+      ],
+      "transitions": [
+        {
+          "priority": 0,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "service_dip_active",
+            "args": {}
+          },
+          "target_state": "service_test_mode",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$045B",
+              "$0460",
+              "$3800"
+            ]
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "frame"
+          },
+          "guard": {
+            "predicate": "record_sequence_complete",
+            "args": {}
+          },
+          "target_state": "player_switch_or_retry",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1CA2",
+              "$1CEA",
+              "$1CFC"
+            ]
+          }
+        }
+      ],
+      "reset_persistence_rules": [
+        {
+          "on": "game",
+          "variables": [
+            "high_score"
+          ],
+          "operation": "preserve"
+        }
+      ],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1C66",
+          "$1C91",
+          "$1CEA"
+        ],
+        "trace_run": "new_record",
+        "frame_range": [
+          3073,
+          3073
+        ],
+        "notes": "Displays previous and new shared high score. There is no initials-input stage."
+      }
+    },
+    "coco_main_menu": {
+      "id": "coco_main_menu",
+      "name": "Main Menu",
+      "category": "port_extension",
+      "screen_id": "coco_main_menu",
+      "entry_actions": [
+        {
+          "operation": "open_menu",
+          "args": {
+            "screen_id": {
+              "literal": "coco_main_menu"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "menu_navigation"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_attract"
+          },
+          "guard": true,
+          "target_state": "attract_title_cast",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_play"
+          },
+          "guard": true,
+          "target_state": "game_join_start",
+          "side_effects": [
+            {
+              "operation": "select_port_participants",
+              "args": {}
+            }
+          ],
+          "audio_cues": [
+            "start_jingle"
+          ],
+          "evidence": {
+            "status": "port-extension"
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_open_options"
+          },
+          "guard": true,
+          "target_state": "coco_options_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_open_keybinds"
+          },
+          "guard": true,
+          "target_state": "coco_keybinds_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_open_high_score_table"
+          },
+          "guard": true,
+          "target_state": "coco_high_score_table",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        },
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_open_debug"
+          },
+          "guard": true,
+          "target_state": "coco_debug_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "port-extension"
+      },
+      "port_extension_kind": "coco_menu"
+    },
+    "coco_options_menu": {
+      "id": "coco_options_menu",
+      "name": "Options Menu",
+      "category": "port_extension",
+      "screen_id": "coco_options_menu",
+      "entry_actions": [
+        {
+          "operation": "open_menu",
+          "args": {
+            "screen_id": {
+              "literal": "coco_options_menu"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "menu_navigation"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_back"
+          },
+          "guard": true,
+          "target_state": "coco_main_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "port-extension"
+      },
+      "port_extension_kind": "options"
+    },
+    "coco_keybinds_menu": {
+      "id": "coco_keybinds_menu",
+      "name": "Keybinds Menu",
+      "category": "port_extension",
+      "screen_id": "coco_keybinds_menu",
+      "entry_actions": [
+        {
+          "operation": "open_menu",
+          "args": {
+            "screen_id": {
+              "literal": "coco_keybinds_menu"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "menu_navigation"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_back"
+          },
+          "guard": true,
+          "target_state": "coco_main_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "port-extension"
+      },
+      "port_extension_kind": "keybinds"
+    },
+    "coco_high_score_table": {
+      "id": "coco_high_score_table",
+      "name": "High Score Table",
+      "category": "port_extension",
+      "screen_id": "coco_high_score_table",
+      "entry_actions": [
+        {
+          "operation": "open_menu",
+          "args": {
+            "screen_id": {
+              "literal": "coco_high_score_table"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "menu_navigation"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_back"
+          },
+          "guard": true,
+          "target_state": "coco_main_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "port-extension"
+      },
+      "port_extension_kind": "other"
+    },
+    "coco_debug_menu": {
+      "id": "coco_debug_menu",
+      "name": "Debug Menu",
+      "category": "port_extension",
+      "screen_id": "coco_debug_menu",
+      "entry_actions": [
+        {
+          "operation": "open_menu",
+          "args": {
+            "screen_id": {
+              "literal": "coco_debug_menu"
+            }
+          }
+        }
+      ],
+      "per_frame_systems": [
+        "menu_navigation"
+      ],
+      "exit_actions": [],
+      "timers": [],
+      "interruptible_by": [],
+      "transitions": [
+        {
+          "priority": 20,
+          "trigger": {
+            "kind": "event",
+            "event_id": "menu_back"
+          },
+          "guard": true,
+          "target_state": "coco_main_menu",
+          "side_effects": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "port-extension"
+          }
+        }
+      ],
+      "reset_persistence_rules": [],
+      "evidence": {
+        "status": "port-extension"
+      },
+      "port_extension_kind": "debug_menu"
+    }
+  },
+  "attract_cycle": {
+    "ordered_states": [
+      {
+        "state_id": "attract_title_cast",
+        "measured_duration": {
+          "value": 759,
+          "unit": "arcade_frames"
+        },
+        "evidence": {
+          "status": "observed",
+          "rom_addresses": [
+            "$0586",
+            "$0594",
+            "$06B9",
+            "$06D9"
+          ],
+          "trace_run": "attract",
+          "frame_range": [
+            761,
+            1519
+          ]
+        }
+      },
+      {
+        "state_id": "attract_demo_setup",
+        "measured_duration": {
+          "value": 202,
+          "unit": "arcade_frames"
+        },
+        "evidence": {
+          "status": "observed",
+          "rom_addresses": [
+            "$085E",
+            "$08BF",
+            "$090E",
+            "$0952",
+            "$0A92",
+            "$0C04"
+          ],
+          "trace_run": "attract",
+          "frame_range": [
+            1520,
+            1721
+          ]
+        }
+      },
+      {
+        "state_id": "attract_demo_play",
+        "measured_duration": {
+          "value": 1520,
+          "unit": "arcade_frames"
+        },
+        "evidence": {
+          "status": "observed",
+          "rom_addresses": [
+            "$0C04",
+            "$0C2C",
+            "$1DA2",
+            "$1DD7",
+            "$18C1"
+          ],
+          "trace_run": "attract",
+          "frame_range": [
+            1722,
+            3241
+          ]
+        }
+      },
+      {
+        "state_id": "attract_demo_crash",
+        "measured_duration": {
+          "value": 120,
+          "unit": "arcade_frames"
+        },
+        "evidence": {
+          "status": "observed",
+          "rom_addresses": [
+            "$18C1",
+            "$073D",
+            "$0586"
+          ],
+          "trace_run": "attract",
+          "frame_range": [
+            3242,
+            3361
+          ]
+        }
+      }
+    ],
+    "total_cycle_duration": {
+      "value": 2601,
+      "unit": "arcade_frames"
+    },
+    "demo_sound_gating": {
+      "enabled_when": {
+        "operator": "ne",
+        "left": {
+          "variable": "session_mode"
+        },
+        "right": {
+          "literal": 0
+        }
+      },
+      "applies_to": [
+        "normal_bgm",
+        "challenging_bgm",
+        "engine_tone",
+        "smoke",
+        "flag",
+        "special_flag",
+        "bang_crash",
+        "challenge_intro",
+        "extra_life",
+        "start_jingle",
+        "round_clear",
+        "fuel_tally_tick",
+        "low_fuel",
+        "new_record"
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$043F",
+          "$0442",
+          "$0448",
+          "$044B",
+          "$0C04",
+          "$0C17"
+        ],
+        "notes": "Uninterrupted attract cycle is 2,601 frames (42.92 seconds at MAME refresh). Demo session clears gameplay and presentation request bytes $89F4/$89F5 before the sound engine. Coin and service-credit requests are held in $89F6."
+      }
+    }
+  }
+}

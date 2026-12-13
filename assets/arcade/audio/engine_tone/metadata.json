@@ -1,0 +1,42 @@
+{
+  "artifacts": [
+    {
+      "bytes": 14305,
+      "path": "build/nrallyx-re/traces/audio/engine_tone/frames.tsv.gz",
+      "sha256": "8240260b4ed422f81e53b27a4981885de86bcd6f19b360522468b29ca6ee47c1"
+    },
+    {
+      "bytes": 112,
+      "path": "build/nrallyx-re/traces/audio/engine_tone/events.tsv.gz",
+      "sha256": "c0a4b2cd87ab8981a9ce415ba8e5cd9cbf6fbd48d5d4992eb1082577dd9668c6"
+    }
+  ],
+  "bonus_mask": 2,
+  "cue": "engine_tone",
+  "difficulty_mask": 0,
+  "frame_rate_hz": 60.6060606060606,
+  "frames": 1150,
+  "last_screen_frame": 1148,
+  "measurements": {
+    "bang_falling_edges": 0,
+    "bang_latch_fall_frames": [],
+    "bang_latch_high_frames": null,
+    "bang_latch_rise_frames": [],
+    "bang_rising_edges": 0,
+    "concurrent_music": true,
+    "cue_voice_mask": 1,
+    "first_wsg_active_frame": 901,
+    "last_wsg_active_frame": 1020,
+    "loop": null,
+    "measured_window_frames": 250,
+    "trigger_frame": 900,
+    "trigger_source": "request bit",
+    "voice_active_frame_counts": {
+      "1": 120,
+      "2": 250,
+      "3": 250
+    },
+    "wsg_span_frames": 120
+  },
+  "run_sha256": "d7249b1fa78a21724573de22d082a5630f63b973a99a6ab1f0bbe6556ca86767"
+}

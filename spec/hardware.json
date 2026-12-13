@@ -1,0 +1,1562 @@
+{
+  "schema": "arcade-extraction-v1",
+  "cpus": [
+    {
+      "id": "maincpu",
+      "model": "Zilog Z80",
+      "role": "main",
+      "clock": {
+        "numerator": 3072000,
+        "denominator": 1,
+        "hz": 3072000.0
+      },
+      "address_bits": 16,
+      "data_bits": 8,
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME listxml maincpu clock=3072000."
+      }
+    }
+  ],
+  "clocks": {
+    "cpu": {
+      "frequency": {
+        "numerator": 3072000,
+        "denominator": 1,
+        "hz": 3072000.0
+      },
+      "source": "MAME listxml",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME listxml"
+      }
+    },
+    "wsg": {
+      "frequency": {
+        "numerator": 96000,
+        "denominator": 1,
+        "hz": 96000.0
+      },
+      "source": "MAME listxml",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME listxml"
+      }
+    },
+    "arcade_refresh": {
+      "frequency": {
+        "numerator": 3030303,
+        "denominator": 50000,
+        "hz": 60.60606
+      },
+      "source": "MAME listxml exact printed decimal 60.606060 Hz",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME listxml exact printed decimal 60.606060 Hz"
+      }
+    },
+    "measured_arcade_refresh": {
+      "frequency": {
+        "numerator": 2000,
+        "denominator": 33,
+        "hz": 60.60606060606061
+      },
+      "source": "dynamic-probe-report.json frame_rate_hz; unrounded board cadence",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "dynamic-probe-report.json frame_rate_hz; unrounded board cadence"
+      }
+    }
+  },
+  "refresh_rate": {
+    "numerator": 3030303,
+    "denominator": 50000,
+    "hz": 60.60606
+  },
+  "memory_map": [
+    {
+      "id": "program_rom",
+      "name": "program rom",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$0000",
+        "end": "$3FFF"
+      },
+      "kind": "rom",
+      "access": "read",
+      "description": "Split-loaded 16 KiB Z80 program; SHA-256 d6943e556fcd6ffc32bcc1cc4abbec2249c16a2059a3cdc0ba9c942dbb765d4c",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "hud_codes",
+      "name": "hud codes",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$8000",
+        "end": "$83FF"
+      },
+      "kind": "vram",
+      "access": "read_write",
+      "description": "HUD/radar tile codes; hidden columns carry game variables; six sprite packets at $8014-$801F.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "background_codes",
+      "name": "background codes",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$8400",
+        "end": "$87FF"
+      },
+      "kind": "vram",
+      "access": "read_write",
+      "description": "32x32 row-major background tile codes.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "hud_attributes",
+      "name": "hud attributes",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$8800",
+        "end": "$8BFF"
+      },
+      "kind": "attribute_ram",
+      "access": "read_write",
+      "description": "HUD attributes, sprite second bank, hidden pointer/audio RAM.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "background_attributes",
+      "name": "background attributes",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$8C00",
+        "end": "$8FFF"
+      },
+      "kind": "attribute_ram",
+      "access": "read_write",
+      "description": "Color bits 0..5; bit5 priority; flip bits6..7, hardware X flip inverted.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "work_ram",
+      "name": "work ram",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$9800",
+        "end": "$9FFF"
+      },
+      "kind": "work_ram",
+      "access": "read_write",
+      "description": "Runtime 56x32 cell grid at $9800-$9EFF; $9F00 edge sentinel; remaining allocation unresolved; service save area.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "io_window",
+      "name": "io window",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A000",
+        "end": "$A187"
+      },
+      "kind": "io",
+      "access": "read_write",
+      "description": "Read/write direction selects input ports, WSG, watchdog, scroll and output latches; holes are not RAM.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "p1_read",
+      "name": "p1 read",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A000",
+        "end": "$A000"
+      },
+      "kind": "io",
+      "access": "read",
+      "description": "P1 active-low input.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "radar_attributes",
+      "name": "radar attributes",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A000",
+        "end": "$A00F"
+      },
+      "kind": "io",
+      "access": "write",
+      "description": "Radar dot attributes; visible slots 4..15.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "p2_watchdog",
+      "name": "p2 watchdog",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A080",
+        "end": "$A080"
+      },
+      "kind": "io",
+      "access": "read_write",
+      "description": "Read P2; write resets watchdog.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "dsw_read",
+      "name": "dsw read",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A100",
+        "end": "$A100"
+      },
+      "kind": "io",
+      "access": "read",
+      "description": "DIP switches.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "wsg_registers",
+      "name": "wsg registers",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A100",
+        "end": "$A11F"
+      },
+      "kind": "io",
+      "access": "write",
+      "description": "Namco three-voice waveform generator low-nibble registers.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "scroll_x",
+      "name": "scroll x",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A130",
+        "end": "$A130"
+      },
+      "kind": "io",
+      "access": "write",
+      "description": "X=high byte of scroll accumulator $804C.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "scroll_y",
+      "name": "scroll y",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A140",
+        "end": "$A140"
+      },
+      "kind": "io",
+      "access": "write",
+      "description": "Y=negated high byte of $804E.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "nop_a170",
+      "name": "nop a170",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A170",
+        "end": "$A170"
+      },
+      "kind": "io",
+      "access": "write",
+      "description": "MAME no-op; board purpose and live writer unresolved.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "output_latches",
+      "name": "output latches",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$A180",
+        "end": "$A187"
+      },
+      "kind": "io",
+      "access": "write",
+      "description": "Bit0: bang falling edge, IRQ enable/ack, sound request (MAME no-op), flip, P1 lamp, P2 lamp, active-low lockout, coin meter.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    },
+    {
+      "id": "irq_vector_port_00",
+      "name": "irq vector port 00",
+      "cpu_id": "maincpu",
+      "range": {
+        "start": "$0000",
+        "end": "$0000"
+      },
+      "kind": "io",
+      "access": "write",
+      "description": "Z80 I/O space, not memory space: port $00 sets IM0 $F7 / service IM2 $FE vector and clears asserted line.",
+      "evidence": {
+        "status": "disassembled",
+        "notes": "MAME rallyx_map; z80-analysis.md hardware memory map."
+      }
+    }
+  ],
+  "video": {
+    "visible_resolution": {
+      "w": 288,
+      "h": 224,
+      "unit": "px"
+    },
+    "total_resolution": {
+      "w": 384,
+      "h": 264,
+      "unit": "px"
+    },
+    "orientation": {
+      "rotation_degrees": 0,
+      "flip_x": false,
+      "flip_y": false
+    },
+    "tilemaps": [
+      {
+        "id": "background",
+        "grid": {
+          "w": 32,
+          "h": 32,
+          "unit": "tiles"
+        },
+        "tile_size": {
+          "w": 8,
+          "h": 8,
+          "unit": "px"
+        },
+        "tile_memory_id": "background_codes",
+        "attribute_memory_id": "background_attributes",
+        "scroll_register_ids": [
+          "scroll_x",
+          "scroll_y"
+        ],
+        "wrap_x": true,
+        "wrap_y": true,
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$150C",
+            "$20E5"
+          ],
+          "notes": "Visible y=16..239; upright background x=0..223 and HUD x=224..287; flip swaps sides; MAME X alignment +3 px."
+        }
+      },
+      {
+        "id": "hud",
+        "grid": {
+          "w": 32,
+          "h": 32,
+          "unit": "tiles"
+        },
+        "tile_size": {
+          "w": 8,
+          "h": 8,
+          "unit": "px"
+        },
+        "tile_memory_id": "hud_codes",
+        "attribute_memory_id": "hud_attributes",
+        "scroll_register_ids": [],
+        "wrap_x": true,
+        "wrap_y": true,
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$150C",
+            "$20E5"
+          ],
+          "notes": "Visible y=16..239; upright background x=0..223 and HUD x=224..287; flip swaps sides; MAME X alignment +3 px."
+        }
+      }
+    ],
+    "scroll_registers": [
+      {
+        "id": "scroll_x",
+        "address": "$A130",
+        "access": "write",
+        "width_bits": 8,
+        "fields": [
+          {
+            "id": "scroll_x_value",
+            "name": "scroll x value",
+            "mask": "$FF",
+            "meaning": "high(mem16[$804C]); 3-pixel MAME tilemap alignment."
+          }
+        ]
+      },
+      {
+        "id": "scroll_y",
+        "address": "$A140",
+        "access": "write",
+        "width_bits": 8,
+        "fields": [
+          {
+            "id": "scroll_y_value",
+            "name": "scroll y value",
+            "mask": "$FF",
+            "meaning": "-high(mem16[$804E]) modulo256."
+          }
+        ]
+      }
+    ],
+    "sprite_hardware": [
+      {
+        "id": "sprites",
+        "memory_region_id": "hud_codes",
+        "max_sprites": 6,
+        "max_sprites_per_scanline": null,
+        "entry_bytes": 4,
+        "sprite_size": {
+          "w": 16,
+          "h": 16,
+          "unit": "px"
+        },
+        "fields": [
+          {
+            "id": "code",
+            "name": "code",
+            "mask": "$FC",
+            "meaning": "For even o=$14..$1E: code=mem[$8000+o]>>2.",
+            "byte_offset": 0
+          },
+          {
+            "id": "flip_x",
+            "name": "flip x",
+            "mask": "$01",
+            "meaning": "Sprite X flip.",
+            "byte_offset": 0
+          },
+          {
+            "id": "flip_y",
+            "name": "flip y",
+            "mask": "$02",
+            "meaning": "Sprite Y flip.",
+            "byte_offset": 0
+          },
+          {
+            "id": "x_low",
+            "name": "x low",
+            "mask": "$FF",
+            "meaning": "X=mem[$8001+o]+256*bit7(mem[$8801+o]).",
+            "byte_offset": 1
+          },
+          {
+            "id": "y",
+            "name": "y",
+            "mask": "$FF",
+            "meaning": "Second bank $8800+o; Y=241-mem[$8800+o].",
+            "byte_offset": 2
+          },
+          {
+            "id": "color",
+            "name": "color",
+            "mask": "$3F",
+            "meaning": "Second bank $8801+o; color=byte&$3F.",
+            "byte_offset": 3
+          },
+          {
+            "id": "x_high",
+            "name": "x high",
+            "mask": "$80",
+            "meaning": "Second bank $8801+o; ninth X bit.",
+            "byte_offset": 3
+          }
+        ],
+        "draw_order": "descending",
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$021E",
+            "$026B"
+          ],
+          "notes": "Two physically separate banks; byte offsets2/3 in logical packet denote $8800 bank. Scanline limitation unresolved."
+        }
+      }
+    ],
+    "radar_dot_hardware": {
+      "memory_region_id": "hud_codes",
+      "max_dots": 12,
+      "dot_size": {
+        "w": 4,
+        "h": 4,
+        "unit": "px"
+      },
+      "fields": [
+        {
+          "id": "x_low",
+          "name": "x low",
+          "mask": "$FF",
+          "meaning": "X=mem[$8034+i]+256*(1-bit0(attr)); i=0..11."
+        },
+        {
+          "id": "y",
+          "name": "y",
+          "mask": "$FF",
+          "meaning": "Y=253-mem[$8834+i]."
+        },
+        {
+          "id": "pattern",
+          "name": "pattern",
+          "mask": "$0E",
+          "meaning": "attr=mem[$A004+i]; pattern=((attr&$0E)>>1) XOR 7; graphics plus palette determine RGB."
+        }
+      ],
+      "registers": [
+        {
+          "id": "radar_attr_0",
+          "address": "$A004",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_0_value",
+              "name": "radar attr 0 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_1",
+          "address": "$A005",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_1_value",
+              "name": "radar attr 1 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_2",
+          "address": "$A006",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_2_value",
+              "name": "radar attr 2 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_3",
+          "address": "$A007",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_3_value",
+              "name": "radar attr 3 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_4",
+          "address": "$A008",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_4_value",
+              "name": "radar attr 4 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_5",
+          "address": "$A009",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_5_value",
+              "name": "radar attr 5 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_6",
+          "address": "$A00A",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_6_value",
+              "name": "radar attr 6 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_7",
+          "address": "$A00B",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_7_value",
+              "name": "radar attr 7 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_8",
+          "address": "$A00C",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_8_value",
+              "name": "radar attr 8 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_9",
+          "address": "$A00D",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_9_value",
+              "name": "radar attr 9 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_10",
+          "address": "$A00E",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_10_value",
+              "name": "radar attr 10 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        },
+        {
+          "id": "radar_attr_11",
+          "address": "$A00F",
+          "access": "write",
+          "width_bits": 8,
+          "fields": [
+            {
+              "id": "radar_attr_11_value",
+              "name": "radar attr 11 value",
+              "mask": "$0F",
+              "meaning": "Bit0 inverted ninth X bit; bits1..3 inverted pattern selector."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$02F4",
+          "$0369"
+        ]
+      }
+    },
+    "palette_pipeline": {
+      "palette_entries": 32,
+      "color_encoding": "RGB888; R/G weights33,71,151; B weights81,174; palette PROM bits R0..2 G3..5 B6..7. Lookup index=(color*4+2bpp_pixel); PROM&15; radar pens use separate indirect palette16..31.",
+      "provenance_assets": [
+        {
+          "path": "assets/arcade/proms.json",
+          "sha256": "686dc79c1ad8bf54231ae6e197b55a3b1d564392da4b29655a4ec9035135ad51"
+        }
+      ],
+      "stages": [
+        {
+          "id": "lookup",
+          "kind": "lookup",
+          "input": "64 color groups x4 pixel values",
+          "output": "nrx1-7.8p entry &15",
+          "path": "assets/arcade/proms.json",
+          "evidence": {
+            "status": "disassembled",
+            "notes": "Decoded color_lookup and MAME rallyx_palette."
+          }
+        },
+        {
+          "id": "palette",
+          "kind": "resistor_ladder",
+          "input": "nrx1-1.11n 32 bytes",
+          "output": "RGB using red/green [33,71,151], blue [81,174]",
+          "path": "assets/arcade/proms.json",
+          "evidence": {
+            "status": "disassembled",
+            "notes": "rom-manifest.json palette_weights_confirmed."
+          }
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "notes": "PROM pipeline from decoded artifacts; unused rx1-2.4n/rx1-3.7k are not color sources."
+      }
+    },
+    "evidence": {
+      "status": "disassembled",
+      "notes": "MAME rallyx hardware/video and local Z80 dossier; total raster384x264 from board timing."
+    }
+  },
+  "sound": {
+    "chips": [
+      {
+        "id": "namco_wsg",
+        "model": "Namco 3-voice WSG",
+        "clock": {
+          "numerator": 96000,
+          "denominator": 1,
+          "hz": 96000.0
+        },
+        "voices": 3,
+        "registers": [
+          {
+            "id": "wsg_00",
+            "address": "$A100",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_00_value",
+                "name": "wsg 00 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_01",
+            "address": "$A101",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_01_value",
+                "name": "wsg 01 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_02",
+            "address": "$A102",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_02_value",
+                "name": "wsg 02 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_03",
+            "address": "$A103",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_03_value",
+                "name": "wsg 03 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_04",
+            "address": "$A104",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_04_value",
+                "name": "wsg 04 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_05",
+            "address": "$A105",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_05_value",
+                "name": "wsg 05 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_06",
+            "address": "$A106",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_06_value",
+                "name": "wsg 06 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_07",
+            "address": "$A107",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_07_value",
+                "name": "wsg 07 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_08",
+            "address": "$A108",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_08_value",
+                "name": "wsg 08 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_09",
+            "address": "$A109",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_09_value",
+                "name": "wsg 09 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_0a",
+            "address": "$A10A",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_0a_value",
+                "name": "wsg 0a value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_0b",
+            "address": "$A10B",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_0b_value",
+                "name": "wsg 0b value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_0c",
+            "address": "$A10C",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_0c_value",
+                "name": "wsg 0c value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_0d",
+            "address": "$A10D",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_0d_value",
+                "name": "wsg 0d value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_0e",
+            "address": "$A10E",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_0e_value",
+                "name": "wsg 0e value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_0f",
+            "address": "$A10F",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_0f_value",
+                "name": "wsg 0f value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_10",
+            "address": "$A110",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_10_value",
+                "name": "wsg 10 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_11",
+            "address": "$A111",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_11_value",
+                "name": "wsg 11 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_12",
+            "address": "$A112",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_12_value",
+                "name": "wsg 12 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_13",
+            "address": "$A113",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_13_value",
+                "name": "wsg 13 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_14",
+            "address": "$A114",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_14_value",
+                "name": "wsg 14 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_15",
+            "address": "$A115",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_15_value",
+                "name": "wsg 15 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_16",
+            "address": "$A116",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_16_value",
+                "name": "wsg 16 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_17",
+            "address": "$A117",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_17_value",
+                "name": "wsg 17 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_18",
+            "address": "$A118",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_18_value",
+                "name": "wsg 18 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_19",
+            "address": "$A119",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_19_value",
+                "name": "wsg 19 value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_1a",
+            "address": "$A11A",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_1a_value",
+                "name": "wsg 1a value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_1b",
+            "address": "$A11B",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_1b_value",
+                "name": "wsg 1b value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_1c",
+            "address": "$A11C",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_1c_value",
+                "name": "wsg 1c value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_1d",
+            "address": "$A11D",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_1d_value",
+                "name": "wsg 1d value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_1e",
+            "address": "$A11E",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_1e_value",
+                "name": "wsg 1e value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          },
+          {
+            "id": "wsg_1f",
+            "address": "$A11F",
+            "access": "write",
+            "width_bits": 8,
+            "fields": [
+              {
+                "id": "wsg_1f_value",
+                "name": "wsg 1f value",
+                "mask": "$FF",
+                "meaning": "Low nibble only; waveform select low3 bits. See audio sound driver."
+              }
+            ]
+          }
+        ],
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$29BC",
+            "$2A01"
+          ]
+        }
+      }
+    ],
+    "discrete_channels": [
+      {
+        "id": "bang",
+        "kind": "sample",
+        "trigger_register_id": null,
+        "source": null,
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$28AB",
+            "$28BF"
+          ],
+          "notes": "$A180 bit0 falling edge; 128 measured edges. Sample duration unresolved with sound disabled."
+        }
+      }
+    ],
+    "evidence": {
+      "status": "disassembled",
+      "rom_addresses": [
+        "$2580"
+      ]
+    }
+  },
+  "input_ports": [
+    {
+      "id": "p1",
+      "address": "$A000",
+      "width_bits": 8,
+      "bits": [
+        {
+          "id": "p1_service_credit",
+          "name": "service_credit",
+          "mask": "$01",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p1_smoke",
+          "name": "smoke",
+          "mask": "$02",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p1_left",
+          "name": "left",
+          "mask": "$04",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p1_right",
+          "name": "right",
+          "mask": "$08",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p1_down",
+          "name": "down",
+          "mask": "$10",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p1_up",
+          "name": "up",
+          "mask": "$20",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p1_start",
+          "name": "start",
+          "mask": "$40",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p1_coin",
+          "name": "coin",
+          "mask": "$80",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "address": "$A080",
+      "width_bits": 8,
+      "bits": [
+        {
+          "id": "p2_cocktail",
+          "name": "cocktail",
+          "mask": "$01",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p2_smoke",
+          "name": "smoke",
+          "mask": "$02",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p2_left",
+          "name": "left",
+          "mask": "$04",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p2_right",
+          "name": "right",
+          "mask": "$08",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p2_down",
+          "name": "down",
+          "mask": "$10",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p2_up",
+          "name": "up",
+          "mask": "$20",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p2_start",
+          "name": "start",
+          "mask": "$40",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        },
+        {
+          "id": "p2_coin",
+          "name": "coin",
+          "mask": "$80",
+          "active": "low",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$118A",
+              "$16C5"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "dip_switch_ports": [
+    {
+      "id": "dsw",
+      "address": "$A100",
+      "width_bits": 8,
+      "bits": [
+        {
+          "id": "service",
+          "name": "service",
+          "mask": "$01",
+          "active": "low",
+          "description": "0=on; 1=off.",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0505",
+              "$0563"
+            ],
+            "notes": "0=on; 1=off."
+          }
+        },
+        {
+          "id": "bonus",
+          "name": "bonus",
+          "mask": "$06",
+          "active": "low",
+          "description": "$00 none; $02/$04/$06 thresholds depend on starting lives. Exact matrix in mechanics.",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0505",
+              "$0563"
+            ],
+            "notes": "$00 none; $02/$04/$06 thresholds depend on starting lives. Exact matrix in mechanics."
+          }
+        },
+        {
+          "id": "difficulty_lives",
+          "name": "difficulty_lives",
+          "mask": "$38",
+          "active": "low",
+          "description": "XML/service 3,4,1,2,3,1,2,3 lives and Easy,Easy,Medium,Medium,Medium,Hard,Hard,Hard. Paid setup uses bit$08 only: 3 or 4 lives; dynamic matrix confirms divergence.",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0505",
+              "$0563"
+            ],
+            "notes": "XML/service 3,4,1,2,3,1,2,3 lives and Easy,Easy,Medium,Medium,Medium,Hard,Hard,Hard. Paid setup uses bit$08 only: 3 or 4 lives; dynamic matrix confirms divergence."
+          }
+        },
+        {
+          "id": "coinage",
+          "name": "coinage",
+          "mask": "$C0",
+          "active": "low",
+          "description": "$00 free play; $40 2C/1C; $80 1C/2C; $C0 1C/1C.",
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$0505",
+              "$0563"
+            ],
+            "notes": "$00 free play; $40 2C/1C; $80 1C/2C; $C0 1C/1C."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3708 @@
+{
+  "schema": "arcade-extraction-v1",
+  "sprite_animations": [
+    {
+      "id": "player_car_horizontal_positive",
+      "actor": "player_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "player_car_horizontal_negative",
+      "actor": "player_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "player_car_vertical_positive",
+      "actor": "player_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 63,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "player_car_vertical_negative",
+      "actor": "player_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 63,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "player_car_pose_ring",
+      "actor": "player_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1DE5",
+          "$1E2E",
+          "$253A",
+          "$2551"
+        ],
+        "notes": "Table order is the pose ring. Select a step toward the target using the ROM distance-6 branch."
+      },
+      "completion": {
+        "mode": "loop"
+      },
+      "frames": [
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 63,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 63,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 1
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red_car_horizontal_positive",
+      "actor": "red_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red_car_horizontal_negative",
+      "actor": "red_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red_car_vertical_positive",
+      "actor": "red_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 63,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red_car_vertical_negative",
+      "actor": "red_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$253A",
+          "$2551",
+          "$1DE5",
+          "$1DF7",
+          "$1E2E"
+        ],
+        "notes": "Sprite index is packed pose >> 2. Bits 0 and 1 select X and Y flip."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 63,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red_car_pose_ring",
+      "actor": "red_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1DE5",
+          "$1E2E",
+          "$253A",
+          "$2551"
+        ],
+        "notes": "Table order is the pose ring. Select a step toward the target using the ROM distance-6 branch."
+      },
+      "completion": {
+        "mode": "loop"
+      },
+      "frames": [
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 63,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 63,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red_car_smoke_spin",
+      "actor": "red_car",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0185",
+          "$0192",
+          "$019D",
+          "$01EB",
+          "$0D39"
+        ],
+        "notes": "Advance when lifecycle low two bits are zero. Initialize lifecycle to $88. Stop at lifecycle zero, clear stun and remove surviving smoke tiles."
+      },
+      "completion": {
+        "mode": "loop"
+      },
+      "frames": [
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 63,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 60,
+          "flip_x": false,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 63,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 62,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "sprite_id": 61,
+          "flip_x": true,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 2
+          },
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "game_over_upright_0",
+      "actor": "game_over_banner",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1C03",
+          "$1C11",
+          "$1C33",
+          "$1C53"
+        ],
+        "notes": "Two simultaneous sprite slots. Offsets are relative to first slot."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 56,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 38
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "game_over_upright_1",
+      "actor": "game_over_banner",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1C03",
+          "$1C11",
+          "$1C33",
+          "$1C53"
+        ],
+        "notes": "Two simultaneous sprite slots. Offsets are relative to first slot."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 57,
+          "flip_x": false,
+          "flip_y": false,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 38
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 16,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "game_over_flipped_0",
+      "actor": "game_over_banner",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1C03",
+          "$1C11",
+          "$1C33",
+          "$1C53"
+        ],
+        "notes": "Two simultaneous sprite slots. Offsets are relative to first slot."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 56,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 38
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "game_over_flipped_1",
+      "actor": "game_over_banner",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1C03",
+          "$1C11",
+          "$1C33",
+          "$1C53"
+        ],
+        "notes": "Two simultaneous sprite slots. Offsets are relative to first slot."
+      },
+      "completion": {
+        "mode": "hold_last"
+      },
+      "frames": [
+        {
+          "sprite_id": 57,
+          "flip_x": true,
+          "flip_y": true,
+          "color": {
+            "palette_id": "arcade_sprite_palette",
+            "index": 38
+          },
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "offset": {
+            "x": -16,
+            "y": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    }
+  ],
+  "tile_and_palette_animations": [
+    {
+      "id": "special_flag_radar_blink",
+      "kind": "radar_blink",
+      "target_id": "special_flag_marker",
+      "when": {
+        "predicate": "special_marker_present",
+        "args": {}
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 14,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "set_radar_marker_tile",
+              "args": {
+                "tile_id": {
+                  "literal": 128
+                }
+              }
+            }
+          ]
+        },
+        {
+          "duration": {
+            "value": 18,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "set_radar_marker_tile",
+              "args": {
+                "tile_id": {
+                  "literal": 198
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "loop"
+      },
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$03CD",
+          "$03D6",
+          "$03DB",
+          "$1F8E",
+          "$1F9C"
+        ],
+        "ram_addresses": [
+          "$826F",
+          "$82B4",
+          "$82B5"
+        ]
+      }
+    },
+    {
+      "id": "fuel_hud_low_switch",
+      "kind": "other",
+      "target_id": "fuel",
+      "when": {
+        "operator": "lt",
+        "left": {
+          "variable": "fuel_tens"
+        },
+        "right": {
+          "literal": 10
+        }
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "use_fuel_hud_fragment",
+              "args": {
+                "rom_ref": {
+                  "literal": "$2277"
+                }
+              }
+            },
+            {
+              "operation": "redraw_fuel_bar_from_active_attributes",
+              "args": {}
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "hold_last"
+      },
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1EE9",
+          "$1EF6",
+          "$1F2F"
+        ],
+        "notes": "The threshold switches the source fragment. The cue path is separate."
+      }
+    },
+    {
+      "id": "smoke_patch",
+      "kind": "other",
+      "target_id": "playfield",
+      "when": {
+        "predicate": "smoke_deployed",
+        "args": {}
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "paint_tile_patch",
+              "args": {
+                "width": {
+                  "literal": 3
+                },
+                "height": {
+                  "literal": 3
+                },
+                "tile_id": {
+                  "literal": 189
+                },
+                "last_tile_id": {
+                  "literal": 197
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "hold_last"
+      },
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0FE7",
+          "$1009",
+          "$0185",
+          "$01EB"
+        ]
+      }
+    },
+    {
+      "id": "crash_patch",
+      "kind": "other",
+      "target_id": "playfield",
+      "when": {
+        "predicate": "player_crash",
+        "args": {}
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "paint_tile_patch",
+              "args": {
+                "width": {
+                  "literal": 3
+                },
+                "height": {
+                  "literal": 3
+                },
+                "tile_id": {
+                  "literal": 180
+                },
+                "last_tile_id": {
+                  "literal": 188
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "hold_last"
+      },
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1960",
+          "$1994",
+          "$1BED"
+        ]
+      }
+    },
+    {
+      "id": "title_typewriter",
+      "kind": "title_reveal",
+      "target_id": "attract_title_cast",
+      "when": {
+        "predicate": "title_reveal_active",
+        "args": {}
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "write_next_text_tile",
+              "args": {
+                "terminator": {
+                  "literal": 32
+                },
+                "blank": {
+                  "literal": 64
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "loop"
+      },
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0719",
+          "$072C"
+        ],
+        "notes": "One frame delay per written tile. End each line at its terminator."
+      }
+    },
+    {
+      "id": "challenge_typewriter",
+      "kind": "banner_reveal",
+      "target_id": "challenging_stage_intro",
+      "when": {
+        "predicate": "challenge_reveal_active",
+        "args": {}
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "write_next_text_tile",
+              "args": {
+                "terminator": {
+                  "literal": 32
+                },
+                "blank": {
+                  "literal": 64
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "loop"
+      },
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0719",
+          "$072C"
+        ],
+        "notes": "One frame delay per written tile. End each line at its terminator."
+      }
+    },
+    {
+      "id": "extra_life_hud_update",
+      "kind": "other",
+      "target_id": "lives",
+      "when": {
+        "predicate": "extra_life_awarded",
+        "args": {}
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 1,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "redraw_life_icons",
+              "args": {}
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "terminal"
+      },
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$20B1",
+          "$20BF"
+        ],
+        "notes": "Immediate redraw and cue are established. A distinct arcade flash was not verified."
+      }
+    },
+    {
+      "id": "coco_extra_life_flash",
+      "kind": "other",
+      "target_id": "lives",
+      "when": {
+        "predicate": "extra_life_awarded",
+        "args": {}
+      },
+      "frames": [
+        {
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "highlight_life_icons",
+              "args": {}
+            }
+          ]
+        },
+        {
+          "duration": {
+            "value": 4,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "redraw_life_icons",
+              "args": {}
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "mode": "terminal"
+      },
+      "evidence": {
+        "status": "port-extension",
+        "notes": "Optional target HUD feedback."
+      }
+    }
+  ],
+  "procedural_animations": [
+    {
+      "id": "lucky_fuel_transfer",
+      "kind": "fuel_count_up",
+      "lifetime": null,
+      "cadence": null,
+      "on_tick": [
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 1
+            },
+            "last_round": {
+              "literal": 3
+            },
+            "score_steps": {
+              "literal": 1
+            },
+            "fuel_steps": {
+              "literal": 3
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 4
+            },
+            "last_round": {
+              "literal": 7
+            },
+            "score_steps": {
+              "literal": 1
+            },
+            "fuel_steps": {
+              "literal": 2
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 8
+            },
+            "last_round": {
+              "literal": 11
+            },
+            "score_steps": {
+              "literal": 2
+            },
+            "fuel_steps": {
+              "literal": 3
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 12
+            },
+            "last_round": {
+              "literal": null
+            },
+            "score_steps": {
+              "literal": 2
+            },
+            "fuel_steps": {
+              "literal": 2
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "apply_group_and_commit_partial_final_award",
+          "args": {}
+        },
+        {
+          "operation": "request_audio",
+          "args": {
+            "cue_id": {
+              "literal": "fuel_tally_tick"
+            }
+          }
+        }
+      ],
+      "on_finish": [
+        {
+          "operation": "restore_saved_fuel_and_reset_timer_tier",
+          "args": {}
+        },
+        {
+          "operation": "resume_paid_play",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1FA9",
+          "$1FEF",
+          "$2018",
+          "$203F",
+          "$205D",
+          "$2061",
+          "$210F"
+        ],
+        "notes": "Fuel steps are internal decrement calls. Score steps add ten points. Wait on the branch-specific vblank loop."
+      }
+    },
+    {
+      "id": "round_clear_fuel_transfer",
+      "kind": "fuel_count_up",
+      "lifetime": null,
+      "cadence": null,
+      "on_tick": [
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 1
+            },
+            "last_round": {
+              "literal": 3
+            },
+            "score_steps": {
+              "literal": 1
+            },
+            "fuel_steps": {
+              "literal": 3
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 4
+            },
+            "last_round": {
+              "literal": 7
+            },
+            "score_steps": {
+              "literal": 1
+            },
+            "fuel_steps": {
+              "literal": 2
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 8
+            },
+            "last_round": {
+              "literal": 11
+            },
+            "score_steps": {
+              "literal": 2
+            },
+            "fuel_steps": {
+              "literal": 3
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "select_transfer_ratio",
+          "args": {
+            "first_round": {
+              "literal": 12
+            },
+            "last_round": {
+              "literal": null
+            },
+            "score_steps": {
+              "literal": 2
+            },
+            "fuel_steps": {
+              "literal": 2
+            },
+            "points_per_step": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "apply_group_and_commit_partial_final_award",
+          "args": {}
+        },
+        {
+          "operation": "request_audio",
+          "args": {
+            "cue_id": {
+              "literal": "fuel_tally_tick"
+            }
+          }
+        }
+      ],
+      "on_finish": [
+        {
+          "operation": "advance_round",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1FA9",
+          "$1FEF",
+          "$2018",
+          "$203F",
+          "$205D",
+          "$2061",
+          "$210F"
+        ],
+        "notes": "Fuel steps are internal decrement calls. Score steps add ten points. Wait on the branch-specific vblank loop."
+      }
+    },
+    {
+      "id": "fuel_bar_shrink",
+      "kind": "other",
+      "lifetime": null,
+      "cadence": {
+        "value": 1,
+        "unit": "arcade_frames"
+      },
+      "on_tick": [
+        {
+          "operation": "redraw_fuel_bar",
+          "args": {
+            "hud_code": {
+              "literal": "$8144"
+            },
+            "attribute_row": {
+              "literal": "$8940"
+            }
+          }
+        }
+      ],
+      "on_finish": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1F13",
+          "$1F2F",
+          "$1F5C"
+        ]
+      }
+    },
+    {
+      "id": "score_digit_carry",
+      "kind": "score_count_up",
+      "lifetime": {
+        "value": 0,
+        "unit": "arcade_frames"
+      },
+      "cadence": null,
+      "on_tick": [
+        {
+          "operation": "increment_score_row",
+          "args": {
+            "digit_offset": {
+              "literal": 2
+            },
+            "radix": {
+              "literal": 10
+            },
+            "points": {
+              "literal": 10
+            }
+          }
+        },
+        {
+          "operation": "check_shared_record_and_bonus_thresholds",
+          "args": {}
+        }
+      ],
+      "on_finish": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$2064",
+          "$208F",
+          "$210F",
+          "$2117",
+          "$2129"
+        ]
+      }
+    },
+    {
+      "id": "radar_live_projection",
+      "kind": "other",
+      "lifetime": null,
+      "cadence": {
+        "value": 1,
+        "unit": "arcade_frames"
+      },
+      "on_tick": [
+        {
+          "operation": "project_upright_actor_dot",
+          "args": {
+            "x_expression": {
+              "literal": "(2*maze_x+224)&255"
+            },
+            "y_expression": {
+              "literal": "157-2*maze_y"
+            },
+            "attr_bit0_expression": {
+              "literal": "not carry(2*maze_x+224)"
+            },
+            "hidden_maze_y": {
+              "literal": 100
+            }
+          }
+        },
+        {
+          "operation": "project_flipped_actor_dot",
+          "args": {
+            "x_expression": {
+              "literal": "65-2*maze_x"
+            },
+            "y_expression": {
+              "literal": "95+2*maze_y"
+            },
+            "attr_bit0": {
+              "literal": 1
+            },
+            "hidden_maze_y": {
+              "literal": 100
+            }
+          }
+        },
+        {
+          "operation": "project_flag_radar_tile",
+          "args": {
+            "code_expression": {
+              "literal": "0x8180+32*(x>>2)+(((y>>2)+4)&7)"
+            },
+            "attribute_offset": {
+              "literal": 2048
+            },
+            "flip_y_source_bit": {
+              "literal": 1
+            },
+            "flip_x_source_bit": {
+              "literal": 1
+            }
+          }
+        }
+      ],
+      "on_finish": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$02F4",
+          "$0317",
+          "$0350",
+          "$0369",
+          "$143F",
+          "$146C",
+          "$1F8E",
+          "$1F9C"
+        ]
+      }
+    },
+    {
+      "id": "flag_score_popup",
+      "kind": "score_popup",
+      "lifetime": null,
+      "cadence": null,
+      "on_tick": [
+        {
+          "operation": "draw_flag_score_popup_tiles",
+          "args": {
+            "tile_id": {
+              "literal": 160
+            },
+            "max_ordinal_tile": {
+              "literal": 168
+            },
+            "zero_tile": {
+              "literal": 170
+            },
+            "tenth_last_tile": {
+              "literal": 171
+            }
+          }
+        }
+      ],
+      "on_finish": [
+        {
+          "operation": "restore_road_when_popup_expires",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1A3D",
+          "$1A53",
+          "$1A62",
+          "$1B9C"
+        ],
+        "notes": "Pickup popup uses background tiles. Exact lifetime remains unresolved."
+      }
+    },
+    {
+      "id": "smoke_stun_cleanup",
+      "kind": "smoke_dissipation",
+      "lifetime": null,
+      "cadence": {
+        "value": 1,
+        "unit": "arcade_frames"
+      },
+      "on_tick": [
+        {
+          "operation": "tick_stun_lifecycle",
+          "args": {}
+        }
+      ],
+      "on_finish": [
+        {
+          "operation": "clear_stun_and_replace_smoke_with_road",
+          "args": {
+            "tile_id": {
+              "literal": 129
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0D39",
+          "$0185",
+          "$01EB"
+        ],
+        "notes": "Unhit patch lifetime remains unresolved."
+      }
+    }
+  ],
+  "scripted_sequences": [
+    {
+      "id": "attract_title_reveal",
+      "kind": "other",
+      "rom_address": "$0594",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "initialize_cast_screen",
+              "args": {}
+            }
+          ],
+          "animation_ids": [
+            "title_typewriter"
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0594",
+              "$0719",
+              "$06B9",
+              "$08BF"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              761,
+              1520
+            ]
+          }
+        },
+        {
+          "at": {
+            "value": 696,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "finish_cast_reveal_and_wait",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0594",
+              "$0719",
+              "$06B9",
+              "$08BF"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              761,
+              1520
+            ]
+          }
+        },
+        {
+          "at": {
+            "value": 759,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "begin_demo_setup",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0594",
+              "$0719",
+              "$06B9",
+              "$08BF"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              761,
+              1520
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$0594",
+          "$0719",
+          "$06B9",
+          "$08BF"
+        ],
+        "trace_run": "attract",
+        "frame_range": [
+          761,
+          1520
+        ]
+      }
+    },
+    {
+      "id": "attract_autonomous_demo",
+      "kind": "other",
+      "rom_address": "$1DA2",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "start_autonomous_demo",
+              "args": {
+                "grid_maze_id": {
+                  "literal": "maze_0"
+                },
+                "ai_maze_id": {
+                  "literal": "maze_4_demo"
+                },
+                "direction_input": {
+                  "literal": 255
+                }
+              }
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0C04",
+              "$1DA2",
+              "$1DD4",
+              "$1DD7",
+              "$18C1"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              1722,
+              3242
+            ],
+            "notes": "Autonomous opponent-style steering on page $34 with automatic smoke. The streaming grid was built from page $30."
+          }
+        },
+        {
+          "at": {
+            "value": 1520,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "observe_uninterrupted_demo_crash",
+              "args": {}
+            }
+          ],
+          "animation_ids": [
+            "crash_patch"
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0C04",
+              "$1DA2",
+              "$1DD4",
+              "$1DD7",
+              "$18C1"
+            ],
+            "trace_run": "attract",
+            "frame_range": [
+              1722,
+              3242
+            ],
+            "notes": "Autonomous opponent-style steering on page $34 with automatic smoke. The streaming grid was built from page $30."
+          }
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$0C04",
+          "$1DA2",
+          "$1DD4",
+          "$1DD7",
+          "$18C1"
+        ],
+        "trace_run": "attract",
+        "frame_range": [
+          1722,
+          3242
+        ],
+        "notes": "Autonomous opponent-style steering on page $34 with automatic smoke. The streaming grid was built from page $30."
+      }
+    },
+    {
+      "id": "round_start_staging",
+      "kind": "stage_intro",
+      "rom_address": "$0A92",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "reset_viewport_stage_opponents_and_wait_for_cue_idle",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0A92",
+              "$0AAE",
+              "$0AB5",
+              "$0BA1",
+              "$0C04",
+              "$0C27"
+            ],
+            "trace_run": "play",
+            "frame_range": [
+              1064,
+              1234
+            ]
+          }
+        },
+        {
+          "at": {
+            "value": 170,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "observe_first_paid_activation",
+              "args": {
+                "grace_ticks": {
+                  "literal": 90
+                }
+              }
+            },
+            {
+              "operation": "enable_fuel",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "observed",
+            "rom_addresses": [
+              "$0A92",
+              "$0AAE",
+              "$0AB5",
+              "$0BA1",
+              "$0C04",
+              "$0C27"
+            ],
+            "trace_run": "play",
+            "frame_range": [
+              1064,
+              1234
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$0A92",
+          "$0AAE",
+          "$0AB5",
+          "$0BA1",
+          "$0C04",
+          "$0C27"
+        ],
+        "trace_run": "play",
+        "frame_range": [
+          1064,
+          1234
+        ]
+      }
+    },
+    {
+      "id": "challenge_intro_sequence",
+      "kind": "stage_intro",
+      "rom_address": "$09CA",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "draw_challenge_stage_and_rules",
+              "args": {}
+            }
+          ],
+          "animation_ids": [
+            "challenge_typewriter"
+          ],
+          "audio_cues": [
+            "challenge_intro"
+          ],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$09CA",
+              "$09D3",
+              "$09F0",
+              "$0A85",
+              "$0A90"
+            ],
+            "trace_run": "challenging",
+            "frame_range": [
+              1065,
+              1530
+            ],
+            "notes": "Stage number is internal round divided by four."
+          }
+        },
+        {
+          "at": {
+            "value": 400,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "hold_rules",
+              "args": {
+                "native_halts": {
+                  "literal": 65
+                }
+              }
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$09CA",
+              "$09D3",
+              "$09F0",
+              "$0A85",
+              "$0A90"
+            ],
+            "trace_run": "challenging",
+            "frame_range": [
+              1065,
+              1530
+            ],
+            "notes": "Stage number is internal round divided by four."
+          }
+        },
+        {
+          "at": {
+            "value": 465,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "begin_round_start_staging",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$09CA",
+              "$09D3",
+              "$09F0",
+              "$0A85",
+              "$0A90"
+            ],
+            "trace_run": "challenging",
+            "frame_range": [
+              1065,
+              1530
+            ],
+            "notes": "Stage number is internal round divided by four."
+          }
+        }
+      ],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$09CA",
+          "$09D3",
+          "$09F0",
+          "$0A85",
+          "$0A90"
+        ],
+        "trace_run": "challenging",
+        "frame_range": [
+          1065,
+          1530
+        ],
+        "notes": "Stage number is internal round divided by four."
+      }
+    },
+    {
+      "id": "car_crash_sequence",
+      "kind": "crash_respawn",
+      "rom_address": "$18C1",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "freeze_hide_player_and_resolve_life_loss",
+              "args": {}
+            }
+          ],
+          "animation_ids": [
+            "crash_patch"
+          ],
+          "audio_cues": [
+            "bang_crash"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$18C1",
+              "$1960",
+              "$1994",
+              "$18E1",
+              "$1BC6"
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$18C1",
+          "$1960",
+          "$1994",
+          "$18E1",
+          "$1BC6"
+        ]
+      }
+    },
+    {
+      "id": "rock_crash_sequence",
+      "kind": "crash_respawn",
+      "rom_address": "$1BAA",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "freeze_hide_player_and_resolve_life_loss",
+              "args": {}
+            }
+          ],
+          "animation_ids": [
+            "crash_patch"
+          ],
+          "audio_cues": [
+            "bang_crash"
+          ],
+          "evidence": {
+            "status": "disassembled",
+            "rom_addresses": [
+              "$1BAA",
+              "$1960",
+              "$1994",
+              "$18E1",
+              "$1BC6"
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1BAA",
+          "$1960",
+          "$1994",
+          "$18E1",
+          "$1BC6"
+        ]
+      }
+    },
+    {
+      "id": "round_clear_sequence",
+      "kind": "round_clear_tally",
+      "rom_address": "$1AE9",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "freeze_on_tenth_flag_and_wait_for_clear_tune",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [
+            "round_clear"
+          ],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1AE9",
+              "$1B0A",
+              "$1B0E",
+              "$1B1C"
+            ],
+            "trace_run": "clear_and_lucky",
+            "frame_range": [
+              1618,
+              2057
+            ],
+            "notes": "Intermediate and final offsets are from the seeded fixture."
+          }
+        },
+        {
+          "at": {
+            "value": 109,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "observe_first_round_clear_tally",
+              "args": {}
+            }
+          ],
+          "animation_ids": [
+            "round_clear_fuel_transfer"
+          ],
+          "audio_cues": [],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1AE9",
+              "$1B0A",
+              "$1B0E",
+              "$1B1C"
+            ],
+            "trace_run": "clear_and_lucky",
+            "frame_range": [
+              1618,
+              2057
+            ],
+            "notes": "Intermediate and final offsets are from the seeded fixture."
+          }
+        },
+        {
+          "at": {
+            "value": 439,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "observe_empty_at_round_end",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1AE9",
+              "$1B0A",
+              "$1B0E",
+              "$1B1C"
+            ],
+            "trace_run": "clear_and_lucky",
+            "frame_range": [
+              1618,
+              2057
+            ],
+            "notes": "Intermediate and final offsets are from the seeded fixture."
+          }
+        }
+      ],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1AE9",
+          "$1B0A",
+          "$1B0E",
+          "$1B1C"
+        ],
+        "trace_run": "clear_and_lucky",
+        "frame_range": [
+          1618,
+          2057
+        ],
+        "notes": "Intermediate and final offsets are from the seeded fixture."
+      }
+    },
+    {
+      "id": "game_over_sequence",
+      "kind": "game_over",
+      "rom_address": "$1BCD",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "wait_and_remove_crash_tiles",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1BCD",
+              "$1C53",
+              "$1C5F",
+              "$1C66"
+            ],
+            "trace_run": "new_record",
+            "frame_range": [
+              2914,
+              3073
+            ]
+          }
+        },
+        {
+          "at": {
+            "value": 96,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "publish_game_over_sprite_pair_by_orientation",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1BCD",
+              "$1C53",
+              "$1C5F",
+              "$1C66"
+            ],
+            "trace_run": "new_record",
+            "frame_range": [
+              2914,
+              3073
+            ]
+          }
+        },
+        {
+          "at": {
+            "value": 159,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "branch_if_record_latched",
+              "args": {
+                "state_id": {
+                  "literal": "new_record_celebration"
+                }
+              }
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1BCD",
+              "$1C53",
+              "$1C5F",
+              "$1C66"
+            ],
+            "trace_run": "new_record",
+            "frame_range": [
+              2914,
+              3073
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1BCD",
+          "$1C53",
+          "$1C5F",
+          "$1C66"
+        ],
+        "trace_run": "new_record",
+        "frame_range": [
+          2914,
+          3073
+        ]
+      }
+    },
+    {
+      "id": "new_record_sequence",
+      "kind": "game_over",
+      "rom_address": "$1C66",
+      "steps": [
+        {
+          "at": {
+            "value": 0,
+            "unit": "arcade_frames"
+          },
+          "actions": [
+            {
+              "operation": "write_record_banner",
+              "args": {}
+            },
+            {
+              "operation": "alternate_record_scores_until_audio_idle",
+              "args": {}
+            }
+          ],
+          "animation_ids": [],
+          "audio_cues": [
+            "new_record"
+          ],
+          "evidence": {
+            "status": "forced-fixture",
+            "rom_addresses": [
+              "$1C66",
+              "$1C91",
+              "$1CA2",
+              "$1CEA"
+            ],
+            "trace_run": "new_record",
+            "frame_range": [
+              3073,
+              3073
+            ],
+            "notes": "Flash record attributes and alternate old/new score while cue is active."
+          }
+        }
+      ],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1C66",
+          "$1C91",
+          "$1CA2",
+          "$1CEA"
+        ],
+        "trace_run": "new_record",
+        "frame_range": [
+          3073,
+          3073
+        ],
+        "notes": "Flash record attributes and alternate old/new score while cue is active."
+      }
+    }
+  ],
+  "events": [
+    {
+      "event_id": "coin_inserted",
+      "category": "system",
+      "trigger": {
+        "predicate": "detect_coin_inserted",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [
+        "coin"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "apply_coinage_and_queue_meter_pulse",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$16C5",
+          "$1718",
+          "$173B",
+          "$1769"
+        ]
+      }
+    },
+    {
+      "event_id": "service_credit",
+      "category": "system",
+      "trigger": {
+        "predicate": "detect_service_credit",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [
+        "service_credit"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "add_service_credit",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$16F6",
+          "$1718"
+        ]
+      }
+    },
+    {
+      "event_id": "start_1p",
+      "category": "system",
+      "trigger": {
+        "predicate": "start_1p_pressed",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0819",
+          "$083B"
+        ]
+      }
+    },
+    {
+      "event_id": "start_2p",
+      "category": "system",
+      "trigger": {
+        "predicate": "start_2p_pressed",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0819",
+          "$0848"
+        ]
+      }
+    },
+    {
+      "event_id": "game_started",
+      "category": "presentation",
+      "trigger": {
+        "predicate": "detect_game_started",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "play_sequence",
+          "target_id": "round_start_staging"
+        }
+      ],
+      "audio_cues": [
+        "start_jingle"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "initialize_game_participants",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$085E",
+          "$0869"
+        ]
+      }
+    },
+    {
+      "event_id": "round_started",
+      "category": "presentation",
+      "trigger": {
+        "predicate": "detect_round_started",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "fuel_bar_shrink"
+        },
+        {
+          "kind": "start_animation",
+          "target_id": "radar_live_projection"
+        }
+      ],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "choose_music_for_round_type",
+          "args": {}
+        },
+        {
+          "operation": "enable_fuel",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0C04",
+          "$0C17"
+        ]
+      }
+    },
+    {
+      "event_id": "challenging_stage_started",
+      "category": "presentation",
+      "trigger": {
+        "predicate": "detect_challenging_stage_started",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "play_sequence",
+          "target_id": "challenge_intro_sequence"
+        }
+      ],
+      "audio_cues": [
+        "challenge_intro"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "initialize_challenge_speed_tier",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$09CA",
+          "$09D3"
+        ]
+      }
+    },
+    {
+      "event_id": "flag_collected_normal",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_flag_collected_normal",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "flag_score_popup"
+        }
+      ],
+      "audio_cues": [
+        "flag"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "remove_collected_flag_and_advance_round_count",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [
+        {
+          "operation": "award_current_flag_ordinal",
+          "args": {
+            "points_per_ordinal": {
+              "literal": 100
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$19AC",
+          "$1A3D",
+          "$1A96"
+        ]
+      }
+    },
+    {
+      "event_id": "flag_collected_special",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_flag_collected_special",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "flag_score_popup"
+        }
+      ],
+      "audio_cues": [
+        "special_flag"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "enable_score_multiplier",
+          "args": {
+            "multiplier": {
+              "literal": 2
+            }
+          }
+        },
+        {
+          "operation": "remove_collected_flag_and_advance_round_count",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [
+        {
+          "operation": "award_current_flag_ordinal",
+          "args": {
+            "points_per_ordinal": {
+              "literal": 100
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$19B7",
+          "$1A3D",
+          "$1A96"
+        ]
+      }
+    },
+    {
+      "event_id": "flag_collected_lucky",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_flag_collected_lucky",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "flag_score_popup"
+        }
+      ],
+      "audio_cues": [
+        "flag"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "remove_collected_flag_and_advance_round_count",
+          "args": {}
+        },
+        {
+          "operation": "request_nonfinal_paid_fuel_tally",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [
+        {
+          "operation": "award_current_flag_ordinal",
+          "args": {
+            "points_per_ordinal": {
+              "literal": 100
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1E62",
+          "$1A3D",
+          "$1A96"
+        ]
+      }
+    },
+    {
+      "event_id": "smoke_deployed",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_smoke_deployed",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "smoke_patch"
+        }
+      ],
+      "audio_cues": [
+        "smoke"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "commit_paid_smoke_cost_and_up_to_three_patches",
+          "args": {
+            "internal_fuel_steps": {
+              "literal": 20
+            }
+          }
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0F67",
+          "$0FA5",
+          "$0FE7",
+          "$1009"
+        ]
+      }
+    },
+    {
+      "event_id": "enemy_stunned_by_smoke",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_enemy_stunned_by_smoke",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "red_car_smoke_spin"
+        },
+        {
+          "kind": "start_animation",
+          "target_id": "smoke_stun_cleanup"
+        }
+      ],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "set_stun_lifecycle",
+          "args": {
+            "value": {
+              "literal": 136
+            }
+          }
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0D25",
+          "$0D41",
+          "$0185",
+          "$01EB"
+        ]
+      }
+    },
+    {
+      "event_id": "enemy_car_collision",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_enemy_car_collision",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "apply_opponent_knockback",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$17CD",
+          "$1813",
+          "$1868"
+        ]
+      }
+    },
+    {
+      "event_id": "enemy_rock_collision",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_enemy_rock_collision",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "apply_opponent_reversal",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1815",
+          "$1855",
+          "$1885"
+        ]
+      }
+    },
+    {
+      "event_id": "low_fuel_warning",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_low_fuel_warning",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "fuel_hud_low_switch"
+        }
+      ],
+      "audio_cues": [
+        "low_fuel"
+      ],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0F5C",
+          "$1EE9",
+          "$1F10"
+        ]
+      }
+    },
+    {
+      "event_id": "fuel_exhausted",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_fuel_exhausted",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "fuel_bar_shrink"
+        }
+      ],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "latch_empty_and_decelerate_toward_floor",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1F6D",
+          "$0482"
+        ]
+      }
+    },
+    {
+      "event_id": "challenging_enemies_awakened",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_challenging_enemies_awakened",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "advance_elapsed_to_top_tier_at_end_of_fuel",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1F71",
+          "$03F6",
+          "$043B",
+          "$1B1F"
+        ],
+        "trace_run": "challenging",
+        "frame_range": [
+          2015,
+          2022
+        ],
+        "notes": "Opponent speed became 768 at one unit remaining, seven frames before the first empty latch."
+      }
+    },
+    {
+      "event_id": "extra_life_awarded",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_extra_life_awarded",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "start_animation",
+          "target_id": "extra_life_hud_update"
+        }
+      ],
+      "audio_cues": [
+        "extra_life"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "increment_lives_and_mark_threshold_awarded",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$208F",
+          "$20B1",
+          "$20BF"
+        ]
+      }
+    },
+    {
+      "event_id": "player_crash_enemy",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_player_crash_enemy",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "play_sequence",
+          "target_id": "car_crash_sequence"
+        }
+      ],
+      "audio_cues": [
+        "bang_crash"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "route_crash_by_session_and_lives",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$18C1",
+          "$1960"
+        ]
+      }
+    },
+    {
+      "event_id": "player_crash_rock",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_player_crash_rock",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "play_sequence",
+          "target_id": "rock_crash_sequence"
+        }
+      ],
+      "audio_cues": [
+        "bang_crash"
+      ],
+      "state_side_effects": [
+        {
+          "operation": "route_crash_by_session_and_lives",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1BAA",
+          "$1960"
+        ]
+      }
+    },
+    {
+      "event_id": "round_cleared",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_round_cleared",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "play_sequence",
+          "target_id": "round_clear_sequence"
+        }
+      ],
+      "audio_cues": [
+        "round_clear"
+      ],
+      "state_side_effects": [],
+      "score_side_effects": [
+        {
+          "operation": "award_remaining_fuel_through_tally",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1A96",
+          "$1AE9",
+          "$1B1C"
+        ]
+      }
+    },
+    {
+      "event_id": "game_over",
+      "category": "presentation",
+      "trigger": {
+        "predicate": "detect_game_over",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "play_sequence",
+          "target_id": "game_over_sequence"
+        }
+      ],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "resolve_side_elimination_after_presentation",
+          "args": {}
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1BCD",
+          "$1C5F"
+        ]
+      }
+    },
+    {
+      "event_id": "new_high_score_record",
+      "category": "gameplay",
+      "trigger": {
+        "predicate": "detect_new_high_score_record",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [
+        {
+          "operation": "update_shared_record_and_latch_for_game_over",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$2064",
+          "$208A",
+          "$1C66"
+        ]
+      }
+    },
+    {
+      "event_id": "new_record_celebration_started",
+      "category": "presentation",
+      "trigger": {
+        "predicate": "detect_new_record_celebration_started",
+        "args": {}
+      },
+      "visual_effects": [
+        {
+          "kind": "play_sequence",
+          "target_id": "new_record_sequence"
+        }
+      ],
+      "audio_cues": [
+        "new_record"
+      ],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "forced-fixture",
+        "rom_addresses": [
+          "$1C66",
+          "$1C91",
+          "$1CA2",
+          "$1CEA"
+        ],
+        "trace_run": "new_record",
+        "frame_range": [
+          3073,
+          3073
+        ],
+        "notes": "Flash record attributes and alternate old/new score while cue is active."
+      }
+    },
+    {
+      "event_id": "service_mode_enabled",
+      "category": "system",
+      "trigger": {
+        "predicate": "detect_service_mode_enabled",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$045B",
+          "$0460",
+          "$3800"
+        ]
+      }
+    },
+    {
+      "event_id": "service_staff_credit_unlocked",
+      "category": "presentation",
+      "trigger": {
+        "predicate": "detect_service_staff_credit_unlocked",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [
+        {
+          "operation": "display_staff_credit",
+          "args": {
+            "screen_id": {
+              "literal": "service_staff_credit"
+            }
+          }
+        }
+      ],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$3DDD",
+          "$3DF0",
+          "$3E0D"
+        ],
+        "trace_run": "service",
+        "frame_range": [
+          1055,
+          1055
+        ]
+      }
+    },
+    {
+      "event_id": "menu_open",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_open",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    },
+    {
+      "event_id": "menu_attract",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_attract",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    },
+    {
+      "event_id": "menu_play",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_play",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    },
+    {
+      "event_id": "menu_back",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_back",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    },
+    {
+      "event_id": "menu_open_options",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_open_options",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    },
+    {
+      "event_id": "menu_open_keybinds",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_open_keybinds",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    },
+    {
+      "event_id": "menu_open_high_score_table",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_open_high_score_table",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    },
+    {
+      "event_id": "menu_open_debug",
+      "category": "port_extension",
+      "trigger": {
+        "predicate": "detect_menu_open_debug",
+        "args": {}
+      },
+      "visual_effects": [],
+      "audio_cues": [],
+      "state_side_effects": [],
+      "score_side_effects": [],
+      "evidence": {
+        "status": "port-extension"
+      }
+    }
+  ]
+}

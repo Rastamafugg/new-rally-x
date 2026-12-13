@@ -1,0 +1,1765 @@
+{
+  "schema": "arcade-extraction-v1",
+  "grid": {
+    "tiles": {
+      "w": 32,
+      "h": 56,
+      "unit": "tiles"
+    },
+    "pixels": {
+      "w": 768,
+      "h": 1344,
+      "unit": "px"
+    },
+    "tile_size": {
+      "w": 24,
+      "h": 24,
+      "unit": "px"
+    }
+  },
+  "tile_encoding_legend": {
+    "#": {
+      "kind": "wall",
+      "passable": false,
+      "description": "ROM bit1; decoded neighborhood descriptor."
+    },
+    ".": {
+      "kind": "road",
+      "passable": true,
+      "description": "ROM bit0; objects overlaid separately."
+    }
+  },
+  "scroll_bounds": {
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "unit": "px",
+      "w": 224,
+      "h": 224
+    },
+    "world": {
+      "x": 0,
+      "y": 0,
+      "unit": "px",
+      "w": 768,
+      "h": 1344
+    },
+    "wrap_x": false,
+    "wrap_y": false
+  },
+  "radar_projection": {
+    "input_unit": "tiles",
+    "output_unit": "px",
+    "x": {
+      "x_multiplier": 2,
+      "y_multiplier": 0,
+      "offset": 224,
+      "divisor": 1,
+      "rounding": "truncate"
+    },
+    "y": {
+      "x_multiplier": 0,
+      "y_multiplier": 2,
+      "offset": 96,
+      "divisor": 1,
+      "rounding": "truncate"
+    },
+    "output_origin": {
+      "x": 0,
+      "y": 0,
+      "unit": "px"
+    },
+    "evidence": {
+      "status": "disassembled",
+      "rom_addresses": [
+        "$0317",
+        "$0369"
+      ],
+      "notes": "Upright physical coordinates before screen crop; flipped and sentinel case are in maze_0 decoder notes."
+    }
+  },
+  "mazes": [
+    {
+      "id": "maze_0",
+      "name": "Maze page $3000",
+      "rom_address": "$3000",
+      "decoding_rule": {
+        "encoding": "packed_bits",
+        "bytes_per_row": 4,
+        "bits_per_tile": 1,
+        "bit_order": "msb_first",
+        "decoder_id": "maze_cell_decoder",
+        "notes": "{\"attract_display_steering_split\": {\"pages_by_pc\": {\"090E\": [48], \"1379\": [48], \"1396\": [48], \"150C\": [48], \"1DA2\": [48], \"1DD4\": [52]}, \"post_overlay_grid\": [{\"frame\": 1647, \"objects\": 10, \"page\": 48, \"wall_mismatches_vs_page_30\": 0, \"wall_mismatches_vs_page_34\": 542}, {\"frame\": 4248, \"objects\": 10, \"page\": 48, \"wall_mismatches_vs_page_30\": 0, \"wall_mismatches_vs_page_34\": 542}, {\"frame\": 6849, \"objects\": 10, \"page\": 48, \"wall_mismatches_vs_page_30\": 0, \"wall_mismatches_vs_page_34\": 542}]}, \"cell_expansion\": {\"pixels\": [24, 24], \"source_tile_pixels\": [8, 8], \"tiles\": [3, 3]}, \"coordinate_unit\": \"One tiles coordinate here denotes one 24px logical maze cell, not an 8px display tile.\", \"dynamic_watched_reads\": {\"attract\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": 0}, \"challenging\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": 0}, \"clear_and_lucky\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": 0}, \"credit\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": 0}, \"new_record\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": 0}, \"ordinary_exhaustion\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": 0}, \"play\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": 0}, \"service\": {\"counts_by_pc\": {\"3975\": 128}, \"normal_mode_reads\": null}}, \"enemy_spawn_rules\": \"First five slots initialize x13,15,17,19,21 at y52; RST$10 ($0010-$0022) adjusts counts1/2, then $0AFA-$0B09 adjusts counts3/4. Last three initialize x15,17,13 at y100; count>=6 moves count-5 slots from$8128 to y1. Exact final positions by count below. y100 is off-map sentinel, not a road cell.\", \"enemy_spawns_by_count\": {\"1\": [[15, 52], [15, 100], [17, 100], [19, 100], [21, 100], [15, 100], [17, 100], [13, 100]], \"2\": [[13, 52], [15, 52], [17, 100], [19, 100], [21, 100], [15, 100], [17, 100], [13, 100]], \"3\": [[13, 52], [15, 52], [17, 52], [19, 100], [21, 100], [15, 100], [17, 100], [13, 100]], \"4\": [[13, 52], [15, 52], [17, 52], [19, 52], [21, 100], [15, 100], [17, 100], [13, 100]], \"5\": [[13, 52], [15, 52], [17, 52], [19, 52], [11, 52], [15, 100], [17, 100], [13, 100]], \"6\": [[13, 52], [15, 52], [17, 52], [19, 52], [11, 52], [15, 1], [17, 100], [13, 100]], \"7\": [[13, 52], [15, 52], [17, 52], [19, 52], [11, 52], [15, 1], [17, 1], [13, 100]], \"8\": [[13, 52], [15, 52], [17, 52], [19, 52], [11, 52], [15, 1], [17, 1], [13, 1]]}, \"exclusion_anchors\": {\"end_address\": \"$141A\", \"pairs\": [{\"index\": 0, \"x\": 15, \"x_hex\": \"0x0F\", \"y\": 0, \"y_hex\": \"0x00\"}, {\"index\": 1, \"x\": 15, \"x_hex\": \"0x0F\", \"y\": 50, \"y_hex\": \"0x32\"}], \"start_address\": \"$1417\"}, \"flag_radar\": \"address=$8180+32*(x>>2)+(((y>>2)+4)&7); attr=address+$0800; attr6=y bit1; attr7=x bit1\", \"flags\": \"Runtime PRNG only: reject terrain/outside; strict absolute dx/dy limits flag4 rock3 anchor5. Indices0..7 normal,8 lucky,9 special; no fixed flag table.\", \"radar_flipped\": {\"attr_bit0\": 1, \"x_low\": \"($41-2*mazeX)&$FF\", \"y_register\": \"($5F+2*mazeY)&$FF; mazeY=$64 ->0\"}, \"radar_upright\": {\"attr_bit0\": \"1-carry(2*mazeX+$E0)\", \"hardware_xy\": \"X=x_low+256*(1-attr_bit0); Y=253-y_register\", \"x_low\": \"(2*mazeX+$E0)&$FF\", \"y_register\": \"$9D-2*mazeY; mazeY=$64 ->0\"}, \"round_map_formula\": \"$30+(((internal_round-1)>>2)&3); displayed_round=internal_round-1; 16-round cycle\", \"unresolved_coordinate_blocks\": [{\"all_open_road\": true, \"coordinates\": [{\"index\": 0, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 4, \"x_hex\": \"0x04\", \"y\": 0, \"y_hex\": \"0x00\"}, {\"index\": 1, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 31, \"x_hex\": \"0x1F\", \"y\": 0, \"y_hex\": \"0x00\"}, {\"index\": 2, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 12, \"x_hex\": \"0x0C\", \"y\": 8, \"y_hex\": \"0x08\"}, {\"index\": 3, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 5, \"x_hex\": \"0x05\", \"y\": 10, \"y_hex\": \"0x0A\"}, {\"index\": 4, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 28, \"x_hex\": \"0x1C\", \"y\": 11, \"y_hex\": \"0x0B\"}, {\"index\": 5, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 9, \"x_hex\": \"0x09\", \"y\": 16, \"y_hex\": \"0x10\"}, {\"index\": 6, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 12, \"x_hex\": \"0x0C\", \"y\": 21, \"y_hex\": \"0x15\"}, {\"index\": 7, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 24, \"x_hex\": \"0x18\", \"y\": 24, \"y_hex\": \"0x18\"}, {\"index\": 8, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 8, \"x_hex\": \"0x08\", \"y\": 27, \"y_hex\": \"0x1B\"}, {\"index\": 9, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 28, \"x_hex\": \"0x1C\", \"y\": 31, \"y_hex\": \"0x1F\"}, {\"index\": 10, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 16, \"x_hex\": \"0x10\", \"y\": 32, \"y_hex\": \"0x20\"}, {\"index\": 11, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 5, \"x_hex\": \"0x05\", \"y\": 38, \"y_hex\": \"0x26\"}, {\"index\": 12, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 12, \"x_hex\": \"0x0C\", \"y\": 40, \"y_hex\": \"0x28\"}, {\"index\": 13, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 22, \"x_hex\": \"0x16\", \"y\": 41, \"y_hex\": \"0x29\"}, {\"index\": 14, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 31, \"x_hex\": \"0x1F\", \"y\": 45, \"y_hex\": \"0x2D\"}, {\"index\": 15, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 1, \"x_hex\": \"0x01\", \"y\": 51, \"y_hex\": \"0x33\"}], \"end_address\": \"$351F\", \"evidence\": {\"notes\": \"No identified gameplay consumer; runtime proof below is limited to captured runs.\", \"rom_addresses\": [\"$3500\"], \"status\": \"unresolved\"}, \"map_page_checked\": \"0x30\", \"open_road_count\": 16, \"pair_count\": 16, \"start_address\": \"$3500\"}, {\"all_open_road\": true, \"coordinates\": [{\"index\": 0, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 23, \"x_hex\": \"0x17\", \"y\": 0, \"y_hex\": \"0x00\"}, {\"index\": 1, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 1, \"x_hex\": \"0x01\", \"y\": 1, \"y_hex\": \"0x01\"}, {\"index\": 2, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 17, \"x_hex\": \"0x11\", \"y\": 5, \"y_hex\": \"0x05\"}, {\"index\": 3, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 7, \"x_hex\": \"0x07\", \"y\": 9, \"y_hex\": \"0x09\"}, {\"index\": 4, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 10, \"x_hex\": \"0x0A\", \"y\": 9, \"y_hex\": \"0x09\"}, {\"index\": 5, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 25, \"x_hex\": \"0x19\", \"y\": 11, \"y_hex\": \"0x0B\"}, {\"index\": 6, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 23, \"x_hex\": \"0x17\", \"y\": 19, \"y_hex\": \"0x13\"}, {\"index\": 7, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 31, \"x_hex\": \"0x1F\", \"y\": 20, \"y_hex\": \"0x14\"}, {\"index\": 8, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 9, \"x_hex\": \"0x09\", \"y\": 23, \"y_hex\": \"0x17\"}, {\"index\": 9, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 21, \"x_hex\": \"0x15\", \"y\": 29, \"y_hex\": \"0x1D\"}, {\"index\": 10, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 1, \"x_hex\": \"0x01\", \"y\": 30, \"y_hex\": \"0x1E\"}, {\"index\": 11, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 5, \"x_hex\": \"0x05\", \"y\": 36, \"y_hex\": \"0x24\"}, {\"index\": 12, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 6, \"x_hex\": \"0x06\", \"y\": 38, \"y_hex\": \"0x26\"}, {\"index\": 13, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 28, \"x_hex\": \"0x1C\", \"y\": 44, \"y_hex\": \"0x2C\"}, {\"index\": 14, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 3, \"x_hex\": \"0x03\", \"y\": 51, \"y_hex\": \"0x33\"}, {\"index\": 15, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 25, \"x_hex\": \"0x19\", \"y\": 52, \"y_hex\": \"0x34\"}], \"end_address\": \"$353F\", \"evidence\": {\"notes\": \"No identified gameplay consumer; runtime proof below is limited to captured runs.\", \"rom_addresses\": [\"$3520\"], \"status\": \"unresolved\"}, \"map_page_checked\": \"0x31\", \"open_road_count\": 16, \"pair_count\": 16, \"start_address\": \"$3520\"}, {\"all_open_road\": true, \"coordinates\": [{\"index\": 0, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 25, \"x_hex\": \"0x19\", \"y\": 0, \"y_hex\": \"0x00\"}, {\"index\": 1, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 1, \"x_hex\": \"0x01\", \"y\": 1, \"y_hex\": \"0x01\"}, {\"index\": 2, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 4, \"x_hex\": \"0x04\", \"y\": 3, \"y_hex\": \"0x03\"}, {\"index\": 3, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 23, \"x_hex\": \"0x17\", \"y\": 10, \"y_hex\": \"0x0A\"}, {\"index\": 4, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 31, \"x_hex\": \"0x1F\", \"y\": 16, \"y_hex\": \"0x10\"}, {\"index\": 5, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 17, \"x_hex\": \"0x11\", \"y\": 20, \"y_hex\": \"0x14\"}, {\"index\": 6, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 14, \"x_hex\": \"0x0E\", \"y\": 22, \"y_hex\": \"0x16\"}, {\"index\": 7, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 3, \"x_hex\": \"0x03\", \"y\": 24, \"y_hex\": \"0x18\"}, {\"index\": 8, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 18, \"x_hex\": \"0x12\", \"y\": 27, \"y_hex\": \"0x1B\"}, {\"index\": 9, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 27, \"x_hex\": \"0x1B\", \"y\": 31, \"y_hex\": \"0x1F\"}, {\"index\": 10, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 6, \"x_hex\": \"0x06\", \"y\": 32, \"y_hex\": \"0x20\"}, {\"index\": 11, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 27, \"x_hex\": \"0x1B\", \"y\": 36, \"y_hex\": \"0x24\"}, {\"index\": 12, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 18, \"x_hex\": \"0x12\", \"y\": 41, \"y_hex\": \"0x29\"}, {\"index\": 13, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 24, \"x_hex\": \"0x18\", \"y\": 45, \"y_hex\": \"0x2D\"}, {\"index\": 14, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 6, \"x_hex\": \"0x06\", \"y\": 49, \"y_hex\": \"0x31\"}, {\"index\": 15, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 27, \"x_hex\": \"0x1B\", \"y\": 53, \"y_hex\": \"0x35\"}], \"end_address\": \"$355F\", \"evidence\": {\"notes\": \"No identified gameplay consumer; runtime proof below is limited to captured runs.\", \"rom_addresses\": [\"$3540\"], \"status\": \"unresolved\"}, \"map_page_checked\": \"0x32\", \"open_road_count\": 16, \"pair_count\": 16, \"start_address\": \"$3540\"}, {\"all_open_road\": true, \"coordinates\": [{\"index\": 0, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 3, \"x_hex\": \"0x03\", \"y\": 0, \"y_hex\": \"0x00\"}, {\"index\": 1, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 26, \"x_hex\": \"0x1A\", \"y\": 3, \"y_hex\": \"0x03\"}, {\"index\": 2, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 10, \"x_hex\": \"0x0A\", \"y\": 10, \"y_hex\": \"0x0A\"}, {\"index\": 3, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 0, \"x_hex\": \"0x00\", \"y\": 12, \"y_hex\": \"0x0C\"}, {\"index\": 4, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 16, \"x_hex\": \"0x10\", \"y\": 15, \"y_hex\": \"0x0F\"}, {\"index\": 5, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 13, \"x_hex\": \"0x0D\", \"y\": 17, \"y_hex\": \"0x11\"}, {\"index\": 6, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 18, \"x_hex\": \"0x12\", \"y\": 18, \"y_hex\": \"0x12\"}, {\"index\": 7, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 15, \"x_hex\": \"0x0F\", \"y\": 20, \"y_hex\": \"0x14\"}, {\"index\": 8, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 31, \"x_hex\": \"0x1F\", \"y\": 27, \"y_hex\": \"0x1B\"}, {\"index\": 9, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 6, \"x_hex\": \"0x06\", \"y\": 28, \"y_hex\": \"0x1C\"}, {\"index\": 10, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 12, \"x_hex\": \"0x0C\", \"y\": 28, \"y_hex\": \"0x1C\"}, {\"index\": 11, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 0, \"x_hex\": \"0x00\", \"y\": 37, \"y_hex\": \"0x25\"}, {\"index\": 12, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 19, \"x_hex\": \"0x13\", \"y\": 38, \"y_hex\": \"0x26\"}, {\"index\": 13, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 4, \"x_hex\": \"0x04\", \"y\": 40, \"y_hex\": \"0x28\"}, {\"index\": 14, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 29, \"x_hex\": \"0x1D\", \"y\": 49, \"y_hex\": \"0x31\"}, {\"index\": 15, \"open_road\": true, \"terrain_status\": \"road\", \"x\": 2, \"x_hex\": \"0x02\", \"y\": 51, \"y_hex\": \"0x33\"}], \"end_address\": \"$357F\", \"evidence\": {\"notes\": \"No identified gameplay consumer; runtime proof below is limited to captured runs.\", \"rom_addresses\": [\"$3560\"], \"status\": \"unresolved\"}, \"map_page_checked\": \"0x33\", \"open_road_count\": 16, \"pair_count\": 16, \"start_address\": \"$3560\"}], \"wall_descriptor\": \"OR masks[$2531+dy*3+dx] for occupied 3x3 neighbors; if zero emit $87; renderer masks features through $2505-$2528 and selects $2529-$2530.\", \"wall_tables\": {\"directional_sprite_poses\": {\"bytes\": [\"0xF0\", \"0xF4\", \"0xF8\", \"0xFC\", \"0xFA\", \"0xF6\", \"0xF2\", \"0xF7\", \"0xFB\", \"0xFD\", \"0xF9\", \"0xF5\", \"0xF0\", \"0xF4\", \"0xF8\", \"0xFC\", \"0xFA\", \"0xF6\", \"0xF2\", \"0xF7\", \"0xFB\", \"0xFD\", \"0xF9\", \"0xF5\"], \"end_address\": \"$2551\", \"entry_count\": 24, \"sequences\": [{\"end_address\": \"$2545\", \"index\": 0, \"pose_bytes\": [\"0xF0\", \"0xF4\", \"0xF8\", \"0xFC\", \"0xFA\", \"0xF6\", \"0xF2\", \"0xF7\", \"0xFB\", \"0xFD\", \"0xF9\", \"0xF5\"], \"start_address\": \"$253A\"}, {\"end_address\": \"$2551\", \"index\": 1, \"pose_bytes\": [\"0xF0\", \"0xF4\", \"0xF8\", \"0xFC\", \"0xFA\", \"0xF6\", \"0xF2\", \"0xF7\", \"0xFB\", \"0xFD\", \"0xF9\", \"0xF5\"], \"start_address\": \"$2546\"}], \"start_address\": \"$253A\"}, \"neighborhood_masks\": {\"bytes\": [\"0x80\", \"0x40\", \"0x04\", \"0x08\", \"0x00\", \"0x20\", \"0x01\", \"0x10\", \"0x02\"], \"end_address\": \"$2539\", \"entry_count\": 9, \"layout\": \"row-major 3x3 masks\", \"start_address\": \"$2531\"}, \"object_road_3x3_tile_recipes\": {\"class_names_from_work_grid_notes\": [\"road\", \"normal_flag\", \"special_flag\", \"rock\", \"lucky_flag\"], \"end_address\": \"$257E\", \"entries_per_recipe\": 9, \"recipe_count\": 5, \"recipes\": [{\"class_name\": \"road\", \"end_address\": \"$255A\", \"index\": 0, \"start_address\": \"$2552\", \"tile_bytes_row_major\": [\"0xE1\", \"0x61\", \"0x61\", \"0x61\", \"0x61\", \"0x61\", \"0x61\", \"0x61\", \"0x61\"]}, {\"class_name\": \"normal_flag\", \"end_address\": \"$2563\", \"index\": 1, \"start_address\": \"$255B\", \"tile_bytes_row_major\": [\"0x21\", \"0x21\", \"0x21\", \"0x21\", \"0x67\", \"0x21\", \"0x68\", \"0x69\", \"0x21\"]}, {\"class_name\": \"special_flag\", \"end_address\": \"$256C\", \"index\": 2, \"start_address\": \"$2564\", \"tile_bytes_row_major\": [\"0x21\", \"0x21\", \"0x21\", \"0x6A\", \"0x67\", \"0x21\", \"0x68\", \"0x69\", \"0x21\"]}, {\"class_name\": \"rock\", \"end_address\": \"$2575\", \"index\": 3, \"start_address\": \"$256D\", \"tile_bytes_row_major\": [\"0x54\", \"0x55\", \"0x56\", \"0x57\", \"0x58\", \"0x59\", \"0x5A\", \"0x5B\", \"0x5C\"]}, {\"class_name\": \"lucky_flag\", \"end_address\": \"$257E\", \"index\": 4, \"start_address\": \"$2576\", \"tile_bytes_row_major\": [\"0x21\", \"0x21\", \"0x21\", \"0x6B\", \"0x67\", \"0x21\", \"0x68\", \"0x69\", \"0x21\"]}], \"start_address\": \"$2552\"}, \"unclassified_0x257f\": {\"address\": \"$257F\", \"byte\": \"0x06\"}, \"wall_feature_masks\": {\"bytes\": [\"0x40\", \"0x80\", \"0x08\", \"0x40\", \"0x40\", \"0xFF\", \"0xFF\", \"0x40\", \"0x00\", \"0x04\", \"0x20\", \"0x40\", \"0x40\", \"0xFF\", \"0x08\", \"0xFF\", \"0x40\", \"0xFF\", \"0xFF\", \"0xFF\", \"0x00\", \"0xFF\", \"0x20\", \"0xFF\", \"0xC0\", \"0x01\", \"0x08\", \"0x10\", \"0x80\", \"0xFF\", \"0xFF\", \"0x10\", \"0x80\", \"0x02\", \"0x20\", \"0x10\"], \"end_address\": \"$2528\", \"entry_count\": 36, \"start_address\": \"$2505\"}, \"wall_tiles\": {\"bytes\": [\"0x90\", \"0x91\", \"0x92\", \"0x93\", \"0x90\", \"0x91\", \"0x92\", \"0x80\"], \"end_address\": \"$2530\", \"entry_count\": 8, \"start_address\": \"$2529\"}}}"
+      },
+      "layout": {
+        "encoding": "row_strings",
+        "rows": [
+          "...............########.........",
+          ".###.#####.##......####.#######.",
+          ".###.#####.##...#..####.........",
+          "................#.......###.###.",
+          ".######.#####......####.###.###.",
+          "...............###.####.........",
+          "....######.#.#####.####.#######.",
+          "..#......#.#.###................",
+          "..#.####.#.#.###.###.#########.#",
+          "..#.#....#.#.###.###.........#.#",
+          "..#.#.##.#.#.....###.#.......#.#",
+          "..#.#.##.#.#.###.###.#.#####.#.#",
+          ".##.#....#.#.###.###.#.#####.#.#",
+          ".##.#.####.#.........#.......#.#",
+          "....#......#.###.##..###..####.#",
+          ".##.#.######.###.##..###..####.#",
+          ".##..........###.##..###..####.#",
+          ".###########.###...............#",
+          "......##..................###.##",
+          ".####.##.#######..######..###.##",
+          ".####........###..######......##",
+          ".####.##.###.###......##..###..#",
+          "......##.###......##..##..###..#",
+          "#.######.#######..##..##..####.#",
+          "#.................##...........#",
+          "#.######.#######..######..####.#",
+          "#.######.#######..######..####.#",
+          "#..............................#",
+          "#.###.##.####.##..###.##..####.#",
+          "#.###.##.####.##..###.##..####.#",
+          "#.###.##.##...........##..##...#",
+          "#.###.##.##.#.##..###.##..##.#.#",
+          "#.............##..###.....##.#.#",
+          "#.##.###.####.##......##.....#..",
+          "..##.###.####.##..###.##..#####.",
+          "...........##.##..###.##..#####.",
+          "..####.###......................",
+          "..####.###......................",
+          ".........###.##.###.####..##.##.",
+          "..##.###.###.##.###.####..##.##.",
+          "..##.###.###........####..##.##.",
+          "..##.###.###.##.###.......##....",
+          "..##.........##.....#.##..##.##.",
+          "..##.#####.####.###.#.##..##.##.",
+          "..##.#####.####.###.#.##..##.##.",
+          "....................#........##.",
+          "##.###.##.#####.###.#.##..##.##.",
+          "##.###.##.#####.###.#.##..##.##.",
+          "##....................##..##.##.",
+          "##.###.##.#.#.#.#.#.#.##..##.##.",
+          "##.###.##.#.#.#.#.#.#.##........",
+          "....##....#.#.#.#.#.#.....#####.",
+          ".##....##.#.#.#.#.#.#.##..#####.",
+          ".##.#####.#.#.#.#.#.#.##.....##.",
+          ".##.#####.#.#.#.#.#.#.##..##.##.",
+          "..........................##...."
+        ]
+      },
+      "player_spawn": {
+        "position": {
+          "x": 15,
+          "y": 50,
+          "unit": "tiles"
+        },
+        "facing": "up",
+        "actor_id": "player"
+      },
+      "enemy_spawn_points": [
+        {
+          "position": {
+            "x": 13,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 19,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 11,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 13,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        }
+      ],
+      "rocks": {
+        "fixed": [],
+        "candidates": [
+          {
+            "x": 11,
+            "y": 5,
+            "unit": "tiles"
+          },
+          {
+            "x": 23,
+            "y": 5,
+            "unit": "tiles"
+          },
+          {
+            "x": 23,
+            "y": 5,
+            "unit": "tiles"
+          },
+          {
+            "x": 21,
+            "y": 9,
+            "unit": "tiles"
+          },
+          {
+            "x": 21,
+            "y": 9,
+            "unit": "tiles"
+          },
+          {
+            "x": 1,
+            "y": 14,
+            "unit": "tiles"
+          },
+          {
+            "x": 1,
+            "y": 14,
+            "unit": "tiles"
+          },
+          {
+            "x": 5,
+            "y": 15,
+            "unit": "tiles"
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "unit": "tiles"
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "unit": "tiles"
+          },
+          {
+            "x": 6,
+            "y": 20,
+            "unit": "tiles"
+          },
+          {
+            "x": 20,
+            "y": 22,
+            "unit": "tiles"
+          },
+          {
+            "x": 17,
+            "y": 27,
+            "unit": "tiles"
+          },
+          {
+            "x": 11,
+            "y": 32,
+            "unit": "tiles"
+          },
+          {
+            "x": 1,
+            "y": 35,
+            "unit": "tiles"
+          },
+          {
+            "x": 28,
+            "y": 43,
+            "unit": "tiles"
+          }
+        ],
+        "count_by_round": [
+          {
+            "when": {
+              "first_round": 1,
+              "last_round": 1
+            },
+            "count": 0,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$2345"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 2,
+              "last_round": 2
+            },
+            "count": 2,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$234D"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 3,
+              "last_round": 3
+            },
+            "count": 5,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$2355"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 16,
+              "last_round": 16
+            },
+            "count": 8,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$23BD"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 17,
+              "last_round": 17
+            },
+            "count": 8,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$23C5"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 18,
+              "last_round": 18
+            },
+            "count": 8,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$23CD"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 19,
+              "last_round": 19
+            },
+            "count": 12,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$23D5"
+              ]
+            }
+          }
+        ],
+        "selection_rule_id": "rock_prng_selection"
+      },
+      "flag_placement_groups": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$3000",
+          "$090E",
+          "$14E0"
+        ],
+        "notes": "56 rows x32 logical cells; 3x3 display tiles per cell. Enemy points are count8 final positions; exact count-dependent staging including off-map sentinels is in shared decoder notes. Demo page is steering-only in observed attract run."
+      }
+    },
+    {
+      "id": "maze_1",
+      "name": "Maze page $3100",
+      "rom_address": "$3100",
+      "decoding_rule": {
+        "encoding": "packed_bits",
+        "bytes_per_row": 4,
+        "bits_per_tile": 1,
+        "bit_order": "msb_first",
+        "decoder_id": "maze_cell_decoder",
+        "notes": "{\"shared_decoder\": \"maze_0\", \"terrain\": \"byte=page+4*y+(x>>3); bit7-(x&7);1=wall\"}"
+      },
+      "layout": {
+        "encoding": "row_strings",
+        "rows": [
+          "#############...................",
+          "#...........#.#.#.#.######.####.",
+          "#.####.####.#.#.#.#.######.####.",
+          "#.#.......#.#.#.#.#...........#.",
+          "#.#.##.##.#.#.#.#.#.###.##.##.#.",
+          "#.#.#...#.#.#.#.#.#.###.##.##.#.",
+          "#.#.#...#.#.#...................",
+          "#.#.#.#.#.#.#.#.##.##.#######.#.",
+          "#.#.#.#.#.#.#.#.##.##.#.......#.",
+          "#...#.#.#.....#.##.##.#.#####.#.",
+          "#.#.#.#.#.#.#.#.##.##.#.#.....#.",
+          "#.#.#...#.#.#.............###.#.",
+          "#.#.#...#.#.#.#.##.##.#.#.....#.",
+          "#.#.##.##.#.#.#.##.##.#.#####.#.",
+          "#.#.......#.#.#.##.##.#.......#.",
+          "#.####.####.#.#.##.##.#######.#.",
+          "#...........#...................",
+          "######.######.#.##.##.##.####.#.",
+          "..............#.##.##.##.####.#.",
+          "#.#.##.####.###.##............#.",
+          "#.#.##.####.###.#####.####.##.#.",
+          "#.#.##.####.###.#####.####.##.#.",
+          "#.#.##.####.###.#####.####.##.#.",
+          "..#...................####.##.#.",
+          "..#.###.####.######.............",
+          "..#.###.##.....#................",
+          "..#.....##.###.#.####.###.#####.",
+          "..#.###.##.###.#.####.###.#####.",
+          "..#.###.##.###...####.###.#####.",
+          ".................###...##.##....",
+          "..#.###..#####...###.#.##.##.##.",
+          "..#.###..#####...###.#.##.##.##.",
+          "..#.#......###...............##.",
+          "....#......###...###.#.##.##.##.",
+          "..#.#..##..###...###.#.##.##.##.",
+          "..#.#..##..###...###...##.##....",
+          "..#.#............####.###.#####.",
+          "..#.#######.##...####.###.#####.",
+          "............##...####...........",
+          ".##.##.##.#.##...####.#########.",
+          ".##.##.##.#...........##........",
+          "............###.##.##.##.###.##.",
+          ".##.##.##.#.###....##........##.",
+          ".##.##.##.#.###.#####.#########.",
+          "..........#.....................",
+          ".##.##.##.#.###.###.#####.###.##",
+          ".##.##.##.#.###.###.#####.###.##",
+          "......................###.###.##",
+          "###.####.##.#.#.#.#.#...........",
+          "###.####..#.#.#.#.#.#.###.#####.",
+          "###.#####.#.#.#.#.#.#...........",
+          ".......##.#.#.#.#.#.#.######.##.",
+          ".##.##.##.#.#.#.#.#.#.#......##.",
+          ".##.##................#.####.##.",
+          ".##.##.##.#####.#####.#.####.##.",
+          "................................"
+        ]
+      },
+      "player_spawn": {
+        "position": {
+          "x": 15,
+          "y": 50,
+          "unit": "tiles"
+        },
+        "facing": "up",
+        "actor_id": "player"
+      },
+      "enemy_spawn_points": [
+        {
+          "position": {
+            "x": 13,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 19,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 11,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 13,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        }
+      ],
+      "rocks": {
+        "fixed": [],
+        "candidates": [
+          {
+            "x": 24,
+            "y": 3,
+            "unit": "tiles"
+          },
+          {
+            "x": 22,
+            "y": 11,
+            "unit": "tiles"
+          },
+          {
+            "x": 31,
+            "y": 11,
+            "unit": "tiles"
+          },
+          {
+            "x": 20,
+            "y": 16,
+            "unit": "tiles"
+          },
+          {
+            "x": 20,
+            "y": 16,
+            "unit": "tiles"
+          },
+          {
+            "x": 1,
+            "y": 24,
+            "unit": "tiles"
+          },
+          {
+            "x": 1,
+            "y": 24,
+            "unit": "tiles"
+          },
+          {
+            "x": 22,
+            "y": 32,
+            "unit": "tiles"
+          },
+          {
+            "x": 22,
+            "y": 32,
+            "unit": "tiles"
+          },
+          {
+            "x": 31,
+            "y": 32,
+            "unit": "tiles"
+          },
+          {
+            "x": 12,
+            "y": 36,
+            "unit": "tiles"
+          },
+          {
+            "x": 26,
+            "y": 40,
+            "unit": "tiles"
+          },
+          {
+            "x": 3,
+            "y": 41,
+            "unit": "tiles"
+          },
+          {
+            "x": 23,
+            "y": 48,
+            "unit": "tiles"
+          },
+          {
+            "x": 7,
+            "y": 53,
+            "unit": "tiles"
+          },
+          {
+            "x": 7,
+            "y": 53,
+            "unit": "tiles"
+          }
+        ],
+        "count_by_round": [
+          {
+            "when": {
+              "first_round": 4,
+              "last_round": 4
+            },
+            "count": 2,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$235D"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 5,
+              "last_round": 5
+            },
+            "count": 3,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$2365"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 6,
+              "last_round": 6
+            },
+            "count": 3,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$236D"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 7,
+              "last_round": 7
+            },
+            "count": 7,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$2375"
+              ]
+            }
+          }
+        ],
+        "selection_rule_id": "rock_prng_selection"
+      },
+      "flag_placement_groups": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$3100",
+          "$090E",
+          "$14E0"
+        ],
+        "notes": "56 rows x32 logical cells; 3x3 display tiles per cell. Enemy points are count8 final positions; exact count-dependent staging including off-map sentinels is in shared decoder notes. Demo page is steering-only in observed attract run."
+      }
+    },
+    {
+      "id": "maze_2",
+      "name": "Maze page $3200",
+      "rom_address": "$3200",
+      "decoding_rule": {
+        "encoding": "packed_bits",
+        "bytes_per_row": 4,
+        "bits_per_tile": 1,
+        "bit_order": "msb_first",
+        "decoder_id": "maze_cell_decoder",
+        "notes": "{\"shared_decoder\": \"maze_0\", \"terrain\": \"byte=page+4*y+(x>>3); bit7-(x&7);1=wall\"}"
+      },
+      "layout": {
+        "encoding": "row_strings",
+        "rows": [
+          "....................###.........",
+          "..######.####.#.#.#.###.###.###.",
+          "..#......####.#.#.#.....###.....",
+          "..#......####.#.#.#.###.###.###.",
+          "..#...........#.#.#.###.....###.",
+          "..########.##.#.#.#.#####.#####.",
+          "....######.##.......#####.#####.",
+          "..#.######.####.###.............",
+          "..#.............###.#####.##..#.",
+          "..#.##.###.####.###.#####.##..#.",
+          "..#.##.###.####...........##..#.",
+          ".......###.####.#.#.#####.##..#.",
+          ".#####.###.####.#.#.#####.##..#.",
+          ".#####.###......#.#.#####.##....",
+          ".#####.###.####.#.#.##........#.",
+          ".#####.###.####...#.##.#####..#.",
+          "...........####.#.#.##.#####..#.",
+          ".#####.###.####.#.#.##.#####..#.",
+          ".#####.###.####.#.#.##.#####..#.",
+          ".#####.###......................",
+          ".#####.#####.##.....####.##.##..",
+          ".##.......##.###########.##.##..",
+          ".##..###..##.#.........#.##.##.#",
+          ".....###.....#.##..###.#.##.##.#",
+          ".##.......##.#.........#.##....#",
+          ".#####.#####.#.##..###.#.#####.#",
+          ".#####.#####.#.........#.#####.#",
+          ".#####.#####.####..#####.......#",
+          ".............####..#####.#####.#",
+          ".............####..#####.#####.#",
+          ".##.##.##.##....................",
+          ".##.##.##.##....................",
+          ".##.##.##.##.#####.####.#######.",
+          "....##.##....#####.####.#######.",
+          ".#####.####.######.####....####.",
+          ".#####.####.####.....##.##.####.",
+          ".................###.##.##...##.",
+          ".#####.####.####.###....####.##.",
+          ".#####.####.####.....##.####....",
+          "....##.##...####.###.##.#######.",
+          ".##.##.##.###....###.##.#######.",
+          ".##.##.##.....##................",
+          ".##.##.##.##.###.####.####.####.",
+          ".##.......##.###.####.####.####.",
+          ".#####.##..........##.####.####.",
+          ".#####.##.#.###.##.##...........",
+          "..........#.###.##.##.#########.",
+          ".########.#.....................",
+          ".########.#.#.#.#.#.#.###.#####.",
+          ".###......#.#.#.#.#.#.#...#.....",
+          ".###.####.#.#.#.#.#.#.#.#.#.#.#.",
+          ".....####.#.#.#.#.#.#.#.#.#.#.#.",
+          ".########.#.#.#.#.#.#.#.#.#.#.#.",
+          ".###..................#.#.....#.",
+          ".###.####.#######.###.#.#####.#.",
+          "................................"
+        ]
+      },
+      "player_spawn": {
+        "position": {
+          "x": 15,
+          "y": 50,
+          "unit": "tiles"
+        },
+        "facing": "up",
+        "actor_id": "player"
+      },
+      "enemy_spawn_points": [
+        {
+          "position": {
+            "x": 13,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 19,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 11,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 13,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        }
+      ],
+      "rocks": {
+        "fixed": [],
+        "candidates": [
+          {
+            "x": 27,
+            "y": 2,
+            "unit": "tiles"
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "unit": "tiles"
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "unit": "tiles"
+          },
+          {
+            "x": 12,
+            "y": 8,
+            "unit": "tiles"
+          },
+          {
+            "x": 0,
+            "y": 10,
+            "unit": "tiles"
+          },
+          {
+            "x": 30,
+            "y": 13,
+            "unit": "tiles"
+          },
+          {
+            "x": 17,
+            "y": 14,
+            "unit": "tiles"
+          },
+          {
+            "x": 17,
+            "y": 14,
+            "unit": "tiles"
+          },
+          {
+            "x": 6,
+            "y": 19,
+            "unit": "tiles"
+          },
+          {
+            "x": 30,
+            "y": 20,
+            "unit": "tiles"
+          },
+          {
+            "x": 12,
+            "y": 33,
+            "unit": "tiles"
+          },
+          {
+            "x": 12,
+            "y": 33,
+            "unit": "tiles"
+          },
+          {
+            "x": 20,
+            "y": 37,
+            "unit": "tiles"
+          },
+          {
+            "x": 20,
+            "y": 37,
+            "unit": "tiles"
+          },
+          {
+            "x": 28,
+            "y": 45,
+            "unit": "tiles"
+          },
+          {
+            "x": 7,
+            "y": 46,
+            "unit": "tiles"
+          }
+        ],
+        "count_by_round": [
+          {
+            "when": {
+              "first_round": 8,
+              "last_round": 8
+            },
+            "count": 5,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$237D"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 9,
+              "last_round": 9
+            },
+            "count": 5,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$2385"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 10,
+              "last_round": 10
+            },
+            "count": 6,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$238D"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 11,
+              "last_round": 11
+            },
+            "count": 10,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$2395"
+              ]
+            }
+          }
+        ],
+        "selection_rule_id": "rock_prng_selection"
+      },
+      "flag_placement_groups": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$3200",
+          "$090E",
+          "$14E0"
+        ],
+        "notes": "56 rows x32 logical cells; 3x3 display tiles per cell. Enemy points are count8 final positions; exact count-dependent staging including off-map sentinels is in shared decoder notes. Demo page is steering-only in observed attract run."
+      }
+    },
+    {
+      "id": "maze_3",
+      "name": "Maze page $3300",
+      "rom_address": "$3300",
+      "decoding_rule": {
+        "encoding": "packed_bits",
+        "bytes_per_row": 4,
+        "bits_per_tile": 1,
+        "bit_order": "msb_first",
+        "decoder_id": "maze_cell_decoder",
+        "notes": "{\"shared_decoder\": \"maze_0\", \"terrain\": \"byte=page+4*y+(x>>3); bit7-(x&7);1=wall\"}"
+      },
+      "layout": {
+        "encoding": "row_strings",
+        "rows": [
+          "................................",
+          ".#######.####......###.########.",
+          "...#####.####......###.########.",
+          ".#..####.####......###..........",
+          ".##..###.####.#..#.####.####.#..",
+          ".###.......##.#..#.####.####.#..",
+          ".####.####.##.#..#.####.####.#..",
+          ".####.###.....#..#.......###.#..",
+          ".####.###.###.#..#.#####.###.#..",
+          ".####.###..##.#..#.#####.###.#..",
+          "......####.##.#..#.#####.###.#..",
+          ".###.#####.##......#####.....#..",
+          ".###.......####..########.##.#..",
+          ".#####.###.####..########.##.#..",
+          ".#####.###.#........#####.##.#..",
+          ".#####.###.#........#####.##....",
+          ".#####.###.#..####..#####.####..",
+          "..............####..............",
+          "..............####.......#.####.",
+          "##.###.#####..####..##.#...####.",
+          "##.###.#####........##.###.####.",
+          "##.###.#####........#....#....#.",
+          "...........####..####.##.####.#.",
+          "##.###.###.####..##...##........",
+          "##.###.###.####..##.######.##.#.",
+          "##.###.###.####..##.###....##.#.",
+          "##...............##.###.#####.#.",
+          "##.###.###.#.##..##.###.#####.#.",
+          "##.###.###.#.##..##.###.#####.#.",
+          "....##.###.#.##..##.###.#####.#.",
+          ".##.....................####....",
+          ".##.........###..##.###.####.##.",
+          ".##.#######.###..##.###.####....",
+          "..#.......#.###..##.###.####.###",
+          "..#..###..#.###..##.##....##.###",
+          "..#.......#.###..##.##.##....###",
+          "..#.####..#......##.##.##.######",
+          ".......#..#.###........##.######",
+          "..#.##.#..#.###..##.##..........",
+          "..#.##.#..#.###..##.##.##.#####.",
+          "..#..#.#..#.###..##.##.##.###...",
+          "..##.#.#..#.###..##.......###.#.",
+          "..##.#.#..#.###..##.##.##.###.#.",
+          ".###...#..#.###..##.##.##.......",
+          ".#####.#..#.###..##.#####.#####.",
+          ".#####.#..#.###..##.#####.#...#.",
+          ".#..........................#.#.",
+          ".#.#.#.#..#.#.#.#.#.#.##.##.#.#.",
+          ".#.#.#.#..#.#.#.#.#.#.##.##.#.#.",
+          "...#.#.#..#.#.#.#.#.#.##.##...#.",
+          ".###.#.#..#.#.#.#.#.#.##.##.#.#.",
+          ".....#.#..#.#.#.#.#.#.##.##.#.#.",
+          ".#####.#..#...........##.##.#.#.",
+          ".#####.#..#.#########.##.##.....",
+          ".......#..#..............######.",
+          "................................"
+        ]
+      },
+      "player_spawn": {
+        "position": {
+          "x": 15,
+          "y": 50,
+          "unit": "tiles"
+        },
+        "facing": "up",
+        "actor_id": "player"
+      },
+      "enemy_spawn_points": [
+        {
+          "position": {
+            "x": 13,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 19,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 11,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 13,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        }
+      ],
+      "rocks": {
+        "fixed": [],
+        "candidates": [
+          {
+            "x": 31,
+            "y": 4,
+            "unit": "tiles"
+          },
+          {
+            "x": 31,
+            "y": 4,
+            "unit": "tiles"
+          },
+          {
+            "x": 31,
+            "y": 15,
+            "unit": "tiles"
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "unit": "tiles"
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "unit": "tiles"
+          },
+          {
+            "x": 6,
+            "y": 20,
+            "unit": "tiles"
+          },
+          {
+            "x": 16,
+            "y": 22,
+            "unit": "tiles"
+          },
+          {
+            "x": 16,
+            "y": 22,
+            "unit": "tiles"
+          },
+          {
+            "x": 11,
+            "y": 30,
+            "unit": "tiles"
+          },
+          {
+            "x": 15,
+            "y": 33,
+            "unit": "tiles"
+          },
+          {
+            "x": 0,
+            "y": 34,
+            "unit": "tiles"
+          },
+          {
+            "x": 8,
+            "y": 35,
+            "unit": "tiles"
+          },
+          {
+            "x": 8,
+            "y": 35,
+            "unit": "tiles"
+          },
+          {
+            "x": 23,
+            "y": 38,
+            "unit": "tiles"
+          },
+          {
+            "x": 23,
+            "y": 54,
+            "unit": "tiles"
+          },
+          {
+            "x": 5,
+            "y": 55,
+            "unit": "tiles"
+          }
+        ],
+        "count_by_round": [
+          {
+            "when": {
+              "first_round": 12,
+              "last_round": 12
+            },
+            "count": 6,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$239D"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 13,
+              "last_round": 13
+            },
+            "count": 7,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$23A5"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 14,
+              "last_round": 14
+            },
+            "count": 7,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$23AD"
+              ]
+            }
+          },
+          {
+            "when": {
+              "first_round": 15,
+              "last_round": 15
+            },
+            "count": 10,
+            "evidence": {
+              "status": "disassembled",
+              "rom_addresses": [
+                "$23B5"
+              ]
+            }
+          }
+        ],
+        "selection_rule_id": "rock_prng_selection"
+      },
+      "flag_placement_groups": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$3300",
+          "$090E",
+          "$14E0"
+        ],
+        "notes": "56 rows x32 logical cells; 3x3 display tiles per cell. Enemy points are count8 final positions; exact count-dependent staging including off-map sentinels is in shared decoder notes. Demo page is steering-only in observed attract run."
+      }
+    },
+    {
+      "id": "maze_4_demo",
+      "name": "Maze page $3400",
+      "rom_address": "$3400",
+      "decoding_rule": {
+        "encoding": "packed_bits",
+        "bytes_per_row": 4,
+        "bits_per_tile": 1,
+        "bit_order": "msb_first",
+        "decoder_id": "maze_cell_decoder",
+        "notes": "{\"shared_decoder\": \"maze_0\", \"terrain\": \"byte=page+4*y+(x>>3); bit7-(x&7);1=wall\"}"
+      },
+      "layout": {
+        "encoding": "row_strings",
+        "rows": [
+          "################################",
+          "################################",
+          "################################",
+          "################################",
+          "################################",
+          "...............#################",
+          "############.###################",
+          "############.###.....###########",
+          "############.###.###.###########",
+          "############.###.###.###########",
+          "############.....###.###########",
+          "############.###.###.###########",
+          "############.###.###.###########",
+          "############.........###########",
+          "############.###.###############",
+          "############.###.###############",
+          "############.###.###############",
+          "############.###..........######",
+          "########..................######",
+          "########.#######..######..######",
+          "#####....###############..######",
+          "#####.##.#######.....###..######",
+          "#.....##.#######..##.###..######",
+          "#.######.#######..##..##..######",
+          "#.................##...........#",
+          "################..############.#",
+          "################..############.#",
+          "########..............###......#",
+          "########.############.###.####.#",
+          "########.############.###.####.#",
+          "########.##......####.###.####.#",
+          "########.##.####.####.###.####.#",
+          "#....###....####.####.....####.#",
+          "#.##.###########.########.####..",
+          "..##.###########.########.#####.",
+          ".###.......#####.##############.",
+          ".#########...................##.",
+          ".###############..........##....",
+          ".########################.##.##.",
+          ".########################.##.##.",
+          ".########################.##.##.",
+          ".########################.##....",
+          ".########################.######",
+          ".########################.######",
+          ".########################.######",
+          "................#########....###",
+          "######.########.############.###",
+          "######.########.############.###",
+          "######.##...........########.###",
+          "######.##.#####.###.########.###",
+          "######.##.#####.###.########....",
+          "######.##.#########.###########.",
+          "###....##.#########.###########.",
+          "###.#####.#########.#####....##.",
+          "###.#####.#########.#####.##.##.",
+          "###.......#########.......##...."
+        ]
+      },
+      "player_spawn": {
+        "position": {
+          "x": 15,
+          "y": 50,
+          "unit": "tiles"
+        },
+        "facing": "up",
+        "actor_id": "player"
+      },
+      "enemy_spawn_points": [
+        {
+          "position": {
+            "x": 13,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 19,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 11,
+            "y": 52,
+            "unit": "tiles"
+          },
+          "facing": "up",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 15,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 17,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        },
+        {
+          "position": {
+            "x": 13,
+            "y": 1,
+            "unit": "tiles"
+          },
+          "facing": "down",
+          "actor_id": "red_car"
+        }
+      ],
+      "rocks": {
+        "fixed": [],
+        "candidates": [],
+        "count_by_round": [],
+        "selection_rule_id": "rock_prng_selection"
+      },
+      "flag_placement_groups": [],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$3400",
+          "$090E",
+          "$14E0"
+        ],
+        "notes": "56 rows x32 logical cells; 3x3 display tiles per cell. Enemy points are count8 final positions; exact count-dependent staging including off-map sentinels is in shared decoder notes. Demo page is steering-only in observed attract run."
+      }
+    }
+  ],
+  "round_to_maze": [
+    {
+      "when": {
+        "first_round": 1,
+        "last_round": 1
+      },
+      "maze_id": "maze_0",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 2,
+        "last_round": 2
+      },
+      "maze_id": "maze_0",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 3,
+        "last_round": 3
+      },
+      "maze_id": "maze_0",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 4,
+        "last_round": 4
+      },
+      "maze_id": "maze_1",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 5,
+        "last_round": 5
+      },
+      "maze_id": "maze_1",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 6,
+        "last_round": 6
+      },
+      "maze_id": "maze_1",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 7,
+        "last_round": 7
+      },
+      "maze_id": "maze_1",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 8,
+        "last_round": 8
+      },
+      "maze_id": "maze_2",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 9,
+        "last_round": 9
+      },
+      "maze_id": "maze_2",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 10,
+        "last_round": 10
+      },
+      "maze_id": "maze_2",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 11,
+        "last_round": 11
+      },
+      "maze_id": "maze_2",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 12,
+        "last_round": 12
+      },
+      "maze_id": "maze_3",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 13,
+        "last_round": 13
+      },
+      "maze_id": "maze_3",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 14,
+        "last_round": 14
+      },
+      "maze_id": "maze_3",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 15,
+        "last_round": 15
+      },
+      "maze_id": "maze_3",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    },
+    {
+      "when": {
+        "first_round": 16,
+        "last_round": 16
+      },
+      "maze_id": "maze_0",
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$1B24",
+          "$1B3F"
+        ],
+        "notes": "Repeats modulo16 displayed rounds."
+      }
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/audio.schema.json",
+  "title": "Arcade audio and target mapping",
+  "description": "Frame fields in cue records count source arcade frames. Use TimeValue for durations outside that clock domain.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "sound_driver": {
+      "type": "object",
+      "properties": {
+        "update_rate": {
+          "$ref": "common.schema.json#/definitions/Frequency"
+        },
+        "update_interval": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/definitions/TimeValue"
+                },
+                {
+                  "properties": {
+                    "unit": {
+                      "const": "arcade_frames"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ram_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "kind": {
+                "enum": [
+                  "wsg_voice",
+                  "discrete",
+                  "sample",
+                  "other"
+                ]
+              },
+              "hardware_channel_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "ram_addresses": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/HexAddr"
+                },
+                "uniqueItems": true
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "ram_addresses",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "command_queue": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "entry_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "base_address": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/HexAddr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "discipline": {
+                  "enum": [
+                    "fifo",
+                    "priority",
+                    "latest",
+                    "other"
+                  ]
+                },
+                "overflow": {
+                  "enum": [
+                    "drop_oldest",
+                    "drop_newest",
+                    "overwrite",
+                    "other"
+                  ]
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "capacity",
+                "entry_bytes",
+                "base_address",
+                "discipline",
+                "overflow",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priority_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "$ref": "common.schema.json#/definitions/Condition"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Action"
+                },
+                "minItems": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "when",
+              "actions",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "discrete_and_sample_hardware": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "hardware_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "kind": {
+                "enum": [
+                  "discrete",
+                  "sample"
+                ]
+              },
+              "trigger": {
+                "$ref": "common.schema.json#/definitions/Condition"
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "channel_id",
+              "hardware_id",
+              "kind",
+              "trigger",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "update_rate",
+        "update_interval",
+        "ram_channels",
+        "command_queue",
+        "priority_rules",
+        "discrete_and_sample_hardware",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "waveforms": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/definitions/AssetRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "music",
+              "sfx",
+              "jingle",
+              "discrete",
+              "sample"
+            ]
+          },
+          "rom_address": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caller_addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/HexAddr"
+            },
+            "uniqueItems": true
+          },
+          "channels_used": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Identifier"
+            },
+            "uniqueItems": true
+          },
+          "loops": {
+            "type": "boolean"
+          },
+          "loop_frame": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_frames": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "demo_sound_gated": {
+            "type": "boolean"
+          },
+          "trace_path": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/definitions/RelativePath"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "rom_address",
+          "caller_addresses",
+          "channels_used",
+          "loops",
+          "loop_frame",
+          "duration_frames",
+          "priority",
+          "demo_sound_gated",
+          "trace_path",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "loops": {
+              "const": false
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "loop_frame": {
+              "const": null
+            }
+          }
+        }
+      }
+    },
+    "coco_gmc_mapping_hints": {
+      "type": "object",
+      "properties": {
+        "target_chip": {
+          "const": "SN76489"
+        },
+        "allocation_mode": {
+          "enum": [
+            "single_voice_plus_noise",
+            "multiple_voices",
+            "custom"
+          ]
+        },
+        "voice_allocations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_channel_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "target": {
+                "enum": [
+                  "tone_0",
+                  "tone_1",
+                  "tone_2",
+                  "noise",
+                  "drop"
+                ]
+              },
+              "priority": {
+                "type": "integer"
+              },
+              "when": {
+                "$ref": "common.schema.json#/definitions/Condition"
+              },
+              "notes": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "source_channel_ids",
+              "target",
+              "priority",
+              "when",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "arbitration_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "$ref": "common.schema.json#/definitions/Condition"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Action"
+                },
+                "minItems": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "when",
+              "actions",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "target_chip",
+        "allocation_mode",
+        "voice_allocations",
+        "arbitration_rules",
+        "evidence"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "sound_driver",
+    "waveforms",
+    "cues",
+    "coco_gmc_mapping_hints"
+  ],
+  "additionalProperties": false
+}

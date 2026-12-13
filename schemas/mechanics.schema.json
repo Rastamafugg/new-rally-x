@@ -1,0 +1,1431 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/mechanics.schema.json",
+  "title": "Arcade gameplay mechanics",
+  "description": "RAM entries are listed by CPU and numeric address. Ordered rule and subsystem arrays preserve execution order. Null values identify scalar parameters still being resolved or features absent from the source.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "ram_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "cpu_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "address": {
+            "$ref": "common.schema.json#/definitions/HexAddr"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "$ref": "#/definitions/RamType"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reset_scope": {
+            "$ref": "common.schema.json#/definitions/ResetScope"
+          },
+          "initial_value": {
+            "$ref": "common.schema.json#/definitions/Scalar"
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "cpu_id",
+          "address",
+          "size_bytes",
+          "type",
+          "role",
+          "reset_scope",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "main_loop": {
+      "type": "object",
+      "properties": {
+        "clock_domain": {
+          "$ref": "common.schema.json#/definitions/Identifier"
+        },
+        "cadence": {
+          "$ref": "common.schema.json#/definitions/TimeValue"
+        },
+        "interrupt": {
+          "enum": [
+            "vblank_irq",
+            "irq",
+            "nmi",
+            "polling",
+            "other"
+          ]
+        },
+        "entry_address": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/definitions/HexAddr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subsystems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "when": {
+                "$ref": "common.schema.json#/definitions/Condition"
+              },
+              "entry_address": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/HexAddr"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Action"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "when",
+              "entry_address",
+              "actions",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "clock_domain",
+        "cadence",
+        "interrupt",
+        "entry_address",
+        "subsystems",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "max_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "struct_size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ram_entry_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "offset_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "type": {
+                  "$ref": "#/definitions/RamType"
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reset_scope": {
+                  "$ref": "common.schema.json#/definitions/ResetScope"
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "id",
+                "offset_bytes",
+                "size_bytes",
+                "type",
+                "role",
+                "reset_scope",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Identifier"
+            },
+            "uniqueItems": true
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "max_count",
+          "fields",
+          "states",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "movement_and_physics": {
+      "type": "object",
+      "properties": {
+        "subpixels_per_pixel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "speeds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "actor_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "when": {
+                "$ref": "common.schema.json#/definitions/RoundSelector"
+              },
+              "fuel_state": {
+                "enum": [
+                  "any",
+                  "normal",
+                  "low",
+                  "empty"
+                ]
+              },
+              "velocity": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "enum": [
+                      "subpx",
+                      "px"
+                    ]
+                  },
+                  "per": {
+                    "$ref": "common.schema.json#/definitions/TimeValue"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "unit",
+                  "per"
+                ],
+                "additionalProperties": false
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "actor_id",
+              "when",
+              "fuel_state",
+              "velocity",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "frame_step_tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "actor_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "when": {
+                "$ref": "common.schema.json#/definitions/RoundSelector"
+              },
+              "period": {
+                "$ref": "common.schema.json#/definitions/TimeValue"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "dx": {
+                      "type": "integer"
+                    },
+                    "dy": {
+                      "type": "integer"
+                    },
+                    "unit": {
+                      "enum": [
+                        "px",
+                        "subpx"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "dx",
+                    "dy",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "actor_id",
+              "when",
+              "period",
+              "steps",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "turning": {
+          "type": "object",
+          "properties": {
+            "buffer_duration": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/definitions/TimeValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "alignment_tolerance": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/definitions/Coord"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Rule"
+              }
+            },
+            "evidence": {
+              "$ref": "common.schema.json#/definitions/EvidenceRef"
+            }
+          },
+          "required": [
+            "buffer_duration",
+            "alignment_tolerance",
+            "rules",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "scroll_camera": {
+          "type": "object",
+          "properties": {
+            "target_actor_id": {
+              "$ref": "common.schema.json#/definitions/Identifier"
+            },
+            "bounds": {
+              "$ref": "common.schema.json#/definitions/Rect"
+            },
+            "wrap_x": {
+              "type": "boolean"
+            },
+            "wrap_y": {
+              "type": "boolean"
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Rule"
+              }
+            },
+            "evidence": {
+              "$ref": "common.schema.json#/definitions/EvidenceRef"
+            }
+          },
+          "required": [
+            "target_actor_id",
+            "bounds",
+            "wrap_x",
+            "wrap_y",
+            "rules",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "collisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "actor_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "hitbox": {
+                "$ref": "common.schema.json#/definitions/Rect"
+              },
+              "other_actor_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "uniqueItems": true
+              },
+              "blocking_tile_kinds": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "uniqueItems": true
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Rule"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "actor_id",
+              "hitbox",
+              "other_actor_ids",
+              "blocking_tile_kinds",
+              "checks",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "subpixels_per_pixel",
+        "speeds",
+        "frame_step_tables",
+        "turning",
+        "scroll_camera",
+        "collisions"
+      ],
+      "additionalProperties": false
+    },
+    "ai_and_spawns": {
+      "type": "object",
+      "properties": {
+        "enemy_types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "actor_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "initial_state": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "states": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "common.schema.json#/definitions/Identifier"
+                    },
+                    "category": {
+                      "enum": [
+                        "patrol",
+                        "chase",
+                        "crash",
+                        "stunned",
+                        "challenging_stage",
+                        "other"
+                      ]
+                    },
+                    "per_frame_actions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/definitions/Action"
+                      }
+                    },
+                    "transitions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "when": {
+                            "$ref": "common.schema.json#/definitions/Condition"
+                          },
+                          "target_state": {
+                            "$ref": "common.schema.json#/definitions/Identifier"
+                          },
+                          "actions": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "common.schema.json#/definitions/Action"
+                            }
+                          },
+                          "evidence": {
+                            "$ref": "common.schema.json#/definitions/EvidenceRef"
+                          }
+                        },
+                        "required": [
+                          "priority",
+                          "when",
+                          "target_state",
+                          "actions",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "evidence": {
+                      "$ref": "common.schema.json#/definitions/EvidenceRef"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "per_frame_actions",
+                    "transitions",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                "minProperties": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "actor_id",
+              "initial_state",
+              "states",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "counts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "enemy_type_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "when": {
+                "$ref": "common.schema.json#/definitions/RoundSelector"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "enemy_type_id",
+              "when",
+              "count",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "intersection_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Rule"
+          }
+        },
+        "aggression_triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Rule"
+          }
+        },
+        "spawn_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Rule"
+          }
+        }
+      },
+      "required": [
+        "enemy_types",
+        "counts",
+        "intersection_rules",
+        "aggression_triggers",
+        "spawn_rules"
+      ],
+      "additionalProperties": false
+    },
+    "items_and_hazards": {
+      "type": "object",
+      "properties": {
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "normal",
+                  "special",
+                  "lucky",
+                  "other"
+                ]
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "collect_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Action"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "kind",
+              "collect_actions",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rocks": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "max_active": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "collision_rules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Rule"
+                  }
+                },
+                "spawn_rules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Rule"
+                  }
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "max_active",
+                "collision_rules",
+                "spawn_rules",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "smokescreen": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "fuel_cost": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_active": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lifetime": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/TimeValue"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stun_duration": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/TimeValue"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Rule"
+                  }
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "fuel_cost",
+                "max_active",
+                "lifetime",
+                "stun_duration",
+                "rules",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "flags",
+        "rocks",
+        "smokescreen"
+      ],
+      "additionalProperties": false
+    },
+    "fuel_and_scoring": {
+      "type": "object",
+      "properties": {
+        "fuel": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "initial": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "initial_by_round": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "when": {
+                        "$ref": "common.schema.json#/definitions/RoundSelector"
+                      },
+                      "value": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "evidence": {
+                        "$ref": "common.schema.json#/definitions/EvidenceRef"
+                      }
+                    },
+                    "required": [
+                      "when",
+                      "value",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "drain_rates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "period": {
+                        "$ref": "common.schema.json#/definitions/TimeValue"
+                      },
+                      "when": {
+                        "$ref": "common.schema.json#/definitions/Condition"
+                      },
+                      "evidence": {
+                        "$ref": "common.schema.json#/definitions/EvidenceRef"
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "period",
+                      "when",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "low_threshold": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "empty_penalty": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Action"
+                  }
+                },
+                "round_clear_conversion": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "fuel_step": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "points_per_step": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "period": {
+                          "$ref": "common.schema.json#/definitions/TimeValue"
+                        },
+                        "when": {
+                          "$ref": "common.schema.json#/definitions/Condition"
+                        },
+                        "evidence": {
+                          "$ref": "common.schema.json#/definitions/EvidenceRef"
+                        }
+                      },
+                      "required": [
+                        "fuel_step",
+                        "points_per_step",
+                        "period",
+                        "when",
+                        "evidence"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "initial",
+                "initial_by_round",
+                "drain_rates",
+                "low_threshold",
+                "empty_penalty",
+                "round_clear_conversion",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bonuses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "when": {
+                "$ref": "common.schema.json#/definitions/Condition"
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Action"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "when",
+              "actions",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "extra_life_thresholds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dip_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "dip_value": {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "repeat_every": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "dip_id",
+              "dip_value",
+              "points",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "score_format": {
+          "type": "object",
+          "properties": {
+            "digits": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "encoding": {
+              "enum": [
+                "bcd",
+                "binary",
+                "decimal_digits"
+              ]
+            },
+            "overflow": {
+              "enum": [
+                "wrap",
+                "clamp",
+                "extend",
+                "custom"
+              ]
+            },
+            "evidence": {
+              "$ref": "common.schema.json#/definitions/EvidenceRef"
+            }
+          },
+          "required": [
+            "digits",
+            "encoding",
+            "overflow",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "fuel",
+        "bonuses",
+        "extra_life_thresholds",
+        "score_format"
+      ],
+      "additionalProperties": false
+    },
+    "round_progression": {
+      "type": "object",
+      "properties": {
+        "round_sequence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "$ref": "common.schema.json#/definitions/RoundSelector"
+              },
+              "stage_kind": {
+                "enum": [
+                  "normal",
+                  "challenging",
+                  "other"
+                ]
+              },
+              "maze_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Rule"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "when",
+              "stage_kind",
+              "rules",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "challenging_stage_cadence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "first_round": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "repeat_every": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "explicit_rounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "when": {
+                  "$ref": "common.schema.json#/definitions/Condition"
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "first_round",
+                "when",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difficulty_scaling": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "$ref": "common.schema.json#/definitions/RoundSelector"
+              },
+              "parameters": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "additionalProperties": {
+                  "$ref": "common.schema.json#/definitions/Scalar"
+                },
+                "minProperties": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "when",
+              "parameters",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "two_player": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "switch_when": {
+                  "$ref": "common.schema.json#/definitions/Condition"
+                },
+                "persistent_variables": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Identifier"
+                  },
+                  "uniqueItems": true
+                },
+                "restore_actions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Action"
+                  }
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "switch_when",
+                "persistent_variables",
+                "restore_actions",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "round_sequence",
+        "challenging_stage_cadence",
+        "difficulty_scaling",
+        "two_player"
+      ],
+      "additionalProperties": false
+    },
+    "high_score_management": {
+      "type": "object",
+      "properties": {
+        "arcade": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ScoreTable"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coco_port_extension": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ScoreTable"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "arcade",
+        "coco_port_extension"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "ram_map",
+    "main_loop",
+    "entities",
+    "movement_and_physics",
+    "ai_and_spawns",
+    "items_and_hazards",
+    "fuel_and_scoring",
+    "round_progression",
+    "high_score_management"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "Rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/Identifier"
+        },
+        "when": {
+          "$ref": "common.schema.json#/definitions/Condition"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Action"
+          },
+          "minItems": 1
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "actions",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreTable": {
+      "type": "object",
+      "properties": {
+        "table_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "default_entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "initials": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "score"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "qualification": {
+          "$ref": "common.schema.json#/definitions/Condition"
+        },
+        "tie_rule": {
+          "enum": [
+            "prefer_existing",
+            "prefer_new",
+            "share_rank",
+            "custom"
+          ]
+        },
+        "initials_entry": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "characters": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "timeout": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/TimeValue"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "length",
+                "characters",
+                "timeout",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storage": {
+          "enum": [
+            "volatile",
+            "nonvolatile",
+            "host_file",
+            "other"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Rule"
+          }
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "table_size",
+        "default_entries",
+        "qualification",
+        "tie_rule",
+        "initials_entry",
+        "storage",
+        "rules",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "RamType": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "unsigned",
+            "signed",
+            "bcd",
+            "bitfield",
+            "pointer",
+            "bytes",
+            "struct"
+          ]
+        },
+        "byte_order": {
+          "enum": [
+            "little",
+            "big"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

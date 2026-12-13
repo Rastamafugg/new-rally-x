@@ -1,0 +1,822 @@
+{
+  "coverage": "Runtime requests with nonzero WSG volume-register measurements and bang-latch edges.",
+  "cues": {
+    "bang_crash": {
+      "bang_falling_edges": 128,
+      "bang_latch_fall_frames": [
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901
+      ],
+      "bang_latch_high_frames": 0,
+      "bang_latch_rise_frames": [
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901,
+        901
+      ],
+      "bang_rising_edges": 128,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": null,
+      "last_wsg_active_frame": null,
+      "loop": null,
+      "measured_window_frames": 250,
+      "metadata": {
+        "bytes": 4004,
+        "path": "assets/arcade/audio/bang_crash/metadata.json",
+        "sha256": "ae0c40ba6d7a3a0a0c792b298b7acad4554d3ff26d47bd8291e80c97cef9c337"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": null
+    },
+    "challenge_intro": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 1284,
+      "loop": null,
+      "measured_window_frames": 1000,
+      "metadata": {
+        "bytes": 1194,
+        "path": "assets/arcade/audio/challenge_intro/metadata.json",
+        "sha256": "69ce456679125c05d59778525af4caac50f05077bfac6f2489760efc489b8245"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 383,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 384
+    },
+    "challenging_bgm": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 6200,
+      "loop": {
+        "loop_period_frames": [
+          1540,
+          1540,
+          1540
+        ],
+        "loop_start_frames": [
+          901,
+          2441,
+          3981,
+          5521
+        ],
+        "phase_transitions": [
+          {
+            "frame": 901,
+            "music_phase": 0
+          },
+          {
+            "frame": 1285,
+            "music_phase": 1
+          },
+          {
+            "frame": 1670,
+            "music_phase": 2
+          },
+          {
+            "frame": 2055,
+            "music_phase": 3
+          },
+          {
+            "frame": 2440,
+            "music_phase": 4
+          },
+          {
+            "frame": 2825,
+            "music_phase": 5
+          },
+          {
+            "frame": 3210,
+            "music_phase": 6
+          },
+          {
+            "frame": 3595,
+            "music_phase": 7
+          },
+          {
+            "frame": 3980,
+            "music_phase": 8
+          },
+          {
+            "frame": 4365,
+            "music_phase": 9
+          },
+          {
+            "frame": 4750,
+            "music_phase": 10
+          },
+          {
+            "frame": 5135,
+            "music_phase": 11
+          },
+          {
+            "frame": 5520,
+            "music_phase": 12
+          },
+          {
+            "frame": 5905,
+            "music_phase": 13
+          }
+        ]
+      },
+      "measured_window_frames": 5300,
+      "metadata": {
+        "bytes": 2435,
+        "path": "assets/arcade/audio/challenging_bgm/metadata.json",
+        "sha256": "91b7b8d95e8d058bcd9d5fd644be5687d538c2b8b057d554fad92f868fc63864"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 0,
+        "2": 5287,
+        "3": 5300
+      },
+      "wsg_span_frames": null
+    },
+    "coin": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 916,
+      "loop": null,
+      "measured_window_frames": 200,
+      "metadata": {
+        "bytes": 1157,
+        "path": "assets/arcade/audio/coin/metadata.json",
+        "sha256": "b450d4ae0c2abc3354a983961deee19371b2456370a6f46c5b2e9de9e2a09945"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 16,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 16
+    },
+    "engine_tone": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": true,
+      "cue_voice_mask": 1,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 1020,
+      "loop": null,
+      "measured_window_frames": 250,
+      "metadata": {
+        "bytes": 1182,
+        "path": "assets/arcade/audio/engine_tone/metadata.json",
+        "sha256": "ee469274155afe8b8cd7d58092e671c1730d3f722b06eb57a8ae07fae80e9751"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 120,
+        "2": 250,
+        "3": 250
+      },
+      "wsg_span_frames": 120
+    },
+    "extra_life": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 949,
+      "loop": null,
+      "measured_window_frames": 350,
+      "metadata": {
+        "bytes": 1176,
+        "path": "assets/arcade/audio/extra_life/metadata.json",
+        "sha256": "b95b915d8b6d7a74a265fbff4310e446f177612dc4a77df8469169a6fe2f1037"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 49,
+        "2": 0,
+        "3": 48
+      },
+      "wsg_span_frames": 49
+    },
+    "flag": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 914,
+      "loop": null,
+      "measured_window_frames": 200,
+      "metadata": {
+        "bytes": 1157,
+        "path": "assets/arcade/audio/flag/metadata.json",
+        "sha256": "075bd5086a1afabc9b3337cd7f8403873cda6a5a7654aadffd62b30ec531e0d5"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 14,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 14
+    },
+    "fuel_tally_tick": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 901,
+      "loop": null,
+      "measured_window_frames": 200,
+      "metadata": {
+        "bytes": 1188,
+        "path": "assets/arcade/audio/fuel_tally_tick/metadata.json",
+        "sha256": "5bc3105980d91d76bd9194a73202c5f78afbbd38a02835041bfc52be24f951aa"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 1,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 1
+    },
+    "low_fuel": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 988,
+      "loop": null,
+      "measured_window_frames": 300,
+      "metadata": {
+        "bytes": 1169,
+        "path": "assets/arcade/audio/low_fuel/metadata.json",
+        "sha256": "0cc36f5295d63cd36118939ccc48f50247fec6f8e61657fa173abf4f1adc52e0"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 88,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 88
+    },
+    "new_record": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 1397,
+      "loop": null,
+      "measured_window_frames": 1100,
+      "metadata": {
+        "bytes": 1181,
+        "path": "assets/arcade/audio/new_record/metadata.json",
+        "sha256": "1923ed8adcc3e037d9e6e3d6b198d24f9b917fad95f7f4b072f91e9419862ebc"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 497,
+        "2": 496,
+        "3": 0
+      },
+      "wsg_span_frames": 497
+    },
+    "normal_bgm": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 6200,
+      "loop": {
+        "loop_period_frames": [
+          1541,
+          1541,
+          1541
+        ],
+        "loop_start_frames": [
+          901,
+          2442,
+          3983,
+          5524
+        ],
+        "phase_transitions": [
+          {
+            "frame": 901,
+            "music_phase": 0
+          },
+          {
+            "frame": 1671,
+            "music_phase": 1
+          },
+          {
+            "frame": 2056,
+            "music_phase": 2
+          },
+          {
+            "frame": 2441,
+            "music_phase": 3
+          },
+          {
+            "frame": 2442,
+            "music_phase": 0
+          },
+          {
+            "frame": 3212,
+            "music_phase": 1
+          },
+          {
+            "frame": 3597,
+            "music_phase": 2
+          },
+          {
+            "frame": 3982,
+            "music_phase": 3
+          },
+          {
+            "frame": 3983,
+            "music_phase": 0
+          },
+          {
+            "frame": 4753,
+            "music_phase": 1
+          },
+          {
+            "frame": 5138,
+            "music_phase": 2
+          },
+          {
+            "frame": 5523,
+            "music_phase": 3
+          },
+          {
+            "frame": 5524,
+            "music_phase": 0
+          }
+        ]
+      },
+      "measured_window_frames": 5300,
+      "metadata": {
+        "bytes": 2343,
+        "path": "assets/arcade/audio/normal_bgm/metadata.json",
+        "sha256": "a6a233c9727032dc113badce465c6a977ea24726bb144b569f5080ea11147961"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 0,
+        "2": 5291,
+        "3": 5300
+      },
+      "wsg_span_frames": null
+    },
+    "round_clear": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 1007,
+      "loop": null,
+      "measured_window_frames": 600,
+      "metadata": {
+        "bytes": 1185,
+        "path": "assets/arcade/audio/round_clear/metadata.json",
+        "sha256": "9caa543296173d690d25a1444af4915ef8acc7a151bec3629daa0b032e9cfba2"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 107,
+        "2": 107,
+        "3": 106
+      },
+      "wsg_span_frames": 107
+    },
+    "service_credit": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 902,
+      "last_wsg_active_frame": 917,
+      "loop": null,
+      "measured_window_frames": 200,
+      "metadata": {
+        "bytes": 1190,
+        "path": "assets/arcade/audio/service_credit/metadata.json",
+        "sha256": "22f42c5706661bc66ee0948fb3875df43006cebf2e60f50cebb4b0a98daff5e0"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "service input",
+      "voice_active_frame_counts": {
+        "1": 16,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 16
+    },
+    "smoke": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 905,
+      "loop": null,
+      "measured_window_frames": 200,
+      "metadata": {
+        "bytes": 1158,
+        "path": "assets/arcade/audio/smoke/metadata.json",
+        "sha256": "075446d27ce50cf486dffd10931406311ab76dd02071b4efe0670b5e772aef19"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 5,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 5
+    },
+    "special_flag": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 942,
+      "loop": null,
+      "measured_window_frames": 200,
+      "metadata": {
+        "bytes": 1181,
+        "path": "assets/arcade/audio/special_flag/metadata.json",
+        "sha256": "f71072825c2f0f0397adf0dd0174d52ecc9049a6c63f608e6fed4c7a5932031a"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 42,
+        "2": 0,
+        "3": 0
+      },
+      "wsg_span_frames": 42
+    },
+    "start_jingle": {
+      "bang_falling_edges": 0,
+      "bang_latch_fall_frames": [],
+      "bang_latch_high_frames": null,
+      "bang_latch_rise_frames": [],
+      "bang_rising_edges": 0,
+      "concurrent_music": false,
+      "cue_voice_mask": null,
+      "first_wsg_active_frame": 901,
+      "last_wsg_active_frame": 1141,
+      "loop": null,
+      "measured_window_frames": 600,
+      "metadata": {
+        "bytes": 1188,
+        "path": "assets/arcade/audio/start_jingle/metadata.json",
+        "sha256": "de36aaefe8cb307610f20a9a4b0ee72b5ff54096140f8066bc96d525c53fae00"
+      },
+      "trigger_frame": 900,
+      "trigger_source": "request bit",
+      "voice_active_frame_counts": {
+        "1": 241,
+        "2": 241,
+        "3": 240
+      },
+      "wsg_span_frames": 241
+    }
+  },
+  "frame_rate_hz": 60.6060606060606,
+  "limitations": [
+    "WSG frequency, waveform, and raw register write values are excluded.",
+    "Bang sample playback length cannot be measured from the latch with sound disabled.",
+    "Engine output is measured on voice 1 with program-required gameplay music on voices 2\u20133.",
+    "Extra life plays its stream on voice 3 and also sets voice 1 volume at PC 27C1."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "artifacts": [
+    {
+      "bytes": 14663,
+      "path": "build/nrallyx-re/traces/audio/low_fuel/frames.tsv.gz",
+      "sha256": "5abea92f2777d5c146a589669cd5bc5d312d93c6eacee60dcc3246f5c4120f19"
+    },
+    {
+      "bytes": 93,
+      "path": "build/nrallyx-re/traces/audio/low_fuel/events.tsv.gz",
+      "sha256": "8a9d3936891c4057987d968b2a0cbd8d2e6d227d560d34d99fd4e0cf29805800"
+    }
+  ],
+  "bonus_mask": 2,
+  "cue": "low_fuel",
+  "difficulty_mask": 0,
+  "frame_rate_hz": 60.6060606060606,
+  "frames": 1200,
+  "last_screen_frame": 1198,
+  "measurements": {
+    "bang_falling_edges": 0,
+    "bang_latch_fall_frames": [],
+    "bang_latch_high_frames": null,
+    "bang_latch_rise_frames": [],
+    "bang_rising_edges": 0,
+    "concurrent_music": false,
+    "cue_voice_mask": null,
+    "first_wsg_active_frame": 901,
+    "last_wsg_active_frame": 988,
+    "loop": null,
+    "measured_window_frames": 300,
+    "trigger_frame": 900,
+    "trigger_source": "request bit",
+    "voice_active_frame_counts": {
+      "1": 88,
+      "2": 0,
+      "3": 0
+    },
+    "wsg_span_frames": 88
+  },
+  "run_sha256": "3f92eb628fb6e37b08c310fa6278895b12025563dd911bf7a1a72edad2997326"
+}

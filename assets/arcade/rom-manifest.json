@@ -1,0 +1,568 @@
+{
+  "decoded_asset_hashes": {
+    "assets/arcade/proms.json": {
+      "crc32": "0ae5f4d4",
+      "sha1": "be7cf216a5ae27d5be213c3fbee39d3921dd8092",
+      "sha256": "686dc79c1ad8bf54231ae6e197b55a3b1d564392da4b29655a4ec9035135ad51",
+      "size": 8550
+    },
+    "assets/arcade/radar_dots.json": {
+      "crc32": "86042982",
+      "sha1": "d3a985ac699594f15dd002b26cba92f964670679",
+      "sha256": "573cde5e9548b1723dd688e3d7beb4bd400dd4ec671d3696302f29e068f8ba28",
+      "size": 3596
+    },
+    "assets/arcade/radar_dots.png": {
+      "crc32": "50eb0d50",
+      "sha1": "761928cac8f2849eb2fd32874604f979768479c7",
+      "sha256": "dd5f7cdc203ac8ce39400333c01d3619e145e170beeeaf51f132b54f8e76a93d",
+      "size": 101
+    },
+    "assets/arcade/sprites.json": {
+      "crc32": "f15d55bb",
+      "sha1": "4efaecc9a816c99f1982b8f36986352688e298cd",
+      "sha256": "c8c1298c5dd512187d7aab6661f36be253e47c6e070f77ff6efde1eb66a75560",
+      "size": 238244
+    },
+    "assets/arcade/sprites_raw2bpp.png": {
+      "crc32": "a21bdf79",
+      "sha1": "6bb9bddd886eef96a0c0652562124c458410186e",
+      "sha256": "fd181752a0661acc16fedbe9ed5344a478b2406189168bc343177cb98079f59a",
+      "size": 2528
+    },
+    "assets/arcade/tiles.json": {
+      "crc32": "3abde676",
+      "sha1": "f6b89c7f3327143b13a74926117d92ac094ed9f9",
+      "sha256": "51dbb7b588ba4d0a294f00fad2c441072c90ec94438001a7bb9c7cfe78a7dae9",
+      "size": 270146
+    },
+    "assets/arcade/tiles_raw2bpp.png": {
+      "crc32": "5b4f4e4e",
+      "sha1": "86bcce32f5498ad90b426b41c4c9b41dca0964b0",
+      "sha256": "2eb6b61e5a349c57b6914e9af98bb5edabf1d2256918b317b5d32fd1eb64b9b0",
+      "size": 2196
+    },
+    "assets/arcade/waveforms.json": {
+      "crc32": "a5c78071",
+      "sha1": "3785cf3b29258fcf1fade24f4fce777b4635d368",
+      "sha256": "09cbcf7fedbac498b470a1e117b2bc5bb42b85aee04fded90a2b10a9bfecdde1",
+      "size": 18888
+    },
+    "build/nrallyx-re/rom-linear.bin": {
+      "crc32": "58252a4a",
+      "sha1": "153a4cb7a0240a7cd7215d6d94503251363debe8",
+      "sha256": "d6943e556fcd6ffc32bcc1cc4abbec2249c16a2059a3cdc0ba9c942dbb765d4c",
+      "size": 16384
+    }
+  },
+  "game": "New Rally-X (nrallyx)",
+  "graphics_layouts": {
+    "characters": {
+      "bit_numbering": "MAME bit offset 0 is the most significant bit of byte 0",
+      "element_increment_bits": 128,
+      "name": "rallyx_charlayout",
+      "pixel_value": "plane 0 is bit 0; plane 1 is bit 1",
+      "plane_bit_offsets": [
+        0,
+        4
+      ],
+      "planes": 2,
+      "size": [
+        8,
+        8
+      ],
+      "x_bit_offsets": [
+        64,
+        65,
+        66,
+        67,
+        0,
+        1,
+        2,
+        3
+      ],
+      "y_bit_offsets": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56
+      ]
+    },
+    "radar_dots": {
+      "bit_numbering": "MAME bit offset 0 is the most significant bit of byte 0",
+      "element_increment_bits": 128,
+      "elements": 8,
+      "name": "dotlayout",
+      "pixel_value": "plane 0 is bit 0; plane 1 is bit 1",
+      "plane_bit_offsets": [
+        6,
+        7
+      ],
+      "planes": 2,
+      "size": [
+        4,
+        4
+      ],
+      "x_bit_offsets": [
+        0,
+        8,
+        16,
+        24
+      ],
+      "y_bit_offsets": [
+        0,
+        32,
+        64,
+        96
+      ]
+    },
+    "sprites": {
+      "bit_numbering": "MAME bit offset 0 is the most significant bit of byte 0",
+      "element_increment_bits": 512,
+      "name": "rallyx_spritelayout",
+      "pixel_value": "plane 0 is bit 0; plane 1 is bit 1",
+      "plane_bit_offsets": [
+        0,
+        4
+      ],
+      "planes": 2,
+      "size": [
+        16,
+        16
+      ],
+      "x_bit_offsets": [
+        64,
+        65,
+        66,
+        67,
+        128,
+        129,
+        130,
+        131,
+        192,
+        193,
+        194,
+        195,
+        0,
+        1,
+        2,
+        3
+      ],
+      "y_bit_offsets": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        256,
+        264,
+        272,
+        280,
+        288,
+        296,
+        304,
+        312
+      ]
+    }
+  },
+  "mame_reference": "MAME 0.220 src/mame/drivers/rallyx.cpp ROM_START(nrallyx), rallyx_charlayout, rallyx_spritelayout, dotlayout; src/mame/video/rallyx.cpp rallyx_palette",
+  "palette_weights_confirmed": {
+    "blue": [
+      81,
+      174
+    ],
+    "green": [
+      33,
+      71,
+      151
+    ],
+    "red": [
+      33,
+      71,
+      151
+    ]
+  },
+  "program_rom": {
+    "crc32": "58252a4a",
+    "load_layout": [
+      {
+        "destination_offset": 0,
+        "rom": "nrx_prg1.1d",
+        "size": 2048,
+        "source_offset": 0
+      },
+      {
+        "destination_offset": 4096,
+        "rom": "nrx_prg1.1d",
+        "size": 2048,
+        "source_offset": 2048
+      },
+      {
+        "destination_offset": 2048,
+        "rom": "nrx_prg2.1e",
+        "size": 2048,
+        "source_offset": 0
+      },
+      {
+        "destination_offset": 6144,
+        "rom": "nrx_prg2.1e",
+        "size": 2048,
+        "source_offset": 2048
+      },
+      {
+        "destination_offset": 8192,
+        "rom": "nrx_prg3.1k",
+        "size": 2048,
+        "source_offset": 0
+      },
+      {
+        "destination_offset": 12288,
+        "rom": "nrx_prg3.1k",
+        "size": 2048,
+        "source_offset": 2048
+      },
+      {
+        "destination_offset": 10240,
+        "rom": "nrx_prg4.1l",
+        "size": 2048,
+        "source_offset": 0
+      },
+      {
+        "destination_offset": 14336,
+        "rom": "nrx_prg4.1l",
+        "size": 2048,
+        "source_offset": 2048
+      }
+    ],
+    "output": "build/nrallyx-re/rom-linear.bin",
+    "sha1": "153a4cb7a0240a7cd7215d6d94503251363debe8",
+    "sha256": "d6943e556fcd6ffc32bcc1cc4abbec2249c16a2059a3cdc0ba9c942dbb765d4c",
+    "size": 16384
+  },
+  "roms": {
+    "nrx1-1.11n": {
+      "crc32": "a0a49017",
+      "load_offsets": [
+        {
+          "destination_offset": 0,
+          "region": "proms",
+          "size": 32,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "a0a49017",
+      "mame_sha1": "494c920a157e9f876d533c1b0146275a366c4989",
+      "sha1": "494c920a157e9f876d533c1b0146275a366c4989",
+      "sha256": "e2a6f079e53233828348ad164ce4be5345045ea2e96f71b76b351d8db5ff73c4",
+      "size": 32
+    },
+    "nrx1-7.8p": {
+      "crc32": "4e46f485",
+      "load_offsets": [
+        {
+          "destination_offset": 32,
+          "region": "proms",
+          "size": 256,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "4e46f485",
+      "mame_sha1": "3f013aafba96a76d410f2db16d1d24d2fb257aaf",
+      "sha1": "3f013aafba96a76d410f2db16d1d24d2fb257aaf",
+      "sha256": "c9b95a547c2a5801eef7af1b844d082131f2e117bb465bcdc2e3bb913f65ae3b",
+      "size": 256
+    },
+    "nrx_chg1.8e": {
+      "crc32": "1fff38a4",
+      "load_offsets": [
+        {
+          "destination_offset": 0,
+          "region": "gfx1",
+          "size": 2048,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "1fff38a4",
+      "mame_sha1": "5f6ccce2e0daad5915d017e8d067f187eb2ed41d",
+      "sha1": "5f6ccce2e0daad5915d017e8d067f187eb2ed41d",
+      "sha256": "dc36918cd0eb29e21fedb6614ba151a8e86b1cca1b74994f4d75504878661af0",
+      "size": 2048
+    },
+    "nrx_chg2.8d": {
+      "crc32": "85d9fffd",
+      "load_offsets": [
+        {
+          "destination_offset": 2048,
+          "region": "gfx1",
+          "size": 2048,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "85d9fffd",
+      "mame_sha1": "12dff66d98a808b9dc952b2d87a56308b46a973e",
+      "sha1": "12dff66d98a808b9dc952b2d87a56308b46a973e",
+      "sha256": "997da2ca74d5db307061baf2e39c952e579dcd7251583c670303a5fa77cab5ea",
+      "size": 2048
+    },
+    "nrx_prg1.1d": {
+      "crc32": "ba7de9fc",
+      "load_offsets": [
+        {
+          "destination_offset": 0,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 0
+        },
+        {
+          "destination_offset": 4096,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 2048
+        }
+      ],
+      "mame_crc32": "ba7de9fc",
+      "mame_sha1": "2133ca327589600bcbd796c213f034daa0457f72",
+      "sha1": "2133ca327589600bcbd796c213f034daa0457f72",
+      "sha256": "e0b87571b1c4637f93a9f8d32c18b91d908f4e81e13799f52f71395cf0059ea7",
+      "size": 4096
+    },
+    "nrx_prg2.1e": {
+      "crc32": "eedfccae",
+      "load_offsets": [
+        {
+          "destination_offset": 2048,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 0
+        },
+        {
+          "destination_offset": 6144,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 2048
+        }
+      ],
+      "mame_crc32": "eedfccae",
+      "mame_sha1": "9fca8500f724864a2b73e38bd40cbaeef41617d7",
+      "sha1": "9fca8500f724864a2b73e38bd40cbaeef41617d7",
+      "sha256": "cd180f0a3056c3b77072e1f1905a064372f54e902023fd80015a1f0880a205b9",
+      "size": 4096
+    },
+    "nrx_prg3.1k": {
+      "crc32": "b4d5d34a",
+      "load_offsets": [
+        {
+          "destination_offset": 8192,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 0
+        },
+        {
+          "destination_offset": 12288,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 2048
+        }
+      ],
+      "mame_crc32": "b4d5d34a",
+      "mame_sha1": "c533470aac040b3471d79fd6d35beb4fd4b5bb19",
+      "sha1": "c533470aac040b3471d79fd6d35beb4fd4b5bb19",
+      "sha256": "0d27477df714757390405fd2fafe6a8e93373b96eeca7ec8a6a09da9f7074549",
+      "size": 4096
+    },
+    "nrx_prg4.1l": {
+      "crc32": "7da5496d",
+      "load_offsets": [
+        {
+          "destination_offset": 10240,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 0
+        },
+        {
+          "destination_offset": 14336,
+          "region": "maincpu",
+          "size": 2048,
+          "source_offset": 2048
+        }
+      ],
+      "mame_crc32": "7da5496d",
+      "mame_sha1": "ffac2c07dda57285673073266712fa2987e3b34f",
+      "sha1": "ffac2c07dda57285673073266712fa2987e3b34f",
+      "sha256": "68463ffaecda4db5565dd360d1771c30f61ee8e18b95f4ce1b554b33a57e28d0",
+      "size": 4096
+    },
+    "rx1-2.4n": {
+      "crc32": "8f574815",
+      "load_offsets": [
+        {
+          "destination_offset": 288,
+          "region": "proms",
+          "size": 32,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "8f574815",
+      "mame_sha1": "4f84162db9d58b64742c67dc689eb665b9862fb3",
+      "sha1": "4f84162db9d58b64742c67dc689eb665b9862fb3",
+      "sha256": "3371752eff8d27b362d9a4adc248d4c1104dc0cdfd7ea3d6329054ccd7b1146b",
+      "size": 32
+    },
+    "rx1-3.7k": {
+      "crc32": "b8861096",
+      "load_offsets": [
+        {
+          "destination_offset": 320,
+          "region": "proms",
+          "size": 32,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "b8861096",
+      "mame_sha1": "26fad384ed7a1a1e0ba719b5578e2dbb09334a25",
+      "sha1": "26fad384ed7a1a1e0ba719b5578e2dbb09334a25",
+      "sha256": "c417a1433d8ae9b1a1164d54a2d4b26480d112842d617399fe5760cc754ef933",
+      "size": 32
+    },
+    "rx1-4.2m": {
+      "crc32": "77245b66",
+      "load_offsets": [
+        {
+          "destination_offset": 256,
+          "region": "namco",
+          "size": 256,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "77245b66",
+      "mame_sha1": "0c4d0bee858b97632411c440bea6948a74759746",
+      "sha1": "0c4d0bee858b97632411c440bea6948a74759746",
+      "sha256": "8c34002652e587aa19a77bff9040d870af18b4b2fe5c5f0ed962899386e0e751",
+      "size": 256
+    },
+    "rx1-5.3p": {
+      "crc32": "4bad7017",
+      "load_offsets": [
+        {
+          "destination_offset": 0,
+          "region": "namco",
+          "size": 256,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "4bad7017",
+      "mame_sha1": "3e6da9d798f5e07fa18d6ce7d0b148be98c766d5",
+      "sha1": "3e6da9d798f5e07fa18d6ce7d0b148be98c766d5",
+      "sha256": "ca3f3f9d23d831b46e0b648709020688973376a9b6d46454030f28cfc7463e3a",
+      "size": 256
+    },
+    "rx1-6.8m": {
+      "crc32": "3c16f62c",
+      "load_offsets": [
+        {
+          "destination_offset": 0,
+          "region": "gfx2",
+          "size": 256,
+          "source_offset": 0
+        }
+      ],
+      "mame_crc32": "3c16f62c",
+      "mame_sha1": "7a3800be410e306cf85753b9953ffc5575afbcd6",
+      "sha1": "7a3800be410e306cf85753b9953ffc5575afbcd6",
+      "sha256": "4ff3d12d6f4c74f3daaf51bdd83c5ecdf8fd1a4654bad63f351d1456ec1daf6d",
+      "size": 256
+    }
+  },
+  "sanity_checks": {
+    "ascii_glyph_tile_indices": {
+      "0": 48,
+      "1": 49,
+      "2": 50,
+      "3": 51,
+      "4": 52,
+      "5": 53,
+      "6": 54,
+      "7": 55,
+      "8": 56,
+      "9": 57,
+      "A": 65,
+      "B": 66,
+      "C": 67,
+      "D": 68,
+      "E": 69,
+      "F": 70,
+      "G": 71,
+      "H": 72,
+      "I": 73,
+      "J": 74,
+      "K": 75,
+      "L": 76,
+      "M": 77,
+      "N": 78,
+      "O": 79,
+      "P": 80,
+      "Q": 81,
+      "R": 82,
+      "S": 83,
+      "T": 84,
+      "U": 85,
+      "V": 86,
+      "W": 87,
+      "X": 88,
+      "Y": 89,
+      "Z": 90
+    },
+    "ascii_glyphs_nonblank_and_unique": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z"
+    ],
+    "car_sprite_index_for_display": 60
+  },
+  "sound_prom_usage": {
+    "active": "rx1-5.3p",
+    "unused": "rx1-4.2m"
+  },
+  "source_archive": "/home/rastamafugg/mame/roms/nrallyx.zip",
+  "verified_rom_count": 13
+}

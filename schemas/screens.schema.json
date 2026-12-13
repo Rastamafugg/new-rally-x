@@ -1,0 +1,407 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/screens.schema.json",
+  "title": "Arcade screen catalog",
+  "description": "Layers composite from first (back) to last (front) before applying priority rules. Screen coordinates use a top-left origin.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "screens": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/definitions/Identifier"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resolution": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/definitions/Dimensions"
+              },
+              {
+                "properties": {
+                  "unit": {
+                    "const": "px"
+                  }
+                }
+              }
+            ]
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "kind": {
+                  "enum": [
+                    "background_tilemap",
+                    "hud",
+                    "fixed_panel",
+                    "sprites",
+                    "radar_dots",
+                    "overlay",
+                    "other"
+                  ]
+                },
+                "source_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "bounds": {
+                  "$ref": "common.schema.json#/definitions/Rect"
+                },
+                "priority_rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "when": {
+                        "$ref": "common.schema.json#/definitions/Condition"
+                      },
+                      "relation": {
+                        "enum": [
+                          "above",
+                          "below",
+                          "hidden"
+                        ]
+                      },
+                      "relative_to": {
+                        "$ref": "common.schema.json#/definitions/Identifier"
+                      }
+                    },
+                    "required": [
+                      "when",
+                      "relation"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "priority_rules",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "kind": {
+                  "enum": [
+                    "playfield",
+                    "hud_score",
+                    "hud_high_score",
+                    "hud_fuel",
+                    "hud_round",
+                    "hud_lives",
+                    "radar",
+                    "banner",
+                    "other"
+                  ]
+                },
+                "bounds": {
+                  "$ref": "common.schema.json#/definitions/Rect"
+                },
+                "layer_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "bounds",
+                "layer_id",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "static_text": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "position": {
+                  "$ref": "common.schema.json#/definitions/Coord"
+                },
+                "layer_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "palette": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "palette_id": {
+                          "$ref": "common.schema.json#/definitions/Identifier"
+                        },
+                        "bank": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "color_index": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "attribute": {
+                          "$ref": "common.schema.json#/definitions/HexByte"
+                        }
+                      },
+                      "required": [
+                        "palette_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rom_string_address": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/HexAddr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                },
+                "tile_indices": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/AssetIndex"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "text",
+                "position",
+                "layer_id",
+                "palette",
+                "rom_string_address",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dynamic_fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "kind": {
+                  "enum": [
+                    "score",
+                    "high_score",
+                    "fuel_gauge",
+                    "lives",
+                    "round_number",
+                    "radar_dots",
+                    "flag_counter",
+                    "bonus_tally",
+                    "other"
+                  ]
+                },
+                "position": {
+                  "$ref": "common.schema.json#/definitions/Coord"
+                },
+                "layer_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "format": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "decimal",
+                        "hex",
+                        "text",
+                        "tiles",
+                        "icon_repeat",
+                        "bar",
+                        "markers",
+                        "custom"
+                      ]
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "padding": {
+                      "enum": [
+                        "zero",
+                        "space",
+                        "none"
+                      ]
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "alignment": {
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "palette": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "palette_id": {
+                          "$ref": "common.schema.json#/definitions/Identifier"
+                        },
+                        "bank": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "color_index": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "attribute": {
+                          "$ref": "common.schema.json#/definitions/HexByte"
+                        }
+                      },
+                      "required": [
+                        "palette_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "update_trigger": {
+                  "$ref": "common.schema.json#/definitions/Condition"
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "position",
+                "layer_id",
+                "format",
+                "alignment",
+                "palette",
+                "source_id",
+                "update_trigger",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "captures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "allOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/RelativePath"
+                    },
+                    {
+                      "pattern": "[.][Pp][Nn][Gg](?![\\s\\S])"
+                    }
+                  ]
+                },
+                "trace_run": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "frame": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "$ref": "common.schema.json#/definitions/ProvenanceHash"
+                }
+              },
+              "required": [
+                "path",
+                "trace_run",
+                "frame"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "resolution",
+          "layers",
+          "regions",
+          "static_text",
+          "dynamic_fields",
+          "captures",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minProperties": 1
+    }
+  },
+  "required": [
+    "schema",
+    "screens"
+  ],
+  "additionalProperties": false
+}

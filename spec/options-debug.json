@@ -1,0 +1,5774 @@
+{
+  "schema": "arcade-extraction-v1",
+  "dip_switches": [
+    {
+      "id": "service_mode",
+      "port": "port_A100",
+      "mask": "$01",
+      "values": [
+        {
+          "value": "$00",
+          "label": "On",
+          "behavioral_effect": [
+            {
+              "operation": "select_service_mode",
+              "args": {
+                "mask_value": {
+                  "literal": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$01",
+          "label": "Off",
+          "behavioral_effect": [
+            {
+              "operation": "select_service_mode",
+              "args": {
+                "mask_value": {
+                  "literal": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "default": "$01",
+      "rom_decode_address": "$045B",
+      "behavioral_effect": [
+        {
+          "operation": "select_service_mode",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$045B"
+        ]
+      }
+    },
+    {
+      "id": "bonus_life",
+      "port": "port_A100",
+      "mask": "$06",
+      "values": [
+        {
+          "value": "$00",
+          "label": "Off",
+          "behavioral_effect": [
+            {
+              "operation": "decode_bonus_thresholds",
+              "args": {
+                "mask_value": {
+                  "literal": 0
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-00"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 857
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-00"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 889
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-00"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 921
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 14000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400104000000402c400e050000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-00"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 953
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-00"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 985
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-00"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1017
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 14000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400104000000402c400e050000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-00"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1049
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-00"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1081
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$02",
+          "label": "Schedule selected by starting lives",
+          "behavioral_effect": [
+            {
+              "operation": "decode_bonus_thresholds",
+              "args": {
+                "mask_value": {
+                  "literal": 2
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-02"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 865
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 80000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4040080000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-02"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 897
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40020000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-02"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 929
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 88000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400808000000402c400f0d0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-02"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 961
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 10000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40010000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-02"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 993
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 80000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4040080000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-02"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1025
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 88000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400808000000402c400f0d0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-02"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1057
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 10000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40010000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-02"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1089
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 80000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4040080000000040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$04",
+          "label": "Schedule selected by starting lives",
+          "behavioral_effect": [
+            {
+              "operation": "decode_bonus_thresholds",
+              "args": {
+                "mask_value": {
+                  "literal": 4
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-04"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 873
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 100000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001000000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-04"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 905
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 40000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40040000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-04"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 937
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 21000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400201000000402c40050e0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-04"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 969
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40020000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-04"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1001
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 100000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001000000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-04"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1033
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 21000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400201000000402c40050e0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-04"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1065
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40020000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-04"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1097
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 100000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001000000000040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$06",
+          "label": "Schedule selected by starting lives",
+          "behavioral_effect": [
+            {
+              "operation": "decode_bonus_thresholds",
+              "args": {
+                "mask_value": {
+                  "literal": 6
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-06"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 881
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 120000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001020000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-06"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 913
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 60000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40060000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-06"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 945
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 15000
+                },
+                "service_second": {
+                  "literal": 0
+                },
+                "service_vram": {
+                  "literal": "400105000000402c4040000000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-06"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 977
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 30000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40030000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-06"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1009
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 120000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001020000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-06"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1041
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 15000
+                },
+                "service_second": {
+                  "literal": 0
+                },
+                "service_vram": {
+                  "literal": "400105000000402c4040000000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-06"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1073
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 30000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40030000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-06"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1105
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 120000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001020000000040"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "default": "$02",
+      "rom_decode_address": "$054A",
+      "behavioral_effect": [
+        {
+          "operation": "decode_bonus_thresholds",
+          "args": {
+            "first_pointer_table": {
+              "literal": "$2485"
+            },
+            "second_pointer_table": {
+              "literal": "$24A5"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$054A",
+          "$0563",
+          "$2485",
+          "$24A5",
+          "$3A7D",
+          "$3AC3"
+        ],
+        "notes": "The probe matrix records both paid score thresholds and service-display values. A service lives-display value of one can index outside the ordinary display pointer table."
+      }
+    },
+    {
+      "id": "difficulty_cars",
+      "port": "port_A100",
+      "mask": "$38",
+      "values": [
+        {
+          "value": "$00",
+          "label": "3 Cars, Easy",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 0
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-00"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 857
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-02"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 865
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 80000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4040080000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-04"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 873
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 100000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001000000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-00-06"
+                },
+                "difficulty_mask": {
+                  "literal": 0
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 881
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 120000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001020000000040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$08",
+          "label": "4 Cars, Easy",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 8
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-00"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 889
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-02"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 897
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40020000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-04"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 905
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 40000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40040000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-08-06"
+                },
+                "difficulty_mask": {
+                  "literal": 8
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 913
+                },
+                "service_lives": {
+                  "literal": 4
+                },
+                "service_rank": {
+                  "literal": "Easy"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 60000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40060000000040404040404040404040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$10",
+          "label": "1 Car, Medium",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 16
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-00"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 921
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 14000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400104000000402c400e050000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-02"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 929
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 88000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400808000000402c400f0d0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-04"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 937
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 21000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400201000000402c40050e0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-10-06"
+                },
+                "difficulty_mask": {
+                  "literal": 16
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 945
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 15000
+                },
+                "service_second": {
+                  "literal": 0
+                },
+                "service_vram": {
+                  "literal": "400105000000402c4040000000000040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$18",
+          "label": "2 Cars, Medium",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 24
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-00"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 953
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-02"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 961
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 10000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40010000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-04"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 969
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40020000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-18-06"
+                },
+                "difficulty_mask": {
+                  "literal": 24
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 977
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 30000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40030000000040404040404040404040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$20",
+          "label": "3 Cars, Medium",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 32
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-00"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 985
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-02"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 993
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 80000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4040080000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-04"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1001
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 100000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001000000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-20-06"
+                },
+                "difficulty_mask": {
+                  "literal": 32
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1009
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Medium"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 120000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001020000000040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$28",
+          "label": "1 Car, Hard",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 40
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-00"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1017
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 14000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400104000000402c400e050000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-02"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1025
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 88000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400808000000402c400f0d0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-04"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1033
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 21000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "400201000000402c40050e0000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-28-06"
+                },
+                "difficulty_mask": {
+                  "literal": 40
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1041
+                },
+                "service_lives": {
+                  "literal": 1
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 15000
+                },
+                "service_second": {
+                  "literal": 0
+                },
+                "service_vram": {
+                  "literal": "400105000000402c4040000000000040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$30",
+          "label": "2 Cars, Hard",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 48
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-00"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1049
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-02"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1057
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 80000
+                },
+                "service_first": {
+                  "literal": 10000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40010000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-04"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1065
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 100000
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40020000000040404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-30-06"
+                },
+                "difficulty_mask": {
+                  "literal": 48
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1073
+                },
+                "service_lives": {
+                  "literal": 2
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 3
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": 120000
+                },
+                "service_first": {
+                  "literal": 30000
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "40030000000040404040404040404040"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$38",
+          "label": "3 Cars, Hard",
+          "behavioral_effect": [
+            {
+              "operation": "decode_starting_lives",
+              "args": {
+                "mask_value": {
+                  "literal": 56
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-00"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 0
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1081
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": null
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": null
+                },
+                "service_second": {
+                  "literal": null
+                },
+                "service_vram": {
+                  "literal": "4e4f5448494e47404040404040404040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-02"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 2
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1089
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 20000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 80000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4040080000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-04"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 4
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1097
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 40000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 100000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001000000000040"
+                }
+              }
+            },
+            {
+              "operation": "verify_dip_case",
+              "args": {
+                "trace_key": {
+                  "literal": "dip/paid-38-06"
+                },
+                "difficulty_mask": {
+                  "literal": 56
+                },
+                "bonus_mask": {
+                  "literal": 6
+                },
+                "paid_frame": {
+                  "literal": 1234
+                },
+                "service_frame": {
+                  "literal": 1105
+                },
+                "service_lives": {
+                  "literal": 3
+                },
+                "service_rank": {
+                  "literal": "Hard"
+                },
+                "paid_lives": {
+                  "literal": 4
+                },
+                "paid_opponents": {
+                  "literal": 1
+                },
+                "paid_first": {
+                  "literal": 60000
+                },
+                "paid_second": {
+                  "literal": null
+                },
+                "service_first": {
+                  "literal": 20000
+                },
+                "service_second": {
+                  "literal": 120000
+                },
+                "service_vram": {
+                  "literal": "400200000000402c4001020000000040"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "default": "$00",
+      "rom_decode_address": "$051E",
+      "behavioral_effect": [
+        {
+          "operation": "decode_starting_lives",
+          "args": {
+            "mask": {
+              "literal": 8
+            },
+            "base_lives": {
+              "literal": 3
+            },
+            "extra_if_set": {
+              "literal": 1
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "status": "observed",
+        "rom_addresses": [
+          "$051E",
+          "$0527",
+          "$3A68",
+          "$3AB3"
+        ],
+        "notes": "All 32 cases in dynamic-probe-report.json#/dip_matrix. Service ranks and lives use all three bits. Paid lives use bit $08 and the initial opponent count remains one in all runs."
+      }
+    },
+    {
+      "id": "coinage",
+      "port": "port_A100",
+      "mask": "$C0",
+      "values": [
+        {
+          "value": "$00",
+          "label": "Free Play",
+          "behavioral_effect": [
+            {
+              "operation": "set_coinage",
+              "args": {
+                "mask_value": {
+                  "literal": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$40",
+          "label": "2 Coins/1 Credit",
+          "behavioral_effect": [
+            {
+              "operation": "set_coinage",
+              "args": {
+                "mask_value": {
+                  "literal": 64
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$80",
+          "label": "1 Coin/2 Credits",
+          "behavioral_effect": [
+            {
+              "operation": "set_coinage",
+              "args": {
+                "mask_value": {
+                  "literal": 128
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$C0",
+          "label": "1 Coin/1 Credit",
+          "behavioral_effect": [
+            {
+              "operation": "set_coinage",
+              "args": {
+                "mask_value": {
+                  "literal": 192
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "default": "$C0",
+      "rom_decode_address": "$0505",
+      "behavioral_effect": [
+        {
+          "operation": "set_coinage",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0505"
+        ]
+      }
+    },
+    {
+      "id": "cabinet",
+      "port": "port_A080",
+      "mask": "$01",
+      "values": [
+        {
+          "value": "$00",
+          "label": "Cocktail",
+          "behavioral_effect": [
+            {
+              "operation": "select_cabinet",
+              "args": {
+                "mask_value": {
+                  "literal": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "value": "$01",
+          "label": "Upright",
+          "behavioral_effect": [
+            {
+              "operation": "select_cabinet",
+              "args": {
+                "mask_value": {
+                  "literal": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "default": "$01",
+      "rom_decode_address": "$0567",
+      "behavioral_effect": [
+        {
+          "operation": "select_cabinet",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "status": "disassembled",
+        "rom_addresses": [
+          "$0567"
+        ]
+      }
+    }
+  ],
+  "service_test_mode": {
+    "entry_trigger": {
+      "operator": "bit_clear",
+      "left": {
+        "variable": "dip_A100"
+      },
+      "right": {
+        "literal": 1
+      }
+    },
+    "exit_condition": {
+      "operator": "bit_set",
+      "left": {
+        "variable": "dip_A100"
+      },
+      "right": {
+        "literal": 1
+      }
+    },
+    "rom_addresses": [
+      "$3800",
+      "$3804",
+      "$38CC",
+      "$38DF",
+      "$38E6",
+      "$3904",
+      "$390B",
+      "$3FFE"
+    ],
+    "checks": [
+      {
+        "id": "program_rom_blocks",
+        "kind": "rom",
+        "screen_id": "boot_self_test",
+        "actions": [
+          {
+            "operation": "checksum_rom_blocks",
+            "args": {
+              "start": {
+                "literal": "$0000"
+              },
+              "blocks": {
+                "literal": 4
+              },
+              "bytes_per_block": {
+                "literal": 4096
+              },
+              "modulus": {
+                "literal": 256
+              },
+              "expected": {
+                "literal": "$3FF9"
+              }
+            }
+          }
+        ],
+        "pass_when": {
+          "predicate": "all_rom_checksums_match",
+          "args": {}
+        },
+        "rom_addresses": [
+          "$3967",
+          "$3984",
+          "$3986",
+          "$3FF9",
+          "$3FFC"
+        ],
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$3967",
+            "$3984",
+            "$3986",
+            "$3FF9",
+            "$3FFC"
+          ]
+        }
+      },
+      {
+        "id": "complementary_ram",
+        "kind": "ram",
+        "screen_id": "boot_self_test",
+        "actions": [
+          {
+            "operation": "exercise_complementary_nibbles",
+            "args": {
+              "bus_page": {
+                "literal": "$8000"
+              },
+              "bytes_per_page": {
+                "literal": 1024
+              }
+            }
+          },
+          {
+            "operation": "exercise_complementary_nibbles",
+            "args": {
+              "bus_page": {
+                "literal": "$8400"
+              },
+              "bytes_per_page": {
+                "literal": 1024
+              }
+            }
+          },
+          {
+            "operation": "exercise_complementary_nibbles",
+            "args": {
+              "bus_page": {
+                "literal": "$8800"
+              },
+              "bytes_per_page": {
+                "literal": 1024
+              }
+            }
+          },
+          {
+            "operation": "exercise_complementary_nibbles",
+            "args": {
+              "bus_page": {
+                "literal": "$8C00"
+              },
+              "bytes_per_page": {
+                "literal": 1024
+              }
+            }
+          },
+          {
+            "operation": "exercise_complementary_nibbles",
+            "args": {
+              "bus_page": {
+                "literal": "$9800"
+              },
+              "bytes_per_page": {
+                "literal": 1024
+              }
+            }
+          },
+          {
+            "operation": "exercise_complementary_nibbles",
+            "args": {
+              "bus_page": {
+                "literal": "$9C00"
+              },
+              "bytes_per_page": {
+                "literal": 1024
+              }
+            }
+          }
+        ],
+        "pass_when": {
+          "predicate": "all_ram_banks_pass",
+          "args": {}
+        },
+        "rom_addresses": [
+          "$39B1",
+          "$39ED",
+          "$39FA"
+        ],
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$39B1",
+            "$39ED",
+            "$39FA"
+          ]
+        }
+      },
+      {
+        "id": "service_irq_and_input",
+        "kind": "input",
+        "screen_id": "service_test_mode",
+        "actions": [
+          {
+            "operation": "initialize_service_irq",
+            "args": {
+              "mode": {
+                "literal": 2
+              },
+              "i": {
+                "literal": "$3F"
+              },
+              "vector_byte": {
+                "literal": "$FE"
+              },
+              "handler": {
+                "literal": "$3804"
+              }
+            }
+          },
+          {
+            "operation": "sample_active_low_ports",
+            "args": {
+              "p1": {
+                "literal": "$A000"
+              },
+              "p2": {
+                "literal": "$A080"
+              }
+            }
+          },
+          {
+            "operation": "show_service_decoded_dips",
+            "args": {}
+          }
+        ],
+        "pass_when": {
+          "predicate": "service_inputs_sampled",
+          "args": {}
+        },
+        "rom_addresses": [
+          "$3804",
+          "$38CC",
+          "$3A52",
+          "$3C38",
+          "$3CA8"
+        ],
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$3804",
+            "$38CC",
+            "$3A52",
+            "$3C38",
+            "$3CA8"
+          ]
+        }
+      },
+      {
+        "id": "sound_test",
+        "kind": "sound",
+        "screen_id": "service_test_mode",
+        "actions": [
+          {
+            "operation": "route_service_buttons_to_sound_requests",
+            "args": {
+              "engine": {
+                "literal": "$2580"
+              }
+            }
+          }
+        ],
+        "pass_when": {
+          "predicate": "service_sound_request_observed",
+          "args": {}
+        },
+        "rom_addresses": [
+          "$382C",
+          "$3CB2",
+          "$3DB5"
+        ],
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$382C",
+            "$3CB2",
+            "$3DB5"
+          ]
+        }
+      },
+      {
+        "id": "flip_tile_pattern",
+        "kind": "grid",
+        "screen_id": "service_test_mode",
+        "actions": [
+          {
+            "operation": "run_flip_pattern_and_reset",
+            "args": {
+              "flip_latch": {
+                "literal": "$A183"
+              }
+            }
+          }
+        ],
+        "pass_when": {
+          "predicate": "service_exit_pattern_complete",
+          "args": {}
+        },
+        "rom_addresses": [
+          "$38E6",
+          "$38EE",
+          "$3E1D",
+          "$390B"
+        ],
+        "evidence": {
+          "status": "disassembled",
+          "rom_addresses": [
+            "$38E6",
+            "$38EE",
+            "$3E1D",
+            "$390B"
+          ]
+        }
+      },
+      {
+        "id": "staff_credit_history",
+        "kind": "other",
+        "screen_id": "service_staff_credit",
+        "actions": [
+          {
+            "operation": "compare_service_history",
+            "args": {
+              "history": {
+                "literal": "$8020"
+              },
+              "table": {
+                "literal": "$3E0D"
+              },
+              "bytes": {
+                "literal": 16
+              },
+              "wildcard": {
+                "literal": 255
+              },
+              "sequence": {
+                "literal": "0x35 0x35 0x34 0x34 0x34 0x34 0x34 0x34 0x34 0x33 0x32 0x32 0x32 0x32 0x32 0x32"
+              }
+            }
+          },
+          {
+            "operation": "display_staff_credit",
+            "args": {
+              "screen_id": {
+                "literal": "service_staff_credit"
+              }
+            }
+          }
+        ],
+        "pass_when": {
+          "predicate": "service_input_history_matches",
+          "args": {}
+        },
+        "rom_addresses": [
+          "$3DDD",
+          "$3DF0",
+          "$3E0D",
+          "$3E1C"
+        ],
+        "evidence": {
+          "status": "observed",
+          "rom_addresses": [
+            "$3DDD",
+            "$3DF0",
+            "$3E0D"
+          ],
+          "trace_run": "service",
+          "frame_range": [
+            1055,
+            1055
+          ]
+        }
+      }
+    ],
+    "evidence": {
+      "status": "observed",
+      "rom_addresses": [
+        "$3804",
+        "$38CC",
+        "$3A52",
+        "$3CA8",
+        "$3DF0"
+      ],
+      "trace_run": "service",
+      "frame_range": [
+        850,
+        1055
+      ]
+    }
+  },
+  "coco_port_options": [
+    {
+      "id": "lives",
+      "label": "Lives",
+      "category": "lives",
+      "kind": "select",
+      "default": 3,
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "lives"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "choices": [
+        {
+          "value": 3,
+          "label": "3"
+        },
+        {
+          "value": 4,
+          "label": "4"
+        }
+      ],
+      "dip_id": "difficulty_cars"
+    },
+    {
+      "id": "bonus_life_schedule",
+      "label": "Bonus Life Schedule",
+      "category": "bonus_life",
+      "kind": "select",
+      "default": "arcade_dip_02",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "bonus_life_schedule"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "choices": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "arcade_dip_02",
+          "label": "20,000 and 80,000 with 3 lives, 20,000 with 4 lives"
+        },
+        {
+          "value": "arcade_dip_04",
+          "label": "20,000 and 100,000 with 3 lives, 40,000 with 4 lives"
+        },
+        {
+          "value": "arcade_dip_06",
+          "label": "20,000 and 120,000 with 3 lives, 60,000 with 4 lives"
+        }
+      ],
+      "dip_id": "bonus_life"
+    },
+    {
+      "id": "starting_round",
+      "label": "Starting Round",
+      "category": "start_round",
+      "kind": "integer",
+      "default": 1,
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "starting_round"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "minimum": 1,
+      "maximum": 19,
+      "step": 1
+    },
+    {
+      "id": "cabinet_layout",
+      "label": "Cabinet Layout",
+      "category": "other",
+      "kind": "select",
+      "default": "upright",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "cabinet_layout"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "choices": [
+        {
+          "value": "upright",
+          "label": "Upright"
+        },
+        {
+          "value": "cocktail",
+          "label": "Cocktail"
+        },
+        {
+          "value": "compact_hud",
+          "label": "Compact HUD"
+        }
+      ],
+      "dip_id": "cabinet"
+    },
+    {
+      "id": "audio_mix",
+      "label": "Audio Mix",
+      "category": "audio_mix",
+      "kind": "select",
+      "default": "gmc_full",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "audio_mix"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "choices": [
+        {
+          "value": "gmc_full",
+          "label": "GMC music and effects"
+        },
+        {
+          "value": "gmc_effects",
+          "label": "GMC effects"
+        },
+        {
+          "value": "mute",
+          "label": "Mute"
+        }
+      ]
+    },
+    {
+      "id": "music_volume",
+      "label": "Music Volume",
+      "category": "audio_mix",
+      "kind": "integer",
+      "default": 100,
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "music_volume"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "minimum": 0,
+      "maximum": 100,
+      "step": 5
+    },
+    {
+      "id": "effects_volume",
+      "label": "Effects Volume",
+      "category": "audio_mix",
+      "kind": "integer",
+      "default": 100,
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "effects_volume"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "minimum": 0,
+      "maximum": 100,
+      "step": 5
+    },
+    {
+      "id": "control_device",
+      "label": "Control Device",
+      "category": "controls",
+      "kind": "select",
+      "default": "keyboard",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "control_device"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "choices": [
+        {
+          "value": "keyboard",
+          "label": "Keyboard"
+        },
+        {
+          "value": "joystick",
+          "label": "Joystick"
+        }
+      ]
+    },
+    {
+      "id": "bind_up",
+      "label": "Bind Up",
+      "category": "controls",
+      "kind": "keybind",
+      "default": "UP",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "bind_up"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "control": {
+        "action_id": "up",
+        "default_binding": "UP"
+      }
+    },
+    {
+      "id": "bind_down",
+      "label": "Bind Down",
+      "category": "controls",
+      "kind": "keybind",
+      "default": "DOWN",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "bind_down"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "control": {
+        "action_id": "down",
+        "default_binding": "DOWN"
+      }
+    },
+    {
+      "id": "bind_left",
+      "label": "Bind Left",
+      "category": "controls",
+      "kind": "keybind",
+      "default": "LEFT",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "bind_left"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "control": {
+        "action_id": "left",
+        "default_binding": "LEFT"
+      }
+    },
+    {
+      "id": "bind_right",
+      "label": "Bind Right",
+      "category": "controls",
+      "kind": "keybind",
+      "default": "RIGHT",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "bind_right"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "control": {
+        "action_id": "right",
+        "default_binding": "RIGHT"
+      }
+    },
+    {
+      "id": "bind_smoke",
+      "label": "Bind Smoke",
+      "category": "controls",
+      "kind": "keybind",
+      "default": "SPACE",
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "bind_smoke"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      },
+      "control": {
+        "action_id": "smoke",
+        "default_binding": "SPACE"
+      }
+    },
+    {
+      "id": "high_score_persistence",
+      "label": "High Score Persistence",
+      "category": "other",
+      "kind": "toggle",
+      "default": true,
+      "on_change": [
+        {
+          "operation": "apply_port_option",
+          "args": {
+            "option_id": {
+              "literal": "high_score_persistence"
+            }
+          }
+        }
+      ],
+      "persistence": "never",
+      "evidence": {
+        "status": "port-extension"
+      }
+    }
+  ],
+  "debug_and_verification_features": {
+    "runtime_hooks": [
+      {
+        "id": "round_select",
+        "kind": "stage_select",
+        "label": "Round Select",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "round": {
+            "type": "integer",
+            "default": 1
+          }
+        },
+        "actions": [
+          {
+            "operation": "debug_select_round",
+            "args": {
+              "minimum": {
+                "literal": 1
+              },
+              "maximum": {
+                "literal": 19
+              },
+              "load_through_round_setup": {
+                "literal": true
+              }
+            }
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "challenge_jump",
+        "kind": "challenging_stage_jump",
+        "label": "Challenge Jump",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "stage": {
+            "type": "integer",
+            "default": 1
+          }
+        },
+        "actions": [
+          {
+            "operation": "debug_select_round",
+            "args": {
+              "conversion": {
+                "literal": "4*stage-1"
+              },
+              "minimum_stage": {
+                "literal": 1
+              },
+              "maximum_stage": {
+                "literal": 5
+              }
+            }
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "fuel_freeze",
+        "kind": "fuel_freeze",
+        "label": "Fuel Freeze",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "actions": [
+          {
+            "operation": "freeze_natural_fuel_ticks",
+            "args": {}
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "instant_low_fuel",
+        "kind": "fuel_drain",
+        "label": "Instant Low Fuel",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {},
+        "actions": [
+          {
+            "operation": "seed_fuel_before_warning",
+            "args": {
+              "remaining_units": {
+                "literal": 101
+              }
+            }
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "empty_fuel",
+        "kind": "fuel_drain",
+        "label": "Empty Fuel",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {},
+        "actions": [
+          {
+            "operation": "seed_fuel_before_empty",
+            "args": {
+              "remaining_units": {
+                "literal": 1
+              }
+            }
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "invulnerability",
+        "kind": "invulnerability",
+        "label": "Invulnerability",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "actions": [
+          {
+            "operation": "gate_player_crash_handlers",
+            "args": {}
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "instant_tenth_flag",
+        "kind": "instant_round_clear",
+        "label": "Instant Tenth Flag",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {},
+        "actions": [
+          {
+            "operation": "seed_flag_count_and_supply_native_collision",
+            "args": {
+              "count": {
+                "literal": 9
+              }
+            }
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "radar_overlay",
+        "kind": "radar_overlay",
+        "label": "Radar Overlay",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "actions": [
+          {
+            "operation": "show_debug_radar_projection",
+            "args": {}
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "ai_overlay",
+        "kind": "ai_overlay",
+        "label": "Ai Overlay",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "actions": [
+          {
+            "operation": "show_ai_cells_headings_and_tier",
+            "args": {}
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "actor_inspector",
+        "kind": "state_inspector",
+        "label": "Actor Inspector",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "actor_slot": {
+            "type": "integer",
+            "default": 0
+          }
+        },
+        "actions": [
+          {
+            "operation": "inspect_actor_record",
+            "args": {}
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "ram_inspector",
+        "kind": "ram_inspector",
+        "label": "Ram Inspector",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "address": {
+            "type": "address",
+            "default": "$8000"
+          }
+        },
+        "actions": [
+          {
+            "operation": "inspect_runtime_memory",
+            "args": {}
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      },
+      {
+        "id": "audio_cue_tester",
+        "kind": "other",
+        "label": "Audio Cue Tester",
+        "enabled_when": {
+          "predicate": "debug_enabled",
+          "args": {}
+        },
+        "parameters": {
+          "cue": {
+            "type": "string",
+            "default": "start_jingle"
+          }
+        },
+        "actions": [
+          {
+            "operation": "test_selected_audio_cue",
+            "args": {
+              "valid_ids": {
+                "literal": "bang_crash,challenge_intro,challenging_bgm,coin,engine_tone,extra_life,flag,fuel_tally_tick,low_fuel,new_record,normal_bgm,round_clear,service_credit,smoke,special_flag,start_jingle"
+              }
+            }
+          }
+        ],
+        "evidence": {
+          "status": "port-extension"
+        }
+      }
+    ],
+    "replay_fixtures": [
+      {
+        "id": "attract",
+        "kind": "attract",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "attract"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "attract",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 13,
+              "unit": "arcade_frames"
+            },
+            "state_id": "boot_self_test",
+            "expected_variables": {},
+            "expected_ram": {},
+            "evidence": {
+              "status": "observed",
+              "trace_run": "attract",
+              "frame_range": [
+                13,
+                13
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/boot-check.png",
+              "sha256": "f7b519c7513c0e4a6eee243dce7e0dad0a7c532332ba48eec57fac3b9fcab844"
+            }
+          },
+          {
+            "at": {
+              "value": 761,
+              "unit": "arcade_frames"
+            },
+            "state_id": "attract_title_cast",
+            "expected_variables": {
+              "mode": 1,
+              "credits": 0
+            },
+            "expected_ram": {
+              "$8020": "$01",
+              "$8024": "$00"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "attract",
+              "frame_range": [
+                761,
+                761
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 1722,
+              "unit": "arcade_frames"
+            },
+            "state_id": "attract_demo_play",
+            "expected_variables": {
+              "mode": 0,
+              "session": 0
+            },
+            "expected_ram": {
+              "$8020": "$00",
+              "$8021": "$00"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "attract",
+              "frame_range": [
+                1722,
+                1722
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 3242,
+              "unit": "arcade_frames"
+            },
+            "state_id": "attract_demo_crash",
+            "expected_variables": {
+              "mode": 3
+            },
+            "expected_ram": {
+              "$8020": "$03"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "attract",
+              "frame_range": [
+                3242,
+                3242
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 3362,
+              "unit": "arcade_frames"
+            },
+            "state_id": "attract_title_cast",
+            "expected_variables": {
+              "mode": 1,
+              "cycle_frames": 2601
+            },
+            "expected_ram": {
+              "$8020": "$01"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "attract",
+              "frame_range": [
+                3362,
+                3362
+              ]
+            }
+          }
+        ],
+        "evidence": {
+          "status": "observed",
+          "trace_run": "attract",
+          "frame_range": [
+            13,
+            3362
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      },
+      {
+        "id": "credit",
+        "kind": "attract",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "credit"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "credit",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 862,
+              "unit": "arcade_frames"
+            },
+            "state_id": "credit_push_start",
+            "expected_variables": {
+              "mode": 1,
+              "session": 2,
+              "credits": 1
+            },
+            "expected_ram": {
+              "$8020": "$01",
+              "$8021": "$02",
+              "$8024": "$01"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "credit",
+              "frame_range": [
+                862,
+                862
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/credit-push-start.png",
+              "sha256": "bcebff68f53f4852f093e61d7ee40bb7edc67890d63cfc966289c643457867be"
+            }
+          },
+          {
+            "at": {
+              "value": 879,
+              "unit": "arcade_frames"
+            },
+            "state_id": "credit_push_start",
+            "expected_variables": {
+              "first_coin_voice_mask": 1
+            },
+            "expected_ram": {},
+            "evidence": {
+              "status": "observed",
+              "rom_addresses": [
+                "$294A",
+                "$2984"
+              ],
+              "trace_run": "credit",
+              "frame_range": [
+                879,
+                879
+              ]
+            }
+          }
+        ],
+        "evidence": {
+          "status": "observed",
+          "trace_run": "credit",
+          "frame_range": [
+            862,
+            879
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      },
+      {
+        "id": "play",
+        "kind": "gameplay",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "play"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "play",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 1235,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2,
+              "internal_round": 2
+            },
+            "expected_ram": {
+              "$8020": "$02",
+              "$81B0": "$02"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "play",
+              "frame_range": [
+                1235,
+                1235
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/round1-start.png",
+              "sha256": "48352742cfdfe31b4fdc1791ce2a5b572231f02357e667cb4614d1ecb5c410f6"
+            }
+          },
+          {
+            "at": {
+              "value": 1275,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2
+            },
+            "expected_ram": {
+              "$8020": "$02"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "play",
+              "frame_range": [
+                1275,
+                1275
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/round1-smoke.png",
+              "sha256": "6999fe8e3f5a9f87ee63609d42b4cebd1ccedf912bc70b581a95c06ae5097617"
+            }
+          },
+          {
+            "at": {
+              "value": 2239,
+              "unit": "arcade_frames"
+            },
+            "state_id": "crash_life_lost",
+            "expected_variables": {
+              "mode": 3
+            },
+            "expected_ram": {
+              "$8020": "$03"
+            },
+            "evidence": {
+              "status": "observed",
+              "trace_run": "play",
+              "frame_range": [
+                2239,
+                2239
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/round1-crash.png",
+              "sha256": "6f96838c0b796dd42499c213eff60a273900e2706c18132cf116840d00b653b6"
+            }
+          },
+          {
+            "at": {
+              "value": 4211,
+              "unit": "arcade_frames"
+            },
+            "state_id": "game_over",
+            "expected_variables": {},
+            "expected_ram": {},
+            "evidence": {
+              "status": "observed",
+              "trace_run": "play",
+              "frame_range": [
+                4211,
+                4211
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/game-over.png",
+              "sha256": "66ce85ccc91b27babed6328093b651d5d8c8e75412bf4fd92d2e59ed46e4ff1e"
+            }
+          }
+        ],
+        "evidence": {
+          "status": "observed",
+          "trace_run": "play",
+          "frame_range": [
+            1235,
+            4211
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      },
+      {
+        "id": "challenging",
+        "kind": "gameplay",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "challenging"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          },
+          {
+            "operation": "seed_internal_round_before_increment",
+            "args": {
+              "callback": {
+                "literal": 929
+              },
+              "value": {
+                "literal": 3
+              }
+            }
+          },
+          {
+            "operation": "seed_fuel_pair_and_reset_divider",
+            "args": {
+              "callback": {
+                "literal": 1804
+              },
+              "units": {
+                "literal": 1
+              },
+              "tens": {
+                "literal": 3
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "challenging",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 1466,
+              "unit": "arcade_frames"
+            },
+            "state_id": "challenging_stage_intro",
+            "expected_variables": {
+              "internal_round": 4
+            },
+            "expected_ram": {
+              "$81B0": "$04"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "challenging",
+              "frame_range": [
+                1466,
+                1466
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/challenging-stage-intro.png",
+              "sha256": "b5af68fada67d9c8c930be52072be9429e379fdc422af74d9004604fb12ac10e"
+            }
+          },
+          {
+            "at": {
+              "value": 1605,
+              "unit": "arcade_frames"
+            },
+            "state_id": "challenging_stage_play",
+            "expected_variables": {
+              "mode": 2,
+              "opponent_speed": 0
+            },
+            "expected_ram": {
+              "$8020": "$02"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "challenging",
+              "frame_range": [
+                1605,
+                1605
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/challenging-stage-active.png",
+              "sha256": "2ac60423f6044433b88bfb078085298d6589da203ea5ea107da4b9ec2894bab2"
+            }
+          },
+          {
+            "at": {
+              "value": 2015,
+              "unit": "arcade_frames"
+            },
+            "state_id": "challenging_stage_play",
+            "expected_variables": {
+              "remaining_units": 1,
+              "opponent_speed": 768,
+              "empty": 0
+            },
+            "expected_ram": {
+              "$8292": "$00"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "challenging",
+              "frame_range": [
+                2015,
+                2015
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2022,
+              "unit": "arcade_frames"
+            },
+            "state_id": "challenging_stage_play",
+            "expected_variables": {
+              "remaining_units": 0,
+              "empty": 1
+            },
+            "expected_ram": {
+              "$8292": "$01"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "challenging",
+              "frame_range": [
+                2022,
+                2022
+              ]
+            }
+          }
+        ],
+        "evidence": {
+          "status": "forced-fixture",
+          "trace_run": "challenging",
+          "frame_range": [
+            1466,
+            2022
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      },
+      {
+        "id": "ordinary_exhaustion",
+        "kind": "gameplay",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "ordinary_exhaustion"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          },
+          {
+            "operation": "seed_fuel_pair_and_reset_divider",
+            "args": {
+              "callback": {
+                "literal": 1354
+              },
+              "units": {
+                "literal": 1
+              },
+              "tens": {
+                "literal": 10
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "ordinary_exhaustion",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 1354,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2,
+              "remaining_units": 101,
+              "target_speed": 544,
+              "opponent_speed": 544,
+              "empty": 0
+            },
+            "expected_ram": {
+              "$8020": "$02",
+              "$8292": "$00"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "ordinary_exhaustion",
+              "frame_range": [
+                1354,
+                1354
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2255,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2,
+              "remaining_units": 1,
+              "target_speed": 544,
+              "opponent_speed": 768,
+              "empty": 0
+            },
+            "expected_ram": {
+              "$8020": "$02",
+              "$8292": "$00"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "ordinary_exhaustion",
+              "frame_range": [
+                2255,
+                2255
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2264,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2,
+              "remaining_units": 0,
+              "target_speed": 544,
+              "opponent_speed": 768,
+              "empty": 1
+            },
+            "expected_ram": {
+              "$8020": "$02",
+              "$8292": "$01"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "ordinary_exhaustion",
+              "frame_range": [
+                2264,
+                2264
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2298,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "target_speed": 512
+            },
+            "expected_ram": {},
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "ordinary_exhaustion",
+              "frame_range": [
+                2298,
+                2298
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2362,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "target_speed": 480
+            },
+            "expected_ram": {},
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "ordinary_exhaustion",
+              "frame_range": [
+                2362,
+                2362
+              ]
+            }
+          }
+        ],
+        "evidence": {
+          "status": "forced-fixture",
+          "trace_run": "ordinary_exhaustion",
+          "frame_range": [
+            1354,
+            2362
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      },
+      {
+        "id": "clear_and_lucky",
+        "kind": "gameplay",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "clear_and_lucky"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          },
+          {
+            "operation": "place_lucky_flag_at_player",
+            "args": {
+              "callback": {
+                "literal": 1254
+              },
+              "slot": {
+                "literal": 8
+              }
+            }
+          },
+          {
+            "operation": "seed_nine_flags_and_place_normal_at_player",
+            "args": {
+              "callback": {
+                "literal": 1617
+              },
+              "slot": {
+                "literal": 0
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "clear_and_lucky",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 1254,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2,
+              "flags": 0,
+              "score": 0,
+              "remaining_units": 600,
+              "empty": 0
+            },
+            "expected_ram": {
+              "$8020": "$02",
+              "$8292": "$00"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "clear_and_lucky",
+              "frame_range": [
+                1254,
+                1254
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 1586,
+              "unit": "arcade_frames"
+            },
+            "state_id": "lucky_flag_tally",
+            "expected_variables": {
+              "mode": 3,
+              "flags": 1,
+              "score": 2100,
+              "remaining_units": 0,
+              "empty": 1
+            },
+            "expected_ram": {
+              "$8020": "$03",
+              "$8292": "$01"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "clear_and_lucky",
+              "frame_range": [
+                1586,
+                1586
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 1587,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2,
+              "flags": 1,
+              "score": 2100,
+              "remaining_units": 600,
+              "empty": 0
+            },
+            "expected_ram": {
+              "$8020": "$02",
+              "$8292": "$00"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "clear_and_lucky",
+              "frame_range": [
+                1587,
+                1587
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 1618,
+              "unit": "arcade_frames"
+            },
+            "state_id": "round_clear_tally",
+            "expected_variables": {
+              "mode": 3,
+              "flags": 10,
+              "score": 2260,
+              "remaining_units": 597,
+              "empty": 0
+            },
+            "expected_ram": {
+              "$8020": "$03",
+              "$8292": "$00"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "clear_and_lucky",
+              "frame_range": [
+                1618,
+                1618
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2057,
+              "unit": "arcade_frames"
+            },
+            "state_id": "round_clear_tally",
+            "expected_variables": {
+              "mode": 3,
+              "flags": 10,
+              "score": 4290,
+              "remaining_units": 0,
+              "empty": 1
+            },
+            "expected_ram": {
+              "$8020": "$03",
+              "$8292": "$01"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "clear_and_lucky",
+              "frame_range": [
+                2057,
+                2057
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2294,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "mode": 2,
+              "internal_round": 3
+            },
+            "expected_ram": {
+              "$8020": "$02",
+              "$81B0": "$03"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "clear_and_lucky",
+              "frame_range": [
+                2294,
+                2294
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/round2-start.png",
+              "sha256": "ed2ed4fa6bdeda975d9cb4f51e444781ea51825f697b66aa81e87c24cbfe2d01"
+            }
+          }
+        ],
+        "evidence": {
+          "status": "forced-fixture",
+          "trace_run": "clear_and_lucky",
+          "frame_range": [
+            1254,
+            2294
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      },
+      {
+        "id": "new_record",
+        "kind": "gameplay",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "new_record"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          },
+          {
+            "operation": "seed_score_at_record_equality_and_last_life",
+            "args": {
+              "callback": {
+                "literal": 1254
+              }
+            }
+          },
+          {
+            "operation": "place_normal_flag_at_player",
+            "args": {
+              "callback": {
+                "literal": 1254
+              },
+              "slot": {
+                "literal": 0
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "new_record",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 1254,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "score": 20000,
+              "high_score": 20000,
+              "lives": 1,
+              "record_latch": 0
+            },
+            "expected_ram": {
+              "$82D0": "$00"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "new_record",
+              "frame_range": [
+                1254,
+                1254
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 1255,
+              "unit": "arcade_frames"
+            },
+            "state_id": "gameplay_normal",
+            "expected_variables": {
+              "score": 20100,
+              "high_score": 20100,
+              "lives": 1,
+              "record_latch": 1
+            },
+            "expected_ram": {
+              "$82D0": "$01"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "new_record",
+              "frame_range": [
+                1255,
+                1255
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 2914,
+              "unit": "arcade_frames"
+            },
+            "state_id": "game_over",
+            "expected_variables": {
+              "score": 20300,
+              "high_score": 20300,
+              "lives": 0,
+              "record_latch": 1
+            },
+            "expected_ram": {
+              "$82D0": "$01"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "new_record",
+              "frame_range": [
+                2914,
+                2914
+              ]
+            }
+          },
+          {
+            "at": {
+              "value": 3073,
+              "unit": "arcade_frames"
+            },
+            "state_id": "new_record_celebration",
+            "expected_variables": {
+              "score": 20300,
+              "high_score": 20300,
+              "lives": 0,
+              "record_latch": 1
+            },
+            "expected_ram": {
+              "$82D0": "$01"
+            },
+            "evidence": {
+              "status": "forced-fixture",
+              "trace_run": "new_record",
+              "frame_range": [
+                3073,
+                3073
+              ]
+            }
+          }
+        ],
+        "evidence": {
+          "status": "forced-fixture",
+          "trace_run": "new_record",
+          "frame_range": [
+            1254,
+            3073
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      },
+      {
+        "id": "service",
+        "kind": "service",
+        "platform": "arcade",
+        "initial_state": "boot_self_test",
+        "seed": null,
+        "setup": [
+          {
+            "operation": "run_mame_probe",
+            "args": {
+              "scenario": {
+                "literal": "service"
+              },
+              "callback_index_base": {
+                "literal": 1
+              },
+              "inputs_applied_after_cpu_interval": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "operation": "reset_from_power_on",
+            "args": {
+              "difficulty_mask": {
+                "literal": 0
+              },
+              "bonus_mask": {
+                "literal": 2
+              }
+            }
+          },
+          {
+            "operation": "enable_service_dip",
+            "args": {}
+          },
+          {
+            "operation": "play_service_history",
+            "args": {
+              "first_callback": {
+                "literal": 888
+              },
+              "stride": {
+                "literal": 11
+              },
+              "button_hold": {
+                "literal": 5
+              },
+              "smoke_first": {
+                "literal": 880
+              },
+              "smoke_hold": {
+                "literal": 198
+              }
+            }
+          }
+        ],
+        "input_sequence_id": "service",
+        "input_asset": {
+          "path": "scripts/probe_nrallyx_arcade.lua",
+          "sha256": "81a4132d334153d70c8a1749c0611bd853771a65462a60f8c5dde971f45f3f50"
+        },
+        "checkpoints": [
+          {
+            "at": {
+              "value": 850,
+              "unit": "arcade_frames"
+            },
+            "state_id": "service_test_mode",
+            "expected_variables": {},
+            "expected_ram": {},
+            "evidence": {
+              "status": "observed",
+              "trace_run": "service",
+              "frame_range": [
+                850,
+                850
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/service-mode.png",
+              "sha256": "65eae54b1911d1d80d35231b0a935de5b379bea3f79eca47086adb5f3b69b9ad"
+            }
+          },
+          {
+            "at": {
+              "value": 1055,
+              "unit": "arcade_frames"
+            },
+            "state_id": "service_staff_credit",
+            "expected_variables": {},
+            "expected_ram": {},
+            "evidence": {
+              "status": "observed",
+              "trace_run": "service",
+              "frame_range": [
+                1055,
+                1055
+              ]
+            },
+            "capture": {
+              "path": "assets/arcade/screens/service-staff-credit.png",
+              "sha256": "a5631de8f6dea38440e3a5def88856ded98673c394ef10bb7bdd17273d28ad52"
+            }
+          }
+        ],
+        "evidence": {
+          "status": "observed",
+          "trace_run": "service",
+          "frame_range": [
+            850,
+            1055
+          ],
+          "notes": "One-based probe callback numbers. The elapsed frame offset is callback minus one."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,510 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/events-animations.schema.json",
+  "title": "Arcade events and animations",
+  "description": "Event IDs and animation IDs are shared with flow and mechanics. Scripted offsets are measured from sequence start. Consume timed entries in chronological order.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "sprite_animations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "actor": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sprite_id": {
+                  "$ref": "common.schema.json#/definitions/AssetIndex"
+                },
+                "color": {
+                  "type": "object",
+                  "properties": {
+                    "palette_id": {
+                      "$ref": "common.schema.json#/definitions/Identifier"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "attribute": {
+                      "$ref": "common.schema.json#/definitions/HexByte"
+                    }
+                  },
+                  "required": [
+                    "palette_id",
+                    "index"
+                  ],
+                  "additionalProperties": false
+                },
+                "flip_x": {
+                  "type": "boolean"
+                },
+                "flip_y": {
+                  "type": "boolean"
+                },
+                "duration": {
+                  "$ref": "common.schema.json#/definitions/TimeValue"
+                },
+                "offset": {
+                  "$ref": "common.schema.json#/definitions/Coord"
+                }
+              },
+              "required": [
+                "sprite_id",
+                "color",
+                "flip_x",
+                "flip_y",
+                "duration",
+                "offset"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "completion": {
+            "$ref": "#/definitions/Completion"
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "actor",
+          "frames",
+          "completion",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tile_and_palette_animations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "kind": {
+            "enum": [
+              "radar_blink",
+              "flag_flash",
+              "fuel_warning_blink",
+              "title_reveal",
+              "banner_reveal",
+              "other"
+            ]
+          },
+          "target_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "when": {
+            "$ref": "common.schema.json#/definitions/Condition"
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "duration": {
+                  "$ref": "common.schema.json#/definitions/TimeValue"
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Action"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "duration",
+                "actions"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "completion": {
+            "$ref": "#/definitions/Completion"
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "target_id",
+          "when",
+          "frames",
+          "completion",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "procedural_animations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "kind": {
+            "enum": [
+              "score_count_up",
+              "fuel_count_up",
+              "score_popup",
+              "smoke_dissipation",
+              "explosion",
+              "other"
+            ]
+          },
+          "lifetime": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/definitions/TimeValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cadence": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/definitions/TimeValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drift_per_tick": {
+            "$ref": "common.schema.json#/definitions/Coord"
+          },
+          "on_tick": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "on_finish": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "lifetime",
+          "cadence",
+          "on_tick",
+          "on_finish",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scripted_sequences": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "kind": {
+                "const": "attract_demo"
+              },
+              "rom_address": {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              "initial_inputs": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "uniqueItems": true
+              },
+              "input_steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at_arcade_frame": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "hold_arcade_frames": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "pressed_inputs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/definitions/Identifier"
+                      },
+                      "uniqueItems": true
+                    },
+                    "evidence": {
+                      "$ref": "common.schema.json#/definitions/EvidenceRef"
+                    }
+                  },
+                  "required": [
+                    "at_arcade_frame",
+                    "hold_arcade_frames",
+                    "pressed_inputs",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/PresentationStep"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "rom_address",
+              "initial_inputs",
+              "input_steps",
+              "steps",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "kind": {
+                "enum": [
+                  "stage_intro",
+                  "crash_respawn",
+                  "round_clear_tally",
+                  "game_over",
+                  "other"
+                ]
+              },
+              "rom_address": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/HexAddr"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/PresentationStep"
+                },
+                "minItems": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "rom_address",
+              "steps",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "category": {
+            "enum": [
+              "gameplay",
+              "presentation",
+              "system",
+              "port_extension"
+            ]
+          },
+          "trigger": {
+            "$ref": "common.schema.json#/definitions/Condition"
+          },
+          "visual_effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "start_animation",
+                    "stop_animation",
+                    "play_sequence",
+                    "visual_action"
+                  ]
+                },
+                "target_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Action"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "target_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "audio_cues": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Identifier"
+            }
+          },
+          "state_side_effects": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "score_side_effects": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "event_id",
+          "category",
+          "trigger",
+          "visual_effects",
+          "audio_cues",
+          "state_side_effects",
+          "score_side_effects",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "sprite_animations",
+    "tile_and_palette_animations",
+    "procedural_animations",
+    "scripted_sequences",
+    "events"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "Completion": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "loop",
+            "terminal",
+            "hold_last"
+          ]
+        },
+        "restart_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_animation_id": {
+          "$ref": "common.schema.json#/definitions/Identifier"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "PresentationStep": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "common.schema.json#/definitions/TimeValue"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Action"
+          }
+        },
+        "animation_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          }
+        },
+        "audio_cues": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          }
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "at",
+        "actions",
+        "animation_ids",
+        "audio_cues",
+        "evidence"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

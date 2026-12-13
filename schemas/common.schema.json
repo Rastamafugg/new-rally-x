@@ -1,0 +1,482 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/common.schema.json",
+  "title": "Arcade extraction shared definitions",
+  "description": "Shared definitions for arcade-extraction-v1. Load all schemas into a local resolver keyed by their $id before validating documents. Address ordering, reference existence, hashes and cross-field arithmetic require a semantic validation pass.",
+  "definitions": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
+    },
+    "EvidenceStatus": {
+      "enum": [
+        "disassembled",
+        "observed",
+        "forced-fixture",
+        "inferred",
+        "unresolved",
+        "port-extension"
+      ]
+    },
+    "HexAddr": {
+      "type": "string",
+      "pattern": "^(?:[$]|0[xX])[0-9A-Fa-f]{1,16}(?![\\s\\S])"
+    },
+    "HexByte": {
+      "type": "string",
+      "pattern": "^(?:[$]|0[xX])[0-9A-Fa-f]{2}(?![\\s\\S])"
+    },
+    "ProvenanceHash": {
+      "description": "SHA-256 digest in hex.",
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{64}(?![\\s\\S])"
+    },
+    "RelativePath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)[.]{1,2}(?:/|$))[^/\\\\:\\x00-\\x1F]+(?:/[^/\\\\:\\x00-\\x1F]+)*(?![\\s\\S])"
+    },
+    "FrameRange": {
+      "description": "Inclusive [first_frame, last_frame], zero-based within a capture run.",
+      "type": "array",
+      "items": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "minItems": 2,
+      "additionalItems": false
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/EvidenceStatus"
+        },
+        "rom_addresses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HexAddr"
+          },
+          "uniqueItems": true
+        },
+        "ram_addresses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HexAddr"
+          },
+          "uniqueItems": true
+        },
+        "trace_run": {
+          "$ref": "#/definitions/Identifier"
+        },
+        "frame_range": {
+          "$ref": "#/definitions/FrameRange"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "dependencies": {
+        "frame_range": [
+          "trace_run"
+        ]
+      },
+      "description": "Use disassembled for evidence from ROM analysis, observed for a runtime observation, forced-fixture for a seeded or forced observation, inferred for a deduction, unresolved for an open item, and port-extension for a target-only behavior."
+    },
+    "TimeValue": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "enum": [
+            "arcade_frames",
+            "coco_frames",
+            "cpu_cycles",
+            "subticks",
+            "seconds",
+            "ms"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "unit": {
+            "enum": [
+              "arcade_frames",
+              "coco_frames",
+              "cpu_cycles",
+              "subticks"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "description": "A nonnegative duration or elapsed offset. Arcade frames use the hardware refresh rate; CoCo frames use the target frame clock. A consumer must resolve the applicable clock for cycles or subticks."
+    },
+    "Coord": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "px",
+            "tiles"
+          ]
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "Rect": {
+      "description": "Origin and dimensions in one unit. Width and height specify the extent; the far edge is exclusive.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "px",
+            "tiles"
+          ]
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "unit",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "Dimensions": {
+      "type": "object",
+      "properties": {
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "enum": [
+            "px",
+            "tiles"
+          ]
+        }
+      },
+      "required": [
+        "w",
+        "h",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "Frequency": {
+      "description": "The fraction gives the exact frequency in hertz. hz is its decimal approximation.",
+      "type": "object",
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hz": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator",
+        "hz"
+      ],
+      "additionalProperties": false
+    },
+    "AssetRef": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/definitions/RelativePath"
+        },
+        "sha256": {
+          "$ref": "#/definitions/ProvenanceHash"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "Scalar": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "Operand": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "literal": {
+              "$ref": "#/definitions/Scalar"
+            }
+          },
+          "required": [
+            "literal"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variable": {
+              "$ref": "#/definitions/Identifier"
+            }
+          },
+          "required": [
+            "variable"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Condition": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operator": {
+              "enum": [
+                "eq",
+                "ne",
+                "lt",
+                "le",
+                "gt",
+                "ge",
+                "bit_set",
+                "bit_clear"
+              ]
+            },
+            "left": {
+              "$ref": "#/definitions/Operand"
+            },
+            "right": {
+              "$ref": "#/definitions/Operand"
+            }
+          },
+          "required": [
+            "operator",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Condition"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Condition"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/definitions/Condition"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "predicate": {
+              "$ref": "#/definitions/Identifier"
+            },
+            "args": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/definitions/Identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/definitions/Operand"
+              }
+            }
+          },
+          "required": [
+            "predicate"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Action": {
+      "description": "Operation IDs name implementation handlers. Execute action arrays in order.",
+      "type": "object",
+      "properties": {
+        "operation": {
+          "$ref": "#/definitions/Identifier"
+        },
+        "args": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/Operand"
+          }
+        },
+        "when": {
+          "$ref": "#/definitions/Condition"
+        },
+        "evidence": {
+          "$ref": "#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "ResetScope": {
+      "enum": [
+        "boot",
+        "service",
+        "game",
+        "player",
+        "round",
+        "life",
+        "frame",
+        "never"
+      ]
+    },
+    "RoundSelector": {
+      "type": "object",
+      "properties": {
+        "first_round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "difficulties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "player_count": {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      },
+      "required": [
+        "first_round"
+      ],
+      "additionalProperties": false
+    },
+    "AssetIndex": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/definitions/Identifier"
+        }
+      ]
+    }
+  }
+}

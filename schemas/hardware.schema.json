@@ -1,0 +1,831 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/hardware.schema.json",
+  "title": "Arcade hardware",
+  "description": "Source board and emulator-visible hardware. Address ranges are inclusive.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "cpus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "main",
+              "sound",
+              "video",
+              "auxiliary"
+            ]
+          },
+          "clock": {
+            "$ref": "common.schema.json#/definitions/Frequency"
+          },
+          "address_bits": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "data_bits": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "model",
+          "role",
+          "clock",
+          "address_bits",
+          "data_bits",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "clocks": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/definitions/Identifier"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "$ref": "common.schema.json#/definitions/Frequency"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "frequency",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "refresh_rate": {
+      "$ref": "common.schema.json#/definitions/Frequency"
+    },
+    "memory_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cpu_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              "end": {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "kind": {
+            "enum": [
+              "rom",
+              "vram",
+              "attribute_ram",
+              "color_ram",
+              "sprite_ram",
+              "radar_ram",
+              "overlay_ram",
+              "work_ram",
+              "io",
+              "unmapped",
+              "other"
+            ]
+          },
+          "access": {
+            "enum": [
+              "read",
+              "write",
+              "read_write"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mirror_mask": {
+            "$ref": "common.schema.json#/definitions/HexAddr"
+          },
+          "bank_register_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cpu_id",
+          "range",
+          "kind",
+          "access",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "video": {
+      "type": "object",
+      "properties": {
+        "visible_resolution": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/definitions/Dimensions"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "px"
+                }
+              }
+            }
+          ]
+        },
+        "total_resolution": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/definitions/Dimensions"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "px"
+                }
+              }
+            }
+          ]
+        },
+        "orientation": {
+          "type": "object",
+          "properties": {
+            "rotation_degrees": {
+              "enum": [
+                0,
+                90,
+                180,
+                270
+              ]
+            },
+            "flip_x": {
+              "type": "boolean"
+            },
+            "flip_y": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rotation_degrees",
+            "flip_x",
+            "flip_y"
+          ],
+          "additionalProperties": false
+        },
+        "tilemaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "grid": {
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/Dimensions"
+                  },
+                  {
+                    "properties": {
+                      "unit": {
+                        "const": "tiles"
+                      }
+                    }
+                  }
+                ]
+              },
+              "tile_size": {
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/Dimensions"
+                  },
+                  {
+                    "properties": {
+                      "unit": {
+                        "const": "px"
+                      }
+                    }
+                  }
+                ]
+              },
+              "tile_memory_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "attribute_memory_id": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/Identifier"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scroll_register_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "uniqueItems": true
+              },
+              "wrap_x": {
+                "type": "boolean"
+              },
+              "wrap_y": {
+                "type": "boolean"
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "grid",
+              "tile_size",
+              "tile_memory_id",
+              "attribute_memory_id",
+              "scroll_register_ids",
+              "wrap_x",
+              "wrap_y",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scroll_registers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Register"
+          }
+        },
+        "sprite_hardware": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "memory_region_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "max_sprites": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_sprites_per_scanline": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entry_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sprite_size": {
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/Dimensions"
+                  },
+                  {
+                    "properties": {
+                      "unit": {
+                        "const": "px"
+                      }
+                    }
+                  }
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "byte_offset": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "id": {
+                      "$ref": "common.schema.json#/definitions/Identifier"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "mask": {
+                      "$ref": "common.schema.json#/definitions/HexByte"
+                    },
+                    "shift": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "meaning": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "evidence": {
+                      "$ref": "common.schema.json#/definitions/EvidenceRef"
+                    }
+                  },
+                  "required": [
+                    "byte_offset",
+                    "id",
+                    "name",
+                    "mask"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "draw_order": {
+                "enum": [
+                  "ascending",
+                  "descending",
+                  "priority_field"
+                ]
+              },
+              "priority_field": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "memory_region_id",
+              "max_sprites",
+              "max_sprites_per_scanline",
+              "entry_bytes",
+              "sprite_size",
+              "fields",
+              "draw_order",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "radar_dot_hardware": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "memory_region_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "max_dots": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "dot_size": {
+                  "allOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/Dimensions"
+                    },
+                    {
+                      "properties": {
+                        "unit": {
+                          "const": "px"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/BitField"
+                  },
+                  "minItems": 1
+                },
+                "registers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Register"
+                  }
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "memory_region_id",
+                "max_dots",
+                "dot_size",
+                "fields",
+                "registers",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "palette_pipeline": {
+          "type": "object",
+          "properties": {
+            "palette_entries": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "color_encoding": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provenance_assets": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/definitions/AssetRef"
+              }
+            },
+            "stages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "common.schema.json#/definitions/Identifier"
+                  },
+                  "kind": {
+                    "enum": [
+                      "prom",
+                      "lookup",
+                      "resistor_ladder",
+                      "direct",
+                      "other"
+                    ]
+                  },
+                  "input": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "output": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "path": {
+                    "$ref": "common.schema.json#/definitions/RelativePath"
+                  },
+                  "evidence": {
+                    "$ref": "common.schema.json#/definitions/EvidenceRef"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "input",
+                  "output",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "evidence": {
+              "$ref": "common.schema.json#/definitions/EvidenceRef"
+            }
+          },
+          "required": [
+            "palette_entries",
+            "color_encoding",
+            "provenance_assets",
+            "stages",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "visible_resolution",
+        "total_resolution",
+        "orientation",
+        "tilemaps",
+        "scroll_registers",
+        "sprite_hardware",
+        "radar_dot_hardware",
+        "palette_pipeline",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "sound": {
+      "type": "object",
+      "properties": {
+        "chips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "clock": {
+                "$ref": "common.schema.json#/definitions/Frequency"
+              },
+              "voices": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "registers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Register"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "model",
+              "clock",
+              "voices",
+              "registers",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "discrete_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "kind": {
+                "enum": [
+                  "discrete",
+                  "sample"
+                ]
+              },
+              "trigger_register_id": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/Identifier"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/definitions/AssetRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "trigger_register_id",
+              "source",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "chips",
+        "discrete_channels",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "input_ports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Port"
+      }
+    },
+    "dip_switch_ports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Port"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "cpus",
+    "clocks",
+    "refresh_rate",
+    "memory_map",
+    "video",
+    "sound",
+    "input_ports",
+    "dip_switch_ports"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "Register": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/Identifier"
+        },
+        "address": {
+          "$ref": "common.schema.json#/definitions/HexAddr"
+        },
+        "access": {
+          "enum": [
+            "read",
+            "write",
+            "read_write"
+          ]
+        },
+        "width_bits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BitField"
+          }
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "address",
+        "access",
+        "width_bits",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "Port": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/Identifier"
+        },
+        "address": {
+          "$ref": "common.schema.json#/definitions/HexAddr"
+        },
+        "width_bits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mask": {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              "active": {
+                "enum": [
+                  "low",
+                  "high"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "mask",
+              "active"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "address",
+        "width_bits",
+        "bits"
+      ],
+      "additionalProperties": false
+    },
+    "BitField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/Identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mask": {
+          "$ref": "common.schema.json#/definitions/HexByte"
+        },
+        "shift": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "$ref": "common.schema.json#/definitions/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mask"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,1328 @@
+{
+  "assets": {
+    "audio_dir": "assets/arcade/audio",
+    "proms": "assets/arcade/proms.json",
+    "rom_manifest": "assets/arcade/rom-manifest.json",
+    "screens_dir": "assets/arcade/screens",
+    "sprites": "assets/arcade/sprites.json",
+    "tiles": "assets/arcade/tiles.json",
+    "waveforms": "assets/arcade/waveforms.json"
+  },
+  "documents": {
+    "audio": {
+      "path": "spec/audio.json",
+      "schema": "audio.schema.json",
+      "sha256": "b6561acc41e5d6c560cb06231caf27715f35e36abed0602d1e9142dd2d223910"
+    },
+    "events-animations": {
+      "path": "spec/events-animations.json",
+      "schema": "events-animations.schema.json",
+      "sha256": "55ffe34538281405074b959bbfc225cfdbbdfcc6c22db1027b2947737601f151"
+    },
+    "flow": {
+      "path": "spec/flow.json",
+      "schema": "flow.schema.json",
+      "sha256": "b08048d7e4ea5f814bfc029f087361598accedbf47bb7858a928c1932f8ae5ec"
+    },
+    "hardware": {
+      "path": "spec/hardware.json",
+      "schema": "hardware.schema.json",
+      "sha256": "8cf2705810dd009aa8194abc5c11c60f037562a5c37851c3b018587423fc9d19"
+    },
+    "mazes": {
+      "path": "spec/mazes.json",
+      "schema": "mazes.schema.json",
+      "sha256": "e605284464fd97a9c131a4bbd6cb9aebbf8f0ca7ebcc56acf2d57bc2d42630c3"
+    },
+    "mechanics": {
+      "path": "spec/mechanics.json",
+      "schema": "mechanics.schema.json",
+      "sha256": "47f009cc396d96eaa1113e7f200a9e038a97ce5f931727966c2f7e1de4460c2f"
+    },
+    "options-debug": {
+      "path": "spec/options-debug.json",
+      "schema": "options-debug.schema.json",
+      "sha256": "1eefd3aaa1e79f8aeda921ffe2805c1b3af8ee6a5aafa0151e9bdef4280bac58"
+    },
+    "screens": {
+      "path": "spec/screens.json",
+      "schema": "screens.schema.json",
+      "sha256": "d7d2e2439792779162ac97152b86f86f69d9ef9d0b9fe3d5c51b20972280c387"
+    }
+  },
+  "evidence_summary": {
+    "disassembled": 764,
+    "forced-fixture": 102,
+    "inferred": 154,
+    "observed": 62,
+    "port-extension": 85,
+    "unresolved": 8
+  },
+  "game": {
+    "driver": "nrallyx",
+    "manufacturer": "Namco",
+    "title": "New Rally-X",
+    "year": 1981
+  },
+  "provenance": {
+    "disassembly": {
+      "path": "build/nrallyx-re/maincpu.asm",
+      "sha256": "9d38b8bb15bdc8ddab63fa348052dbcd579e371c8071f5c63ffc9c7802621ceb"
+    },
+    "dynamic_capture_runs": [
+      {
+        "description": "SHA-256 receipts for source asset manifests and the dynamic probe report.",
+        "frames": [
+          0,
+          0
+        ],
+        "hashes": {
+          "audio_manifest": {
+            "path": "assets/arcade/audio/audio-manifest.json",
+            "sha256": "f24cdf635da1ce6c0fe6932315318a985ff7a5576d525b946c74aaaadf4e21fe"
+          },
+          "dynamic_probe_report": {
+            "path": "build/nrallyx-re/dynamic-probe-report.json",
+            "sha256": "b1f107402753a16d7c8e689925bfae5570b4e235c9d90ad8fc06d3d1843af9f1"
+          },
+          "prom_catalog": {
+            "path": "assets/arcade/proms.json",
+            "sha256": "686dc79c1ad8bf54231ae6e197b55a3b1d564392da4b29655a4ec9035135ad51"
+          },
+          "radar_dot_catalog": {
+            "path": "assets/arcade/radar_dots.json",
+            "sha256": "573cde5e9548b1723dd688e3d7beb4bd400dd4ec671d3696302f29e068f8ba28"
+          },
+          "rom_manifest": {
+            "path": "assets/arcade/rom-manifest.json",
+            "sha256": "1e0b3f90ee0a307753914dd28b627f74e8f9affe6c994568c9c225f5b0cd65f5"
+          },
+          "screens_manifest": {
+            "path": "assets/arcade/screens/screens-manifest.json",
+            "sha256": "843e731320404cbd3b994c3d70611dd2af4b3bf28dc0669bc8f47e798a5e0760"
+          },
+          "sprite_catalog": {
+            "path": "assets/arcade/sprites.json",
+            "sha256": "c8c1298c5dd512187d7aab6661f36be253e47c6e070f77ff6efde1eb66a75560"
+          },
+          "tile_catalog": {
+            "path": "assets/arcade/tiles.json",
+            "sha256": "51dbb7b588ba4d0a294f00fad2c441072c90ec94438001a7bb9c7cfe78a7dae9"
+          },
+          "waveform_catalog": {
+            "path": "assets/arcade/waveforms.json",
+            "sha256": "09cbcf7fedbac498b470a1e117b2bc5bb42b85aee04fded90a2b10a9bfecdde1"
+          }
+        },
+        "id": "asset_manifests",
+        "method": "other"
+      },
+      {
+        "description": "MAME Lua capture attract; run_sha256=457e64f7b5b24cc28dd1b8e3d4b4eef9adb4e2107b8239d5845557c0192ce526. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          7999
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/attract/events.tsv.gz",
+            "sha256": "e4d320afacc4311cd8ea5a538bef7f2b9c9a59e798c18311e4d213d17f4c8c0c"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/attract/frames.tsv.gz",
+            "sha256": "8ab63a50d88cbaec8623452dca7fed118a9878664583560a2b507444809c281b"
+          }
+        },
+        "id": "attract",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/bang_crash; run_sha256=6d9dea01a7afc292822a8ff336a9cb9fd27dda450487d5c4e89863b72ac22290. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1149
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/bang_crash/events.tsv.gz",
+            "sha256": "01e4b89caa8f5210460f5b7fd6f414f34043f3f81fd578a544d6ac13f131734a"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/bang_crash/frames.tsv.gz",
+            "sha256": "3f8acb770c548a1b94b84118f3b14599406165c5e508307cc76e2358ba682b66"
+          }
+        },
+        "id": "audio_bang_crash",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/challenge_intro; run_sha256=117bc7e505ce8af023a71cee076467868c182072275eb217b2dc617e60b533a7. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1899
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/challenge_intro/events.tsv.gz",
+            "sha256": "f10981902f21437374f0a9a1acfd1e516502dc00fde42120406bdd06239431a7"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/challenge_intro/frames.tsv.gz",
+            "sha256": "0ad7c36dd02554f2d0cd68fc416f89c60127924d0c36c44f31a04398f34ab44c"
+          }
+        },
+        "id": "audio_challenge_intro",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/challenging_bgm; run_sha256=92b0635ae89449023790ab7ccd83127aa89c00419a4a7803671e0dbe013d3234. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          6199
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/challenging_bgm/events.tsv.gz",
+            "sha256": "0ee4b3c4c97fc1d4b97ad9ffef2b7368ebc983c06d1e4976d84aee797750859b"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/challenging_bgm/frames.tsv.gz",
+            "sha256": "cef02482f00fd5d7a310b5c950c6eb936179ce3210c73624d9003d661485dcb7"
+          }
+        },
+        "id": "audio_challenging_bgm",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/coin; run_sha256=500ede0aa9c5bba022359249fe92fe5021282ae69db43f86a37edaacadaa99e2. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1099
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/coin/events.tsv.gz",
+            "sha256": "cb392fb0dee26c3122139051ae0d5893b7ad1478c05a7ebc3287927166b9c151"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/coin/frames.tsv.gz",
+            "sha256": "527cdcf385fe3fb81aa53bfc577d8d3caf552cbdab1494d9639be52ba6573123"
+          }
+        },
+        "id": "audio_coin",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/engine_tone; run_sha256=d7249b1fa78a21724573de22d082a5630f63b973a99a6ab1f0bbe6556ca86767. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1149
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/engine_tone/events.tsv.gz",
+            "sha256": "c0a4b2cd87ab8981a9ce415ba8e5cd9cbf6fbd48d5d4992eb1082577dd9668c6"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/engine_tone/frames.tsv.gz",
+            "sha256": "8240260b4ed422f81e53b27a4981885de86bcd6f19b360522468b29ca6ee47c1"
+          }
+        },
+        "id": "audio_engine_tone",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/extra_life; run_sha256=8d464f1f92281475bec8d4a597c1090e403024766a25448dad6687f48cd67179. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1249
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/extra_life/events.tsv.gz",
+            "sha256": "9d8012f7cc5d29f9fcafc374b98544ffb319f652aa527f9c591d55d86b2906c6"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/extra_life/frames.tsv.gz",
+            "sha256": "78eb9a896d35391d02a2c95970d36ae220600ab92b3d9c3f957bd58e6ed0f8fa"
+          }
+        },
+        "id": "audio_extra_life",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/flag; run_sha256=7aeae785bd19a95934e7b3ef131cb76de8c6b985b7355e2477e8f33b65bdee82. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1099
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/flag/events.tsv.gz",
+            "sha256": "99c609f3e085572dd7f1cd50b9e851af9ee522b6cce4bd6175007bcb53b59435"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/flag/frames.tsv.gz",
+            "sha256": "ff18c3c711390dd36d0cfba431440ab4c106f522d5a9c88a2255925690015e6f"
+          }
+        },
+        "id": "audio_flag",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/fuel_tally_tick; run_sha256=730edd1ba4edce581ccb380365c160fd9052ed0eda1761407b6d175a028f593f. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1099
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/fuel_tally_tick/events.tsv.gz",
+            "sha256": "d998943bbc3913024aaaec41af6169f5084dcaa22b4658c500fafefaf3aa38b7"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/fuel_tally_tick/frames.tsv.gz",
+            "sha256": "438fdea832dd591586e911a9a4e6ae30ee9ab41f5e3484e3277b29f7a33fd4d9"
+          }
+        },
+        "id": "audio_fuel_tally_tick",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/low_fuel; run_sha256=3f92eb628fb6e37b08c310fa6278895b12025563dd911bf7a1a72edad2997326. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1199
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/low_fuel/events.tsv.gz",
+            "sha256": "8a9d3936891c4057987d968b2a0cbd8d2e6d227d560d34d99fd4e0cf29805800"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/low_fuel/frames.tsv.gz",
+            "sha256": "5abea92f2777d5c146a589669cd5bc5d312d93c6eacee60dcc3246f5c4120f19"
+          }
+        },
+        "id": "audio_low_fuel",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/new_record; run_sha256=f9c7b7f574bcd7a5f2d858dd1af638020319e7e70d9f6156e389662ee5c0c00e. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1999
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/new_record/events.tsv.gz",
+            "sha256": "90900c97884116047387b7f90c2452f490fc7da5b50185ff0c188f811979dd6c"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/new_record/frames.tsv.gz",
+            "sha256": "f82d73d1ce2cb178074160042d5bd23c724cc96d212776e1080f2faa5f750135"
+          }
+        },
+        "id": "audio_new_record",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/normal_bgm; run_sha256=4a52040842b535a6175e917b0a25aa4f0546639866329ad1e9a848b22e62af89. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          6199
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/normal_bgm/events.tsv.gz",
+            "sha256": "720fbf04f8be7e21b8408653dd66ae2c34027613631c064ce89f7d86cb477792"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/normal_bgm/frames.tsv.gz",
+            "sha256": "e12aa48fc5ee980e0f9bd02d4d9cebf8550f9e1ef3dfbaecd0873792d3f22db8"
+          }
+        },
+        "id": "audio_normal_bgm",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/round_clear; run_sha256=665e9904315cb60f43e87c35c02bf53f825de421bc8a1ad3e01cf44a249caccf. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1499
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/round_clear/events.tsv.gz",
+            "sha256": "e855fc0745170921a73de2f0aea43beeb33c754dd83930139e183c6fe16c7319"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/round_clear/frames.tsv.gz",
+            "sha256": "34684e739194399c16a125c412d46f3c13253296cc036c0dce56d687ba62defc"
+          }
+        },
+        "id": "audio_round_clear",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/service_credit; run_sha256=4bd18a6286ba9da6c114e17dc26b774787ee688be5b8f1df2ae802f2a371411a. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1099
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/service_credit/events.tsv.gz",
+            "sha256": "79de0446bd50532f46840d587321598080288bee5ccb8a2af7bc503282ec2bee"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/service_credit/frames.tsv.gz",
+            "sha256": "bd75c3fa04b16fb6e521635525920d485e257b1d867663cde3fe133ac90d41b3"
+          }
+        },
+        "id": "audio_service_credit",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/smoke; run_sha256=830f1c5a461615bbd73a22def1f91416c83d124085ed3bdf82c15e9fe7c8f76c. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1099
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/smoke/events.tsv.gz",
+            "sha256": "7b6f4205dcd6776cb2830e226c745bab830b9eb0d429d64129cb4c8ce8fb523d"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/smoke/frames.tsv.gz",
+            "sha256": "189d0867c5e936446a15298aa86f38786a50f8f14f34fa85bef9b1b25cd78cdc"
+          }
+        },
+        "id": "audio_smoke",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/special_flag; run_sha256=ceec4f7042e20a85e69d12755149e1cd8f39cdbaee89256fea24e2098e49c8b6. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1099
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/special_flag/events.tsv.gz",
+            "sha256": "c9ae50f39e52957377e82a051a56e7dddbe22dfc5d792a7a38cd1e54c1d8d26f"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/special_flag/frames.tsv.gz",
+            "sha256": "6c3a2d8a341ea9bed9e21969f1a6ca1d05f2a97749697c9372df4cc061caeec6"
+          }
+        },
+        "id": "audio_special_flag",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture audio/start_jingle; run_sha256=3a7a7abccb6f02af3a37821892ffc5948e5374c0ab9ee04add3ddf50c88e253c. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1499
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/audio/start_jingle/events.tsv.gz",
+            "sha256": "67eaa1197cd67578e95e42f37b46b3a2ef0b2bf7064ccce54860a129579b3541"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/audio/start_jingle/frames.tsv.gz",
+            "sha256": "d7d20c154e16984db7444b8073f4337aa5cb64ce76cf3869e74960a4d8f22821"
+          }
+        },
+        "id": "audio_start_jingle",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture challenging; run_sha256=42ee3411fff054e2f9e6031ec3ea82f650340ba73eff2171222e4cfb12d2eb18. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          3499
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/challenging/events.tsv.gz",
+            "sha256": "afe18f89d45d4acf2426091d79ff89106ab05e6bebd29af87e0c0256c105c397"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/challenging/frames.tsv.gz",
+            "sha256": "593001ec4e4a9cbc6900a9c58917625bc98babb70f8b37dc6070bceb36f4f7b4"
+          }
+        },
+        "id": "challenging",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture clear_and_lucky; run_sha256=806fb119e027c56e7c1b99db437a0dc07800807266a3262f44964ef1b20b5c4a. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          2599
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/clear_and_lucky/events.tsv.gz",
+            "sha256": "3c929a642eaee717ee7d1a34a1d8686727f50746d212f8192adb771bbf20928e"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/clear_and_lucky/frames.tsv.gz",
+            "sha256": "be95b2bdd9d7fd4b1047ab3973983ce29c4d6c550575369f38b15fb2c4abbe95"
+          }
+        },
+        "id": "clear_and_lucky",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture credit; run_sha256=6c88714981d835fa3389751c6faad560762b74e2605f553245f6b757206f9c89. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1049
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/credit/events.tsv.gz",
+            "sha256": "716cf6cfc9ae881ef01f1c69daecb1ff5e3dda665fa3af81926d1f89633fc095"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/credit/frames.tsv.gz",
+            "sha256": "673898ab9bf8172ee660f8177c1b3536b1fd35671331bfa731beebb6d65ee9b7"
+          }
+        },
+        "id": "credit",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-00-00; run_sha256=2253eae0addbad5491d3e7a872f8eb48f364195d335db0a64e0695084b3c1271. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-00/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-00/frames.tsv.gz",
+            "sha256": "ea471b6908d16549514f261df54569e914894909e35e13f94f2079cd8fde926d"
+          }
+        },
+        "id": "dip_paid-00-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-00-02; run_sha256=608fc669938f0fd526375293319d6866e231b7c5d0884749375692459c956b66. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-02/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-02/frames.tsv.gz",
+            "sha256": "fdec88b94e994700c4f6b8aff1551ca53ab11c1e74f315a498c4bfef6a340946"
+          }
+        },
+        "id": "dip_paid-00-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-00-04; run_sha256=89a183e475db804cbd673ae2280f5c5ebf19f74e1ec7fe4458ba4305a9ab13c3. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-04/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-04/frames.tsv.gz",
+            "sha256": "14928295ae5faadc892c1b1fdb825328cdfae585d2565b17aeb20f642e460a90"
+          }
+        },
+        "id": "dip_paid-00-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-00-06; run_sha256=3ef79a3fde8ad5324a4d186a8636e5dd3084617dd8b87a6ed5ec7a87a02af9e9. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-06/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-00-06/frames.tsv.gz",
+            "sha256": "bc67b6ac102a8d5e2514023088479efe7eef37e335a19e74b99ef9b578ff37fb"
+          }
+        },
+        "id": "dip_paid-00-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-08-00; run_sha256=6468d486e80839b7f8ec73c56dd713713febcaf10113552af25bf0bc59f9b621. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-00/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-00/frames.tsv.gz",
+            "sha256": "c370b48d05dfc54439e3609f5947ea7a405d230919a6beb0a14d79b66afa505e"
+          }
+        },
+        "id": "dip_paid-08-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-08-02; run_sha256=f4823e35adfc71aa727115803a3f35e9d73bf3b0b22b5dc6e68a58db83b3119b. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-02/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-02/frames.tsv.gz",
+            "sha256": "bd5771655a541353b8bd42325253c3009bc69d1e435c6f4b4003e4c8fba57b3f"
+          }
+        },
+        "id": "dip_paid-08-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-08-04; run_sha256=b654d6b250365e778a1bb3ab6576ddaa9e0a12b35244fae3390c5b2f58043441. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-04/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-04/frames.tsv.gz",
+            "sha256": "bddd2e104bbe0cd482ecfc79fc14858e29c77a9c38f43d9e40252d1a70c477b5"
+          }
+        },
+        "id": "dip_paid-08-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-08-06; run_sha256=665f725a10637baa812344eece37c4c99df8943d62eb9fb9e171d80c3c35e0fe. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-06/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-08-06/frames.tsv.gz",
+            "sha256": "732246d1c844ec70e2e29d3343776a08107d6e38158451ecd98da3ab8902f1b8"
+          }
+        },
+        "id": "dip_paid-08-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-10-00; run_sha256=63277fc29f698eccad75570b5500ea4c5f76cb564b09fb32a3f3a4db593bbbe9. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-00/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-00/frames.tsv.gz",
+            "sha256": "3cc5ec59bb50b1ad851419f31512723a9c986999081901a1fec43b4e23ed7054"
+          }
+        },
+        "id": "dip_paid-10-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-10-02; run_sha256=1ea18d78ef09586b186954fffde2e9236458cbe38511ecd32230c1d25b4d1ebd. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-02/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-02/frames.tsv.gz",
+            "sha256": "655bf2adeed2b8cb2e28f564d138c08d3a2db21990921a2d0bea711d7bc20cb8"
+          }
+        },
+        "id": "dip_paid-10-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-10-04; run_sha256=ca1b22cb7fc71dbb68646dab565e399ec9a95c59368539d42f0477c744f1d36c. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-04/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-04/frames.tsv.gz",
+            "sha256": "f448e466a8ec32da1dd19db765413f63eea04bf157b8dcb3cfbae1854244cdc7"
+          }
+        },
+        "id": "dip_paid-10-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-10-06; run_sha256=d850d242d413bcd15bdc65759562d81f0d9700751c352927e20d6d59350f8bcc. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-06/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-10-06/frames.tsv.gz",
+            "sha256": "6345058d098513ab64b3b182b15046d9936663777f4dd5bcef2b848608adfa6e"
+          }
+        },
+        "id": "dip_paid-10-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-18-00; run_sha256=01ffc62f89c5398d14fdf772d4d73c3a5de8cc31c0a40d991faa2b444f5a8872. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-00/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-00/frames.tsv.gz",
+            "sha256": "ec7b796e62a69c7d586fa4f33fa0c44d88ee4852514820ca10930083d159b909"
+          }
+        },
+        "id": "dip_paid-18-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-18-02; run_sha256=eb4c13d800d62de40ae7bf3c0b6113a888aa58fcf075734252e2c586ad52d521. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-02/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-02/frames.tsv.gz",
+            "sha256": "cf1b37de23efddb1ccb6299498a3ecf97827ea46e115597ca6ef87b9b63182fe"
+          }
+        },
+        "id": "dip_paid-18-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-18-04; run_sha256=110e2aa9967ab81eed4e1fe9841fb01e2ed4a177cbf28b09476db22d11d546bf. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-04/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-04/frames.tsv.gz",
+            "sha256": "adb2edc62f055cef30dfcc0552a542c4d30e36685f6398b922104dfddf7ee068"
+          }
+        },
+        "id": "dip_paid-18-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-18-06; run_sha256=736340d84872df33f1ef99ef761ca701d98f7ce7aea06181f5db13c5f80af03e. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-06/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-18-06/frames.tsv.gz",
+            "sha256": "c39c16df92e4bb6838b6cac2e9eb98446143921a267459c5e91c02244920f5df"
+          }
+        },
+        "id": "dip_paid-18-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-20-00; run_sha256=a40ac98db6a4ba8433a5623743e5712bf09c92360c54a1207747b8dfb5faadb0. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-00/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-00/frames.tsv.gz",
+            "sha256": "c93dfde84c2a00a05755bc54cff8ed3b0021d82f020fcd8e283e174557cd8188"
+          }
+        },
+        "id": "dip_paid-20-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-20-02; run_sha256=a942f7e1add46aac2e3f51ad49a4c2f305117ec6b04fc88549364d7cacabec96. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-02/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-02/frames.tsv.gz",
+            "sha256": "495aebcd2546e16923685fc503cbc7919b7a5944105e7945158aa3f643d906e4"
+          }
+        },
+        "id": "dip_paid-20-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-20-04; run_sha256=f44247ecbec665a56e1f1ded02a1f877873e81cedc9bbc9c6f5d32cd0fa03aa9. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-04/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-04/frames.tsv.gz",
+            "sha256": "0f47e74c640e1dce504ab27221ae091eac421677e5ea7496c47f6a2d16348234"
+          }
+        },
+        "id": "dip_paid-20-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-20-06; run_sha256=dc251600d7a56caa1853cafafa88c6ea8e532dc5a3f6b2100cd09d898b8aee58. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-06/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-20-06/frames.tsv.gz",
+            "sha256": "426745118f644729c37b122b1a339cdc0a07cfb897e8c7322e7d817c1148b55c"
+          }
+        },
+        "id": "dip_paid-20-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-28-00; run_sha256=453ca97d28592971e7ade8e0e7872129decccb0f4feb8704b27fef263725744c. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-00/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-00/frames.tsv.gz",
+            "sha256": "118ba43e85f70fcc13bfcd4ed73dc5aa034a7f6a947cc65ddbdfb7cc62178707"
+          }
+        },
+        "id": "dip_paid-28-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-28-02; run_sha256=b2f1f7674b349beb181bab06357403a89a5b2bcaf30707a3c720e0396fc64f7b. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-02/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-02/frames.tsv.gz",
+            "sha256": "5087bc9e2da02d51ea1faf530782694874599fbcb127374bd7c92063eb4d5137"
+          }
+        },
+        "id": "dip_paid-28-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-28-04; run_sha256=d9f2a393b87cca97d2af638b74ad2d3f2e550888272e32b67b6eb7636b5102f6. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-04/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-04/frames.tsv.gz",
+            "sha256": "85bd195c236e111fca54ec9af55b29751662b7e0c02c0395aab1b6546d29c5ba"
+          }
+        },
+        "id": "dip_paid-28-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-28-06; run_sha256=1411eb342637153472be700a7ab39fd6401c0521e6a49f1ea2cf86acfe835415. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-06/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-28-06/frames.tsv.gz",
+            "sha256": "4496f2482cf23a911e2cb859bf75ff9a057eb98634d322a182bb21b664b0802b"
+          }
+        },
+        "id": "dip_paid-28-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-30-00; run_sha256=d4100599bbe04f25238a383e9176e6bcbec0f822f54aabf83fc66aead13072f5. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-00/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-00/frames.tsv.gz",
+            "sha256": "6c949d053b296be57b6ade00f0b39260042c99d623bced7d14159e8ac5c95bf2"
+          }
+        },
+        "id": "dip_paid-30-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-30-02; run_sha256=87d1557897d5618f9c4b6ba5c20ce70db8e754f0ad2a67314e697a0a804bcb1f. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-02/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-02/frames.tsv.gz",
+            "sha256": "9b8cb854f55035a5ce01d4899e3f0490bd83a8ad735d1f791b394336b1c7165e"
+          }
+        },
+        "id": "dip_paid-30-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-30-04; run_sha256=2e06fcaee4c46bd433b748f26cc2b1cf4496a5ae75c9ec5d34afbe66f1178859. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-04/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-04/frames.tsv.gz",
+            "sha256": "95e45c4cd88a54d0be4d4738ec45bd200f20f1a72dd1deedd39be1b1ce15117b"
+          }
+        },
+        "id": "dip_paid-30-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-30-06; run_sha256=8807f6fdd8a0583a658c58f85e4f4dd62c1be9a3af509e8305e297fa0aeaa026. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-06/events.tsv.gz",
+            "sha256": "f4a63f004f5ad855b71d02f66859b1e5b926a3da74e8868fb3eb40c8a52f43ab"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-30-06/frames.tsv.gz",
+            "sha256": "aff5e5226d90e3574402a6f3128020effa6f33647b35b188e57258486f132ca8"
+          }
+        },
+        "id": "dip_paid-30-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-38-00; run_sha256=b8c49bd073dd6e641c5a19b80fee0363ad4bb6f7925b3810c0554372c7a5a7bf. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-00/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-00/frames.tsv.gz",
+            "sha256": "99b9f3ce4a7d1cf458268aec95b85ae03ffac71baf2e75fe55dd5d3bbf98dcbf"
+          }
+        },
+        "id": "dip_paid-38-00",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-38-02; run_sha256=b0abe5e8366a89acf6ba87a7994150f7180e07fee0deb76eced83ca3ad404eca. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-02/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-02/frames.tsv.gz",
+            "sha256": "6c50166a0f2d1c607b721f0afccbcca8481d23c48c21074d41037ccee53505ee"
+          }
+        },
+        "id": "dip_paid-38-02",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-38-04; run_sha256=07868203fdc3e4cf12a1ac67e5c16d0ef1fbed32e8e54e3861cb736445ef291b. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-04/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-04/frames.tsv.gz",
+            "sha256": "99fd7c5d596c4f98f8389c4ba60e41935d6835749fbec0887760ffc77fbc56b5"
+          }
+        },
+        "id": "dip_paid-38-04",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/paid-38-06; run_sha256=306d618037c78810955d9363f3bccafbb079f1386075c41460e3b3e227ffecca. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1259
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-06/events.tsv.gz",
+            "sha256": "301eb6a192901ac5577164a22521622f89d0b929869558792e99dffd2339dbe2"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/paid-38-06/frames.tsv.gz",
+            "sha256": "9622d33d33e01bce37126d918c5a37cfae53914067c3ec2e593d967647c95176"
+          }
+        },
+        "id": "dip_paid-38-06",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture dip/service; run_sha256=c53d3cbab4a2ac2ce9f2972dfb0af520c6a54737eeeccccdf119027b2a9f45e9. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1119
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/dip/service/events.tsv.gz",
+            "sha256": "e3fcdc3625712d5691c85cca664978a93448b4f5f91b7b79b7d5df043378ba01"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/dip/service/frames.tsv.gz",
+            "sha256": "96c8e470b937ac5b582e4be68778c4f2d00a389e55fb66cd2f11eff29a4c3177"
+          }
+        },
+        "id": "dip_service",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture new_record; run_sha256=d7e234ab9d12cd660d2fde98a15dd331606fcc3dda9c135d4e030353c1e4081e. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          4799
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/new_record/events.tsv.gz",
+            "sha256": "6271ddda60116b613d8a3f39b088ced14945b916c44ff4729a84adb0d4775393"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/new_record/frames.tsv.gz",
+            "sha256": "8e5ce829d03053e8139db69d0d408b4eae04befff0a51f31e6436dff18e25918"
+          }
+        },
+        "id": "new_record",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture ordinary_exhaustion; run_sha256=5a9ef38adb1efb61dab0ca7c2de1da1f9ff41279ecdc78184ad7a459eac2a56a. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          2999
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/ordinary_exhaustion/events.tsv.gz",
+            "sha256": "23c54c43a7573dd327ad2af3689b13a79498422bbb427ad4ce2978a5d8fb6269"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/ordinary_exhaustion/frames.tsv.gz",
+            "sha256": "f85fa6982454cdafa6953d838f3508cc49099780de1c806a9760648178a518eb"
+          }
+        },
+        "id": "ordinary_exhaustion",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture play; run_sha256=85902db70507949d20b3d5e417041c0ec90f7b9af789c243b7abaeb49f7ff8f6. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          4499
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/play/events.tsv.gz",
+            "sha256": "6a26341d7f4c6c150844038edcbd923a2fa847f8ac83692a4be59fef39252c7c"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/play/frames.tsv.gz",
+            "sha256": "3e13f812f4a799565731995bca04daa827e9d08d9d1c337e4444546f958d6ef8"
+          }
+        },
+        "id": "play",
+        "method": "mame-lua"
+      },
+      {
+        "description": "MAME Lua capture service; run_sha256=a3cb93891a5b63c9253e4bd36c743282622455716d8086aea6e80e9d70092abf. Callback rows in the source report are 1-based.",
+        "frames": [
+          0,
+          1149
+        ],
+        "hashes": {
+          "events_trace": {
+            "path": "build/nrallyx-re/traces/service/events.tsv.gz",
+            "sha256": "1fb342dda0f2969fc25776169693823aa49ba4f6cb8750ef96fb9fd61b2f1642"
+          },
+          "frames_trace": {
+            "path": "build/nrallyx-re/traces/service/frames.tsv.gz",
+            "sha256": "725b2b2764432fbdcbaa1aea20846bbeca953c269bab26691c67d64cfdec0512"
+          }
+        },
+        "id": "service",
+        "method": "mame-lua"
+      }
+    ],
+    "linear_program_rom_sha256": "d6943e556fcd6ffc32bcc1cc4abbec2249c16a2059a3cdc0ba9c942dbb765d4c",
+    "mame_version": "0.220 (unknown)",
+    "rom_archive_sha256": "c274c58e3e2a63af12170e84e77e275ab256f822c4cf5daf994f6a11f0782a21"
+  },
+  "schema": "arcade-extraction-v1",
+  "unresolved_items": [
+    {
+      "description": "The attract path writes $E03F to $82F2-$82F3; captured post-boot gameplay reads of the word are zero, so its later purpose remains unresolved.",
+      "document_role": "flow",
+      "evidence": {
+        "notes": "The attract probe records the $E03F setup write and zero normal-mode reads in captured runs.",
+        "ram_addresses": [
+          "$82F2",
+          "$82F3"
+        ],
+        "status": "unresolved"
+      },
+      "id": "attract_setup_word_82f2"
+    },
+    {
+      "description": "The exact discrete bang sample waveform is unavailable because the MAME rallyx sample archive is absent.",
+      "document_role": "audio",
+      "evidence": {
+        "notes": "The bang latch trigger is known; no source sample archive is available to extract its waveform.",
+        "rom_addresses": [
+          "$28AB",
+          "$28BF"
+        ],
+        "status": "unresolved"
+      },
+      "id": "bang_sample_waveform"
+    },
+    {
+      "description": "Standalone meaning of the indirect carry adjustment remains unresolved.",
+      "document_role": "mechanics",
+      "evidence": {
+        "rom_addresses": [
+          "$00CE",
+          "$0184"
+        ],
+        "status": "unresolved"
+      },
+      "id": "carry",
+      "path": "/entities/0/fields/6"
+    },
+    {
+      "description": "CoCo 3 port-extension screen and map layouts remain pending Tiled authoring.",
+      "document_role": "screens",
+      "evidence": {
+        "notes": "These target-only layouts require authoring in Tiled before they can be specified.",
+        "status": "unresolved"
+      },
+      "id": "coco3_tiled_layouts"
+    },
+    {
+      "description": "Movement preference at borderline subcell corner positions remains unresolved.",
+      "document_role": "mechanics",
+      "evidence": {
+        "notes": "The branch behavior has not been confirmed with a dynamic replay at the tie positions.",
+        "rom_addresses": [
+          "$10DF",
+          "$1188"
+        ],
+        "status": "unresolved"
+      },
+      "id": "movement_corner_tie_break"
+    },
+    {
+      "description": "Meaning of the one-byte gap in the sprite packet remains unresolved.",
+      "document_role": "mechanics",
+      "evidence": {
+        "rom_addresses": [
+          "$00CE",
+          "$0184"
+        ],
+        "status": "unresolved"
+      },
+      "id": "packet_gap",
+      "path": "/entities/0/fields/10"
+    },
+    {
+      "description": "The purpose of the unreferenced ROM bytes at $257F, $2B15-$2B16, $3E7F, and $3FFD remains unresolved.",
+      "document_role": "mechanics",
+      "evidence": {
+        "notes": "The disassembly review identifies these bytes as unreferenced or isolated data.",
+        "rom_addresses": [
+          "$257F",
+          "$2B15",
+          "$2B16",
+          "$3E7F",
+          "$3FFD"
+        ],
+        "status": "unresolved"
+      },
+      "id": "unreferenced_rom_bytes"
+    },
+    {
+      "description": "The $3500-$357F blocks contain coordinates for open road, but no normal-mode reads were observed in the captured probes; their runtime purpose remains unresolved.",
+      "document_role": "mechanics",
+      "evidence": {
+        "notes": "Only boot checksum reader$3975 observed; zero post-boot reads in recorded normal runs, no claim about all possible executions.",
+        "rom_addresses": [
+          "$3500",
+          "$357F"
+        ],
+        "status": "unresolved"
+      },
+      "id": "unresolved_coordinate_tables",
+      "path": "/round_progression/round_sequence/0/rules/42"
+    },
+    {
+      "description": "Use of the common entity fields remains unresolved; the span can alias score-row data.",
+      "document_role": "mechanics",
+      "evidence": {
+        "rom_addresses": [
+          "$00CE",
+          "$0184"
+        ],
+        "status": "unresolved"
+      },
+      "id": "unused_common",
+      "path": "/entities/0/fields/18"
+    }
+  ]
+}

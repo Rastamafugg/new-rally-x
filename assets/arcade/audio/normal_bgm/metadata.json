@@ -1,0 +1,108 @@
+{
+  "artifacts": [
+    {
+      "bytes": 47900,
+      "path": "build/nrallyx-re/traces/audio/normal_bgm/frames.tsv.gz",
+      "sha256": "e12aa48fc5ee980e0f9bd02d4d9cebf8550f9e1ef3dfbaecd0873792d3f22db8"
+    },
+    {
+      "bytes": 96,
+      "path": "build/nrallyx-re/traces/audio/normal_bgm/events.tsv.gz",
+      "sha256": "720fbf04f8be7e21b8408653dd66ae2c34027613631c064ce89f7d86cb477792"
+    }
+  ],
+  "bonus_mask": 2,
+  "cue": "normal_bgm",
+  "difficulty_mask": 0,
+  "frame_rate_hz": 60.6060606060606,
+  "frames": 6200,
+  "last_screen_frame": 6198,
+  "measurements": {
+    "bang_falling_edges": 0,
+    "bang_latch_fall_frames": [],
+    "bang_latch_high_frames": null,
+    "bang_latch_rise_frames": [],
+    "bang_rising_edges": 0,
+    "concurrent_music": false,
+    "cue_voice_mask": null,
+    "first_wsg_active_frame": 901,
+    "last_wsg_active_frame": 6200,
+    "loop": {
+      "loop_period_frames": [
+        1541,
+        1541,
+        1541
+      ],
+      "loop_start_frames": [
+        901,
+        2442,
+        3983,
+        5524
+      ],
+      "phase_transitions": [
+        {
+          "frame": 901,
+          "music_phase": 0
+        },
+        {
+          "frame": 1671,
+          "music_phase": 1
+        },
+        {
+          "frame": 2056,
+          "music_phase": 2
+        },
+        {
+          "frame": 2441,
+          "music_phase": 3
+        },
+        {
+          "frame": 2442,
+          "music_phase": 0
+        },
+        {
+          "frame": 3212,
+          "music_phase": 1
+        },
+        {
+          "frame": 3597,
+          "music_phase": 2
+        },
+        {
+          "frame": 3982,
+          "music_phase": 3
+        },
+        {
+          "frame": 3983,
+          "music_phase": 0
+        },
+        {
+          "frame": 4753,
+          "music_phase": 1
+        },
+        {
+          "frame": 5138,
+          "music_phase": 2
+        },
+        {
+          "frame": 5523,
+          "music_phase": 3
+        },
+        {
+          "frame": 5524,
+          "music_phase": 0
+        }
+      ]
+    },
+    "measured_window_frames": 5300,
+    "trigger_frame": 900,
+    "trigger_source": "request bit",
+    "voice_active_frame_counts": {
+      "1": 0,
+      "2": 5291,
+      "3": 5300
+    },
+    "wsg_span_frames": null
+  },
+  "run_sha256": "4a52040842b535a6175e917b0a25aa4f0546639866329ad1e9a848b22e62af89"
+}

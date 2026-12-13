@@ -1,0 +1,796 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/mazes.schema.json",
+  "title": "Arcade maze and stage layouts",
+  "description": "Grid rows use one legend token per cell and run top to bottom. References, decoded row lengths and position bounds are checked by consumers.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "grid": {
+      "type": "object",
+      "properties": {
+        "tiles": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/definitions/Dimensions"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "tiles"
+                }
+              }
+            }
+          ]
+        },
+        "pixels": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/definitions/Dimensions"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "px"
+                }
+              }
+            }
+          ]
+        },
+        "tile_size": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/definitions/Dimensions"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "px"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "tiles",
+        "pixels",
+        "tile_size"
+      ],
+      "additionalProperties": false
+    },
+    "tile_encoding_legend": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "wall",
+              "road",
+              "start",
+              "boundary",
+              "decorative",
+              "other"
+            ]
+          },
+          "passable": {
+            "type": "boolean"
+          },
+          "asset_tile_id": {
+            "$ref": "common.schema.json#/definitions/AssetIndex"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "passable"
+        ],
+        "additionalProperties": false
+      },
+      "minProperties": 1
+    },
+    "scroll_bounds": {
+      "type": "object",
+      "properties": {
+        "camera": {
+          "$ref": "common.schema.json#/definitions/Rect"
+        },
+        "world": {
+          "$ref": "common.schema.json#/definitions/Rect"
+        },
+        "wrap_x": {
+          "type": "boolean"
+        },
+        "wrap_y": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "camera",
+        "world",
+        "wrap_x",
+        "wrap_y"
+      ],
+      "additionalProperties": false
+    },
+    "radar_projection": {
+      "description": "For each axis, divide x_multiplier * x + y_multiplier * y + offset by divisor, round, optionally wrap by a positive modulus, then add output_origin.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "input_unit": {
+              "enum": [
+                "px",
+                "tiles"
+              ]
+            },
+            "output_unit": {
+              "enum": [
+                "px",
+                "tiles"
+              ]
+            },
+            "x": {
+              "type": "object",
+              "properties": {
+                "x_multiplier": {
+                  "type": "integer"
+                },
+                "y_multiplier": {
+                  "type": "integer"
+                },
+                "offset": {
+                  "type": "integer"
+                },
+                "divisor": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "rounding": {
+                  "enum": [
+                    "floor",
+                    "ceil",
+                    "truncate",
+                    "nearest"
+                  ]
+                },
+                "wrap_modulus": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "x_multiplier",
+                "y_multiplier",
+                "offset",
+                "divisor",
+                "rounding"
+              ],
+              "additionalProperties": false
+            },
+            "y": {
+              "type": "object",
+              "properties": {
+                "x_multiplier": {
+                  "type": "integer"
+                },
+                "y_multiplier": {
+                  "type": "integer"
+                },
+                "offset": {
+                  "type": "integer"
+                },
+                "divisor": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "rounding": {
+                  "enum": [
+                    "floor",
+                    "ceil",
+                    "truncate",
+                    "nearest"
+                  ]
+                },
+                "wrap_modulus": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "x_multiplier",
+                "y_multiplier",
+                "offset",
+                "divisor",
+                "rounding"
+              ],
+              "additionalProperties": false
+            },
+            "output_origin": {
+              "$ref": "common.schema.json#/definitions/Coord"
+            },
+            "evidence": {
+              "$ref": "common.schema.json#/definitions/EvidenceRef"
+            }
+          },
+          "required": [
+            "input_unit",
+            "output_unit",
+            "x",
+            "y",
+            "output_origin",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mazes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rom_address": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decoding_rule": {
+            "type": "object",
+            "properties": {
+              "encoding": {
+                "enum": [
+                  "raw",
+                  "packed_bits",
+                  "lookup",
+                  "rle",
+                  "custom"
+                ]
+              },
+              "bytes_per_row": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "bits_per_tile": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "bit_order": {
+                "enum": [
+                  "msb_first",
+                  "lsb_first"
+                ]
+              },
+              "lookup_address": {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              "decoder_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "notes": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "encoding"
+            ],
+            "additionalProperties": false
+          },
+          "layout": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "encoding": {
+                    "const": "grid"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1
+                      },
+                      "minItems": 1
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "encoding",
+                  "rows"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "encoding": {
+                    "const": "row_strings"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "encoding",
+                  "rows"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "encoding": {
+                    "const": "rle"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tile": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        },
+                        "required": [
+                          "tile",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "encoding",
+                  "rows"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "player_spawn": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "integer"
+                      },
+                      "y": {
+                        "type": "integer"
+                      },
+                      "unit": {
+                        "const": "tiles"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "unit"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "common.schema.json#/definitions/Coord"
+                      },
+                      {
+                        "properties": {
+                          "unit": {
+                            "const": "px"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "facing": {
+                "enum": [
+                  "up",
+                  "down",
+                  "left",
+                  "right"
+                ]
+              },
+              "actor_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              }
+            },
+            "required": [
+              "position"
+            ],
+            "additionalProperties": false
+          },
+          "enemy_spawn_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer"
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "unit": {
+                          "const": "tiles"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "unit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "common.schema.json#/definitions/Coord"
+                        },
+                        {
+                          "properties": {
+                            "unit": {
+                              "const": "px"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "facing": {
+                  "enum": [
+                    "up",
+                    "down",
+                    "left",
+                    "right"
+                  ]
+                },
+                "actor_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                }
+              },
+              "required": [
+                "position"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rocks": {
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer"
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "unit": {
+                          "const": "tiles"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "unit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "common.schema.json#/definitions/Coord"
+                        },
+                        {
+                          "properties": {
+                            "unit": {
+                              "const": "px"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer"
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "unit": {
+                          "const": "tiles"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "unit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "common.schema.json#/definitions/Coord"
+                        },
+                        {
+                          "properties": {
+                            "unit": {
+                              "const": "px"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "count_by_round": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "when": {
+                      "$ref": "common.schema.json#/definitions/RoundSelector"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "evidence": {
+                      "$ref": "common.schema.json#/definitions/EvidenceRef"
+                    }
+                  },
+                  "required": [
+                    "when",
+                    "count",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "selection_rule_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              }
+            },
+            "required": [
+              "fixed",
+              "candidates",
+              "count_by_round"
+            ],
+            "additionalProperties": false
+          },
+          "flag_placement_groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "rom_address": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/definitions/HexAddr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "when": {
+                  "$ref": "common.schema.json#/definitions/RoundSelector"
+                },
+                "flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "normal",
+                          "special",
+                          "lucky",
+                          "other"
+                        ]
+                      },
+                      "position": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "integer"
+                              },
+                              "y": {
+                                "type": "integer"
+                              },
+                              "unit": {
+                                "const": "tiles"
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y",
+                              "unit"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "allOf": [
+                              {
+                                "$ref": "common.schema.json#/definitions/Coord"
+                              },
+                              {
+                                "properties": {
+                                  "unit": {
+                                    "const": "px"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "order": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "position"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "selection_rule_id": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "evidence": {
+                  "$ref": "common.schema.json#/definitions/EvidenceRef"
+                }
+              },
+              "required": [
+                "id",
+                "rom_address",
+                "flags",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rom_address",
+          "decoding_rule",
+          "layout",
+          "player_spawn",
+          "enemy_spawn_points",
+          "rocks",
+          "flag_placement_groups",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "round_to_maze": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "when": {
+            "$ref": "common.schema.json#/definitions/RoundSelector"
+          },
+          "maze_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "flag_group_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "when",
+          "maze_id",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema",
+    "grid",
+    "tile_encoding_legend",
+    "scroll_bounds",
+    "radar_projection",
+    "mazes",
+    "round_to_maze"
+  ],
+  "additionalProperties": false
+}

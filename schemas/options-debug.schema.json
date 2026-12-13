@@ -1,0 +1,605 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/arcade-extraction-v1/options-debug.schema.json",
+  "title": "Arcade options, service and verification",
+  "description": "DIP values and defaults are encoded as masked port bits. Target options preserve IDs and display labels for menu generation.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "arcade-extraction-v1"
+    },
+    "dip_switches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "port": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "mask": {
+            "$ref": "common.schema.json#/definitions/HexAddr"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "$ref": "common.schema.json#/definitions/HexAddr"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "behavioral_effect": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/Action"
+                  }
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "default": {
+            "$ref": "common.schema.json#/definitions/HexAddr"
+          },
+          "rom_decode_address": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "behavioral_effect": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "port",
+          "mask",
+          "values",
+          "default",
+          "rom_decode_address",
+          "behavioral_effect",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "service_test_mode": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "entry_trigger": {
+              "$ref": "common.schema.json#/definitions/Condition"
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "common.schema.json#/definitions/Identifier"
+                  },
+                  "kind": {
+                    "enum": [
+                      "ram",
+                      "rom",
+                      "sound",
+                      "input",
+                      "grid",
+                      "crosshatch",
+                      "other"
+                    ]
+                  },
+                  "screen_id": {
+                    "anyOf": [
+                      {
+                        "$ref": "common.schema.json#/definitions/Identifier"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/definitions/Action"
+                    }
+                  },
+                  "pass_when": {
+                    "$ref": "common.schema.json#/definitions/Condition"
+                  },
+                  "rom_addresses": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/definitions/HexAddr"
+                    },
+                    "uniqueItems": true
+                  },
+                  "evidence": {
+                    "$ref": "common.schema.json#/definitions/EvidenceRef"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "screen_id",
+                  "actions",
+                  "pass_when",
+                  "rom_addresses",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "exit_condition": {
+              "$ref": "common.schema.json#/definitions/Condition"
+            },
+            "rom_addresses": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/definitions/HexAddr"
+              },
+              "uniqueItems": true
+            },
+            "evidence": {
+              "$ref": "common.schema.json#/definitions/EvidenceRef"
+            }
+          },
+          "required": [
+            "entry_trigger",
+            "checks",
+            "exit_condition",
+            "rom_addresses",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "coco_port_options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "controls",
+              "audio_mix",
+              "difficulty",
+              "lives",
+              "bonus_life",
+              "start_round",
+              "other"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "toggle",
+              "select",
+              "integer",
+              "keybind"
+            ]
+          },
+          "default": {
+            "$ref": "common.schema.json#/definitions/Scalar"
+          },
+          "dip_id": {
+            "$ref": "common.schema.json#/definitions/Identifier"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "$ref": "common.schema.json#/definitions/Scalar"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "maximum": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "control": {
+            "type": "object",
+            "properties": {
+              "action_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "default_binding": {
+                "type": "string",
+                "minLength": 1
+              },
+              "allowed_bindings": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "action_id",
+              "default_binding"
+            ],
+            "additionalProperties": false
+          },
+          "on_change": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/Action"
+            }
+          },
+          "persistence": {
+            "$ref": "common.schema.json#/definitions/ResetScope"
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/definitions/EvidenceRef"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "category",
+          "kind",
+          "default",
+          "on_change",
+          "persistence",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "toggle"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "default": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "select"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "choices"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "integer"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "minimum",
+                "maximum"
+              ],
+              "properties": {
+                "default": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "keybind"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "control"
+              ],
+              "properties": {
+                "default": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "debug_and_verification_features": {
+      "type": "object",
+      "properties": {
+        "runtime_hooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "kind": {
+                "enum": [
+                  "stage_select",
+                  "fuel_freeze",
+                  "fuel_drain",
+                  "invulnerability",
+                  "instant_round_clear",
+                  "challenging_stage_jump",
+                  "radar_overlay",
+                  "ai_overlay",
+                  "state_inspector",
+                  "ram_inspector",
+                  "other"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "enabled_when": {
+                "$ref": "common.schema.json#/definitions/Condition"
+              },
+              "parameters": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "common.schema.json#/definitions/Identifier"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "boolean",
+                        "integer",
+                        "number",
+                        "string",
+                        "address"
+                      ]
+                    },
+                    "default": {
+                      "$ref": "common.schema.json#/definitions/Scalar"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Action"
+                }
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "enabled_when",
+              "parameters",
+              "actions",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "replay_fixtures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "kind": {
+                "enum": [
+                  "attract",
+                  "gameplay",
+                  "service",
+                  "other"
+                ]
+              },
+              "platform": {
+                "enum": [
+                  "arcade",
+                  "coco"
+                ]
+              },
+              "initial_state": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "seed": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "setup": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/Action"
+                }
+              },
+              "input_sequence_id": {
+                "$ref": "common.schema.json#/definitions/Identifier"
+              },
+              "input_asset": {
+                "$ref": "common.schema.json#/definitions/AssetRef"
+              },
+              "checkpoints": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "$ref": "common.schema.json#/definitions/TimeValue"
+                    },
+                    "state_id": {
+                      "$ref": "common.schema.json#/definitions/Identifier"
+                    },
+                    "expected_variables": {
+                      "type": "object",
+                      "propertyNames": {
+                        "$ref": "common.schema.json#/definitions/Identifier"
+                      },
+                      "additionalProperties": {
+                        "$ref": "common.schema.json#/definitions/Scalar"
+                      }
+                    },
+                    "expected_ram": {
+                      "type": "object",
+                      "propertyNames": {
+                        "$ref": "common.schema.json#/definitions/HexAddr"
+                      },
+                      "additionalProperties": {
+                        "$ref": "common.schema.json#/definitions/HexByte"
+                      }
+                    },
+                    "capture": {
+                      "$ref": "common.schema.json#/definitions/AssetRef"
+                    },
+                    "evidence": {
+                      "$ref": "common.schema.json#/definitions/EvidenceRef"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "expected_variables",
+                    "expected_ram",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "evidence": {
+                "$ref": "common.schema.json#/definitions/EvidenceRef"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "platform",
+              "initial_state",
+              "seed",
+              "setup",
+              "checkpoints",
+              "evidence"
+            ],
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "input_sequence_id"
+                ]
+              },
+              {
+                "required": [
+                  "input_asset"
+                ]
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "service"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "runtime_hooks",
+        "replay_fixtures"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "dip_switches",
+    "service_test_mode",
+    "coco_port_options",
+    "debug_and_verification_features"
+  ],
+  "additionalProperties": false
+}
