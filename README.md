@@ -2,6 +2,28 @@
 
 This repository is the computer-readable extraction stage for the arcade-to-CoCo 3/GMC pipeline targeting New Rally-X (`nrallyx`). It records source ROM structure, runtime observations, implementation behavior, and unresolved findings for downstream conversion and porting work.
 
+## Clean checkout and HUD editing
+
+Use Python 3 with Pillow and jsonschema. From the repository root in PowerShell, run these commands before first opening the map.
+
+```powershell
+python scripts/validate_extraction.py --repository
+python scripts/hud_parts.py
+python scripts/verify_tiled_hud.py --rasterizer D:\Tiled\tmxrasterizer.exe
+```
+
+Adjust the Tiled path for your installation. The second command prepares the local colour-converted sheet from the included reference captures. The third checks the editor rendering. Open [scroll-hud.tmx](tiled/coco3/scroll-hud.tmx) in Tiled 1.12.2. The [demo guide](docs/scroll-demo-report.md) describes editing, controls, and measurements.
+
+The repository check verifies the shipped bundle and excludes 117 generated evidence paths under `build/nrallyx-re/`. The full validator below still requires local evidence. Git uses LF text endings for reproducible hashes. Generated images, emulator captures, raw program data and cartridge builds stay under the ignored build directory.
+
+For the CoCo 3 demo, WSL needs Python 3 with Pillow and lwasm. Verification also needs MAME with CoCo 3 firmware and XRoar. The build generates the editor sheet automatically.
+
+```powershell
+.\new-rally-x.ps1 scroll-demo
+.\new-rally-x.ps1 scroll-demo-verify
+.\new-rally-x.ps1 scroll-demo-run
+```
+
 ## Repository layout
 
 | Path | Contents |

@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+*.rom
+*.tiled-session
+*.tmx.autosave

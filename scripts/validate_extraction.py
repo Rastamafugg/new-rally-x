@@ -100,7 +100,9 @@ def read_json_file(path):
 
 
 class ExtractionValidator(object):
-    def __init__(self, spec_dir, schemas_dir):
+    def __init__(self, spec_dir, schemas_dir, repository=False):
+        self.repository = repository
+        self.skipped = set()
         self.spec_dir = Path(spec_dir).expanduser().resolve()
         self.project_root = self.spec_dir.parent
         self.schemas_dir = Path(schemas_dir).expanduser().resolve()
@@ -157,6 +159,10 @@ class ExtractionValidator(object):
             return None
         path = self.resolve_path(raw_path)
         display = self.display_file(path)
+        # Only locally generated reverse-engineering evidence is optional.
+        if self.repository and display.startswith("build/nrallyx-re/"):
+            self.skipped.add(display)
+            return path
         key = (str(path), bool(directory))
         if key not in self.files_seen:
             self.files_seen.add(key)
@@ -830,6 +836,7 @@ class ExtractionValidator(object):
                 "schemas_checked": self.schema_check_count,
                 "documents_loaded": len(self.documents),
                 "files_checked": len(self.files_seen),
+                "local_evidence_skipped": len(self.skipped),
                 "sha256_checks": self.hash_checks,
                 "addresses_checked": self.address_checks,
             },
@@ -849,6 +856,7 @@ def markdown_report(summary):
         "",
         "- Schemas checked: {}".format(summary["checks"]["schemas_checked"]),
         "- Documents loaded: {}".format(summary["checks"]["documents_loaded"]),
+        "- Local evidence paths skipped: {}".format(summary["checks"]["local_evidence_skipped"]),
         "- Files checked: {}".format(summary["checks"]["files_checked"]),
         "- SHA-256 checks: {}".format(summary["checks"]["sha256_checks"]),
         "- Addresses checked: {}".format(summary["checks"]["addresses_checked"]),
@@ -878,9 +886,11 @@ def main(argv=None):
     parser.add_argument("--spec-dir", default=str(script_root / "spec"), help="directory containing manifest.json (default: %(default)s)")
     parser.add_argument("--schemas-dir", default=str(script_root / "schemas"), help="directory containing the 10 Draft 7 schemas")
     parser.add_argument("--report-out", help="optional report path; .json writes JSON, other suffixes write Markdown")
+    parser.add_argument("--repository", action="store_true",
+                        help="check distributed files only, excluding build/nrallyx-re evidence")
     arguments = parser.parse_args(argv)
 
-    validator = ExtractionValidator(arguments.spec_dir, arguments.schemas_dir)
+    validator = ExtractionValidator(arguments.spec_dir, arguments.schemas_dir, arguments.repository)
     summary = validator.run()
     output = json.dumps(summary, indent=2, ensure_ascii=False, sort_keys=False)
     if arguments.report_out:
