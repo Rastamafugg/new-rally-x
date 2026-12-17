@@ -6,6 +6,8 @@ This repository is the computer-readable extraction stage for the arcade-to-CoCo
 
 The [full-maze demo](docs/maze-demo.md) uses the same hardware and tools as the bounded benchmark. Build with `.\new-rally-x.ps1 maze-demo` and launch with `.\new-rally-x.ps1 maze-demo-run`. Use arrows or WASD to drive and T to toggle exact two-pixel steps.
 
+The separate [Phase 1 capacity test](docs/phase1-capacity.md) exercises eight moving cars, six screen slots, radar, a scripted flag removal and timed sound writes. It leaves the free-driving cartridge unchanged.
+
 ## Clean checkout and HUD editing
 
 Use Python 3 with Pillow and jsonschema. From the repository root in PowerShell, run these commands before first opening the map.

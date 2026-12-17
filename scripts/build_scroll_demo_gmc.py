@@ -8,13 +8,15 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-from compile_scroll_demo import FULL, OUT, sprite_layout
+from compile_scroll_demo import FULL, OUT, CAPACITY, sprite_layout
 ROM = OUT.parent / ("nrallyx-" + OUT.name + ".rom")
 BANK_BYTES = 0x4000
 READABLE_BYTES = 0x3E00
 
 
 def assemble(name, *defines):
+    if CAPACITY:
+        defines += ("CAPACITY=1",)
     if FULL:
         defines += ("MAZE=1",)
     base = OUT / name

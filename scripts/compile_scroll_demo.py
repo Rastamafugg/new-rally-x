@@ -8,7 +8,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FULL = os.getenv("MAZE_DEMO") == "1"
-OUT = ROOT / ("build/maze-demo" if FULL else "build/scroll-demo")
+CAPACITY = FULL and os.getenv("MAZE_CAPACITY") == "1"
+OUT = ROOT / ("build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
 GUARD_BYTE = 247
 GUARD = b"\xa5\x5a"
 VIEW_HEIGHT = 225
@@ -52,6 +53,8 @@ def tile(index, attr):
 # Rectangle corners are road-cell centers. Coordinates below are sprite top-left.
 CROP = (15,29)
 FLAGS = {(17,32):1, (22,32):2}
+if CAPACITY:
+    FLAGS.update(dict.fromkeys([(7,4),(10,10),(19,16),(21,22),(5,28),(4,34),(13,40),(19,46)],1))
 RECT = (16,30,21,36)
 def route():
     x1,y1,x2,y2 = RECT
@@ -224,6 +227,8 @@ def load_hud(path=HUD_MAP):
             else:
                 anchors[name] = (HUD_X + x//2 + 1, y + 2)
                 for cx, cy in FLAGS:
+                    if CAPACITY and (cx,cy) == (17,32):
+                        continue  # The removable marker uses the live radar pass.
                     for j in range(2):
                         for i in range(2):
                             paint(x+2+2*cx+i, y+2+2*cy+j, 3)
@@ -266,6 +271,36 @@ def address(offset, register):
 
 
 
+def capacity_radar():
+    """Keep physical restore addresses for each owner. Player draws last."""
+    code = ['lda #21', 'tst cap_gone', 'bne cap_marker_count', 'lda #24',
+            'cap_marker_count:', 'sta $b00c', 'lda base_y', 'adda #hud_radar_y+radar_crop_y',
+            'sta cap_y', 'lda base_x', 'adda #hud_radar_x+radar_crop_x', 'sta cap_x',
+            'tst cap_gone', 'bne cap_rivals']
+    for i in reversed(range(9)):
+        if i == 7:
+            code.append('cap_rivals:')
+        code += [f'ldd cap_dots+{3*i}', 'lsla', 'adda cap_y', 'addb cap_x',
+                 'jsr cap_map_dot', 'lda ,x', 'ldb 256,x', 'std ,u++']
+        if i:
+            code.append('lda #$33' if i==8 else 'lda #$bb')
+        else:
+            code += ['lda #$11', 'tst radar_flash', 'beq cap_player', 'ldb sim_field',
+                     'bitb #8', 'beq cap_player', 'clra', 'cap_player:']
+        code += ['sta ,x', 'sta 256,x']
+    code += ['rts', 'radar_restore:', 'ldb $b00c', 'cmpb #24', 'beq cap_nine', 'leau -5,u', 'cap_nine:']
+    # Saves are in reverse order. Bias U by five for an absent flag.
+    for i in range(9):
+        if i == 8:
+            code += ['lda $b00c', 'cmpa #24', 'bne cap_restored']
+        k = (8-i)*5
+        code += [f'lda {k},u', 'sta MMU+2', 'inca', 'sta MMU+3', f'ldx {k+1},u',
+                 f'ldd {k+3},u', 'sta ,x', 'stb 256,x']
+    code += ['cap_restored:', 'rts']
+    (OUT/'capacity_radar.inc').write_text(''.join(
+        (line if line.endswith(':') else '        '+line)+'\n' for line in code))
+
+
 def compile_world(scene):
     (OUT / "columns.inc").write_text("        lda ,x\n        sta ,y+\n        abx\n" * 29)
     (OUT / "stage.inc").write_text("        ldd ,y++\n        std ,x++\n" * 21)
@@ -282,6 +317,10 @@ def compile_world(scene):
     # colour pair in D across stores to avoid reloading uniform roads.
     if len(tiles) > 64:
         raise ValueError("Tile jump table exceeds signed 6809 B offset")
+    if CAPACITY:
+        capacity_radar()
+        (OUT/'capacity.inc').write_text(f'road_id equ {2*tiles[bytes([0x88])*32]}\n')
+        (OUT/'cell.bin').write_bytes(bytes((p+8)//24 for p in range(1344)))
     code = ["        org $c000"]
     # Second table paints both copies with a single decode and colour load.
     code.append("        fdb " + ",".join(f"paint_{n}" for n in range(len(tiles))))

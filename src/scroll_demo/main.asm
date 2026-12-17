@@ -284,6 +284,9 @@ sprite_restore_start
 hud_erase_start
         jsr erase_hud
 edge_start
+        ifdef CAPACITY
+        jsr capacity_event
+        endc
         jsr stream_edges
 hud_draw_start
         jsr get_new
@@ -872,6 +875,9 @@ fuel_next
         tst width
         bne radar_restore
         endc
+        ifdef CAPACITY
+        include "capacity_radar.inc"
+        else
         lda #15
         sta index
 radar_draw
@@ -945,6 +951,7 @@ radar_undo
         dec index
         bne radar_undo
         rts
+        endc
 
 keyboard_init
         lda $ff01
@@ -1126,6 +1133,7 @@ sim_next
         jsr update_cars
 simulation_done
         rts
+        ifndef CAPACITY
 route_pointer
         pshs d
         lslb
@@ -1134,10 +1142,14 @@ route_pointer
         ldx #route_data
         leax d,x
         rts
+        endc
 
 direction_bits
         fcb 2,8,1,4
 update_cars
+        ifdef CAPACITY
+        jmp project_cars
+        else
         ifdef MAZE
         ; Player coordinates come directly from project_cars.
         ldu #car_state+3
@@ -1239,9 +1251,14 @@ key_matrix
 key_matrix_end
         endc
 
+        endc
+        ifdef CAPACITY
+        include "capacity.asm"
+        else
         include "route.inc"
 radar_cells
         includebin "radar_cells.bin"
+        endc
 demo_palette
         includebin "palette.bin"
 runtime_end

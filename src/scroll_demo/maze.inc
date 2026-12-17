@@ -250,6 +250,9 @@ dot_axis
 dot_minus
         dec ,x
 rivals
+        ifdef CAPACITY
+        jmp capacity_cars
+        else
         ; Equal-speed cars share the player's screen anchor. Round the
         ; fractional distance once, then convert it to a signed axis delta.
         ldd #0
@@ -322,6 +325,7 @@ next_rival
         cmpx #car_state+18
         blo project_rival
         rts
+        endc
 
 ; Two 24-page terrain rings. Alternating views are 256 lines apart.
 ; Every 512 lines the scanout continues into a mirrored tail.
