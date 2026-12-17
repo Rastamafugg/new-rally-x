@@ -168,16 +168,21 @@ clear_dp
         clr ,x+
         cmpx #$100
         blo clear_dp
+        inc radar_flash
         clr state_a+valid
         clr state_b+valid
         ldd #0
         std phase
         clr fraction
+        ifdef MAZE
+        jsr maze_start
+        else
         jsr update_cars
         lda #LEFT_X
         sta camera_x
         lda #TOP_Y
         sta camera_y
+        endc
         ldx #demo_palette
         ldy #PALETTE
 load_palette
@@ -188,12 +193,22 @@ load_palette
         clr BORDER
         clr $ff9c
         jsr keyboard_init
+        ifdef MAZE
+        ; Fill both owners before enabling the simulation clock. Otherwise
+        ; the first drive input pays for a cold fill and then catches up.
+        inc parity
+        jsr choose_surface
+        jsr stream_edges
+        jsr choose_surface
+        jsr stream_edges
+        else
         ldx #state_b
         stx owner
         bsr next_owner
         jsr seed_video
         bsr next_owner
         jsr seed_video
+        endc
         lda #$80
         sta VMODE
         lda #$7e
@@ -234,7 +249,11 @@ field_irq
         lda GIRQ
         bita #VBORD
         beq irq_done
+        ifdef MAZE
+        inc >fields             ; HUD code temporarily changes DP
+        else
         inc fields
+        endc
 irq_done
         rti
 wait_fresh_blank
@@ -250,9 +269,15 @@ frame_start
         lda #$36
         sta BORDER
 no_profile_start
+        ifdef MAZE
+        jsr input
+        jsr simulation
+        jsr choose_surface
+        else
         jsr next_owner
         jsr input
         jsr simulation
+        endc
         inc tick
 sprite_restore_start
         jsr restore_sprites
@@ -266,6 +291,10 @@ hud_draw_start
         beq sparse_draw
         jsr fill_panel
 sparse_draw
+        ifdef MAZE
+        tst keep_hud
+        bne radar_start
+        endc
         jsr draw_static_hud
 radar_start
         clra
@@ -275,6 +304,16 @@ sprite_draw_start
         ldx owner
         ldd camera_x
         std old_x,x
+        ifdef MAZE
+        lda page
+        sta saved_page,x
+        ldd bias
+        std saved_bias,x
+        ldd view_x
+        std saved_view,x
+        ldd view_y
+        std saved_view+2,x
+        endc
         lda tick
         sta old_t,x
         lda hud_mode
@@ -283,6 +322,15 @@ sprite_draw_start
         sta valid,x
         clr BORDER
 frame_end
+        ifdef MAZE
+        ; Short frames at the maze boundaries can finish in one field.
+        ; Pace them to the same two-field cadence as ordinary movement.
+        lda fields
+        cmpa sim_field
+        bne finish_blank
+        jsr wait_fresh_blank
+finish_blank
+        endc
         jsr wait_fresh_blank
 flip_start
         jsr flip_video
@@ -304,6 +352,10 @@ flip_video
         lslb
         lslb
         lslb
+        ifdef MAZE
+        addb voff_bias
+        adca #0
+        endc
         std VOFF
         lda camera_x
         lsra
@@ -311,30 +363,48 @@ flip_video
         sta HOFF
         rts
 map_row
+        ifdef MAZE
+        sta map_line           ; B stays intact, no stack spill
+        else
         pshs d
+        endc
         lsra
         lsra
         lsra
         lsra
         lsra
+        ifdef MAZE
+        ; U is unused by the maze renderer. Keep MMU 4/5 available.
+        else
         adda #SOURCE
         sta MMU+4
         inca
         sta MMU+5
         deca
         suba #SOURCE
+        endc
         adda page
         sta MMU+2
         inca
         sta MMU+3
+        ifdef MAZE
+        lda map_line
+        else
         puls d
         anda #$1f
         ora #$80
         tfr d,u
+        endc
         anda #$1f
         ora #$40
+        ifdef MAZE
+        addd bias
+        endc
         tfr d,x
         rts
+        ifdef MAZE
+        include "maze.inc"
+        else
 seed_video
         clr row
 seed_guard
@@ -416,6 +486,7 @@ stream_rows
         cmpa last_row
         lbne stream_rows
         rts
+        endc
 get_old
         ldx owner
         ldd old_x,x
@@ -430,6 +501,12 @@ get_new
         lda tick
         sta base_t
         rts
+        ifdef MAZE
+        ; The owner aperture is always mapped at $b000 for both passes.
+        ; Preserve reverse draw order when removing overlapping cars.
+        include "maze_cars.inc"
+        else
+
 sprite_address
         lda index
         ldb #3
@@ -519,12 +596,17 @@ blue_pose
         tfr d,y
         puls u
         jsr ,y
+draw_next
         inc index
         lda index
         cmpa #6
         blo draw_car
         rts
+        endc
 erase_hud
+        ifdef MAZE
+        clr keep_hud
+        endc
         jsr get_old
         beq erase_done
         ldx owner
@@ -532,6 +614,22 @@ erase_hud
         bne restore_panel
         lda #1
         jsr hud_dynamic
+        ifdef MAZE
+        ; Same owner and world origin imply the same alignment, ring
+        ; address and terrain. Only the dynamic layer needs replacing.
+        tst hud_mode
+        bne erase_static
+        ldx owner
+        ldd view_x
+        cmpd saved_view,x
+        bne erase_static
+        ldd view_y
+        cmpd saved_view+2,x
+        bne erase_static
+        inc keep_hud
+        rts
+erase_static
+        endc
         jmp restore_static_hud
 erase_done
         rts
@@ -552,8 +650,32 @@ panel_row
         ldb base_x
         addb #112
         jsr map_row
+        ifdef MAZE
+        ; 8 KiB plus 4 KiB of each owner's state page, contiguous at $8000.
+        lda parity
+        adda #60
+        sta MMU+4
+        lda scan
+        ldb #48
+        mul
+        addd #$8000
+        tfr d,u
+        tst width
+        bne panel_restore_row
+        pshs x
+        ldb #24
+save_black_row
+        ldy ,x++
+        sty ,u++
+        decb
+        bne save_black_row
+        puls x
+        lbra panel_black
+panel_restore_row
+        else
         tst width
         lbeq panel_black
+        endc
         ldd 0,u
         std 0,x
         ldd 2,u
@@ -638,22 +760,48 @@ panel_row_done
 
 ; Only occupied static HUD bytes have save-under storage in sparse mode.
 draw_static_hud
+        ifdef MAZE
+        lda #58
+        else
         lda #$2c
+        endc
         sta MMU+6
         jmp $c000
 restore_static_hud
+        ifdef MAZE
+        lda #58
+        sta MMU+6
+        jmp $c003
+        else
         lda #$2d
         sta MMU+6
         jmp $c000
+        endc
 
 ; Resolve the first row and the save area for a generated HUD band.
 hud_address
+        ifdef MAZE
+        ; First band starts at row zero. base_y may cross a page.
+        lda base_y
+        lsra
+        lsra
+        lsra
+        lsra
+        lsra
+        adda page
+        sta hud_page
+        clra
+        endc
         adda base_y
         ldb base_x
         addb #112
+        ifdef MAZE
+        jmp map_row
+        else
         jsr map_row
         ldu owner
         rts
+        endc
 
 ; Save six car dots after the fuel strip. Draw player last, undo in
 ; reverse order so two cars sharing a cell restore the original terrain.
@@ -669,6 +817,29 @@ dynamics_saved
         jsr map_row
         ldu owner
         leau dynamic_save,u
+        ifdef MAZE
+        tst width
+        bne fuel_undo
+        lda base_t
+        lsra
+        lsra
+        lsra
+        anda #15
+        ldy #fuel_pattern
+        leay a,y
+        jsr fuel_save
+        leau 22,u
+        lbra fuel_done
+fuel_undo
+        jsr fuel_load
+        leau 22,u
+        lbra radar_restore
+fuel_pattern
+        fill $33,22
+        fill $ff,15
+        include "fuel.inc"
+fuel_done
+        else
         clrb
 fuel_byte
         tst width
@@ -700,9 +871,16 @@ fuel_next
         blo fuel_byte
         tst width
         bne radar_restore
+        endc
         lda #15
         sta index
 radar_draw
+        ifdef MAZE
+        ldx #dot_cells
+        ldb index
+        ldd b,x
+        lsla
+        else
         ldx #car_state
         ldb index
         leax b,x
@@ -713,14 +891,19 @@ radar_draw
         lda a,x
         ldb b,x
         lsla
+        endc
         adda #hud_radar_y+radar_crop_y
         addb #hud_radar_x+radar_crop_x
         adda base_y
         addb base_x
         std ,u++
+        ifdef MAZE
+        jsr map_row
+        else
         pshs u
         jsr map_row
         puls u
+        endc
         lda ,x
         ldb 256,x
         std ,u++
@@ -749,9 +932,13 @@ radar_restore
 radar_undo
         leau -4,u
         ldd ,u
+        ifdef MAZE
+        jsr map_row
+        else
         pshs u
         jsr map_row
         puls u
+        endc
         ldd 2,u
         sta ,x
         stb 256,x
@@ -776,6 +963,10 @@ keyboard_init
         stb $ff02
         rts
 input
+        ifdef MAZE
+        ; Read each keyboard column once, including T on column four.
+        include "maze_keys.inc"
+        else
         clr keys
         ldx #key_matrix
 input_key
@@ -791,6 +982,7 @@ key_up
         leax 1,x
         cmpx #key_matrix_end
         blo input_key
+        endc
         lda #$ff
         sta $ff02
         lda keys
@@ -824,6 +1016,22 @@ test_panel
         eora #1
         sta hud_mode
 input_done
+        ifdef MAZE
+        ; T is row 2, column 4. The eight shared key flags are occupied.
+        lda key_column_four
+        coma
+        anda #4
+        ldb t_held
+        sta t_held
+        tsta
+        beq t_done
+        tstb
+        bne t_done
+        lda step_mode
+        eora #1
+        sta step_mode
+t_done
+        endc
         rts
 
 ; Interrupt counter counts actual video fields while rendering and waiting.
@@ -835,6 +1043,9 @@ simulation
         lbeq simulation_done
         sta elapsed
         stb sim_field
+        ifdef MAZE
+        clr player_moved
+        endc
 sim_tick
         lda fraction
         adda #$20
@@ -847,6 +1058,9 @@ sim_tick
         subd #ROUTE_LEN
 global_phase_ok
         std phase
+        ifdef MAZE
+        jsr drive_player
+        else
         tst manual
         beq player_forward
         lda keys
@@ -905,6 +1119,7 @@ player_forward
         subd #ROUTE_LEN
 player_phase_ok
         std player_phase
+        endc
 sim_next
         dec elapsed
         lbne sim_tick
@@ -923,6 +1138,27 @@ route_pointer
 direction_bits
         fcb 2,8,1,4
 update_cars
+        ifdef MAZE
+        ; Player coordinates come directly from project_cars.
+        ldu #car_state+3
+        ldd phase
+next_route_car
+        addd #88
+        cmpd #ROUTE_LEN
+        blo route_in_range
+        subd #ROUTE_LEN
+route_in_range
+        std save_ptr
+        jsr route_pointer
+        ldd ,x
+        std ,u++
+        lda 2,x
+        sta ,u+
+        ldd save_ptr
+        cmpu #car_state+18
+        blo next_route_car
+        jmp project_cars
+        else
         clr index
         ldd phase
         std save_ptr
@@ -990,6 +1226,8 @@ cam_y_positive
 cam_y_limit
         sta camera_y
         rts
+        endc
+        ifndef MAZE
 key_matrix
         fcb $df,$08,1,$fd,$01,1 ; Left/A
         fcb $bf,$08,2,$ef,$01,2 ; Right/D
@@ -999,6 +1237,7 @@ key_matrix
         fcb $bf,$01,$80 ; F: row 0, column 6
         fcb $fe,$02,$40 ; H: row 1, column 0
 key_matrix_end
+        endc
 
         include "route.inc"
 radar_cells

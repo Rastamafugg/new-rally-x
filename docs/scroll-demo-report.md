@@ -6,7 +6,7 @@ This benchmark runs on a 512 KiB CoCo 3 with a 64 KiB GMC cartridge and 320 x 22
 
 | Key | Effect |
 | --- | --- |
-| F | Toggle the player radar dot between steady grey (default) and grey/black animation |
+| F | Toggle the player radar dot between grey/black animation (default) and steady grey |
 | H | Toggle the transparent panel (default) and solid black background |
 | Space | Toggle automatic and manual driving |
 | Arrows or WASD | Steer or reverse on the loop. Release to stop in manual mode |

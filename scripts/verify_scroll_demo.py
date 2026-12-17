@@ -256,11 +256,11 @@ def verify_input(frames):
                 fixed_point_speed=0x220,route_pixels=len(ROUTE))
 
 
-def verify_xroar(symbols):
+def verify_xroar(symbols, action="scroll-demo-run"):
     snapshot = OUT / "xroar-boot.sna"
     snapshot.unlink(missing_ok=True)
     result = subprocess.run([
-        "bash", "scripts/build.sh", "scroll-demo-run", "-ui", "null", "-ao", "null",
+        "bash", "scripts/build.sh", action, "-ui", "null", "-ao", "null",
         "-ram-init", "random", "-timeout", "5", "-trap", f"pc=0x{symbols['flip_end']:x}",
         "-trap-range", "6", "-trap-snap", str(snapshot), "-trap-timeout", "0",
     ], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=15)

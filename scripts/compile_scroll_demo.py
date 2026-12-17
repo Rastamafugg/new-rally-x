@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Compile decoded arcade graphics and a collision-checked Maze 0 road loop."""
 import json
+import os
 from functools import lru_cache
 from hud_parts import generate, PARTS
 import xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "build/scroll-demo"
+FULL = os.getenv("MAZE_DEMO") == "1"
+OUT = ROOT / ("build/maze-demo" if FULL else "build/scroll-demo")
 GUARD_BYTE = 247
 GUARD = b"\xa5\x5a"
 VIEW_HEIGHT = 225
@@ -62,17 +64,18 @@ ROUTE = route()
 def original_maze():
     return bytes(1 if c=='#' else 0 for r in MAZE['layout']['rows'] for c in r)
 
-def terrain(maze=None, tiles=None):
+def terrain(full=False):
     rows=MAZE['layout']['rows']
     masks=[int(v,16) for v in TABLES['neighborhood_masks']['bytes']]
     features=[int(v,16) for v in TABLES['wall_feature_masks']['bytes']]
     wall=[int(v,16) for v in TABLES['wall_tiles']['bytes']]
     recipes=TABLES['object_road_3x3_tile_recipes']['recipes']
-    canvas=[[0]*512 for _ in range(256)]
+    left, top = (0, 0) if full else CROP
+    canvas = [[0]*(768 if full else 512) for _ in range(1344 if full else 256)]
     # Demonstration object placements, outside the driving loop; not Round 1 PRNG output.
     objects={**FLAGS, (19,33):3, (23,36):3}
-    for cy in range(CROP[1],min(CROP[1]+11,56)):
-      for cx in range(CROP[0],min(CROP[0]+19,32)):
+    for cy in range(top, 56 if full else top+11):
+      for cx in range(left,32):
         descriptor=0
         if rows[cy][cx]=='#':
           for k,(dy,dx) in enumerate(( (dy,dx) for dy in (-1,0,1) for dx in (-1,0,1) )):
@@ -90,11 +93,11 @@ def terrain(maze=None, tiles=None):
               code=(b&31)|128; attr=(b&192)|(21+bool(b&32))
             pixels=tile(code,attr)
             for iy,row in enumerate(pixels):
-              y=(cy-CROP[1])*24+ty*8+iy
-              if y>=256: continue
+              y=(cy-top)*24+ty*8+iy
+              if y>=len(canvas): continue
               for ix,c in enumerate(row):
-                x=(cx-CROP[0])*24+tx*8+ix
-                if x<512: canvas[y][x]=c
+                x=(cx-left)*24+tx*8+ix
+                if x<len(canvas[0]): canvas[y][x]=c
     for x,y,_ in ROUTE:
       assert all(rows[CROP[1]+yy//24][CROP[0]+xx//24]=='.' for yy in range(y,y+16) for xx in range(x,x+16)), (x,y)
     return b''.join(packed(row) for row in canvas)
@@ -263,13 +266,175 @@ def address(offset, register):
 
 
 
+def compile_world(scene):
+    (OUT / "columns.inc").write_text("        lda ,x\n        sta ,y+\n        abx\n" * 29)
+    (OUT / "stage.inc").write_text("        ldd ,y++\n        std ,x++\n" * 21)
+    # Each 8 KiB page addresses 64 tile rows at a 128-byte pitch. Pad the
+    # right margin for terrain behind the HUD and the final scanline.
+    pages = bytearray(3 * 8192)
+    tiles = {bytes(32): 0}
+    for y in range(168):
+        for x in range(96):
+            start = y*8*384 + x*4
+            tile_bytes = b"".join(scene[start+i*384:start+i*384+4] for i in range(8))
+            pages[y*128+x] = 2 * tiles.setdefault(tile_bytes, len(tiles))
+    # Generate a direct paint routine per unique tile. Keep the current
+    # colour pair in D across stores to avoid reloading uniform roads.
+    if len(tiles) > 64:
+        raise ValueError("Tile jump table exceeds signed 6809 B offset")
+    code = ["        org $c000"]
+    # Second table paints both copies with a single decode and colour load.
+    code.append("        fdb " + ",".join(f"paint_{n}" for n in range(len(tiles))))
+    code.append("        fill 0,$c080-*")
+    code.append("        fdb " + ",".join(f"dual_{n}" for n in range(len(tiles))))
+    for mirrored in (False, True):
+        for n, data in enumerate(tiles):
+            code.append(("dual_" if mirrored else "paint_")+str(n))
+            writes = {}
+            for i in range(0, 32, 2):
+                writes.setdefault(data[i:i+2], []).append(256*(i//4) + i%4)
+            for ink, offsets in writes.items():
+                code.append(f"        ldd #${ink.hex()}")
+                for offset in offsets:
+                    code.append(f"        std {offset},x")
+                    if mirrored:
+                        code.append(f"        std {offset+16384},x")
+            code.append("        rts")
+    (OUT/"paint.asm").write_text("\n".join(code)+"\n")
+    # Only horizontal spans can combine adjacent tiles. Column dispatch
+    # keeps the original single-tile tables in the painter page.
+    spans = []
+    for prefix in ('paint', 'dual'):
+        spans.append(f'{prefix}_span_table')
+        for n,data in enumerate(tiles):
+            entry = f'{prefix}_{n}'
+            if len(set(data)) == 1:
+                entry = 'solid_' + entry
+            spans.append(f'        fdb {entry}')
+        for n,data in enumerate(tiles):
+            if len(set(data)) != 1:
+                continue
+            spans += [f'solid_{prefix}_{n}', '        cmpb ,y',
+                      f'        bne one_{prefix}_{n}', '        lda count',
+                      f'        beq one_{prefix}_{n}', f'        ldd #${data[:2].hex()}',
+                      '        jmp solid_run', f'one_{prefix}_{n}', f'        jmp >{prefix}_{n}']
+    # D and Y hold the four identical bytes pushed by each PSHU.
+    # Use U as the destination stack. S remains available for interrupts.
+    for size in (2,3,4):
+        spans += [f'fill_{size}', f'        leau {size*4},x']
+        for row in range(8):
+            if row:
+                spans.append(f'        leau {256+size*4},u')
+            spans += ['        pshu d,y'] * size
+        spans.append('        rts')
+    (OUT/'span.inc').write_text('\n'.join(spans)+'\n')
+    roads = MAZE["layout"]["rows"]
+    graph = bytearray()
+    for y, row in enumerate(roads):
+        for x, cell in enumerate(row):
+            mask = 0
+            for dx, dy, bit in ((1,0,2),(0,1,8),(-1,0,1),(0,-1,4)):
+                if cell == "." and 0 <= x+dx < 32 and 0 <= y+dy < 56 and roads[y+dy][x+dx] == ".":
+                    mask |= bit
+            graph.append(mask)
+    (OUT/"roads.bin").write_bytes(graph)
+
+    for i in range(3):
+        (OUT/f"terrain_{i}.bin").write_bytes(pack_page(pages[i*8192:(i+1)*8192]))
+    print(f"Full map: {len(tiles)} tile patterns, {sum(map(bool,graph))} road cells")
+
+
+def sprite_layout(v):
+    # Eight draw slots per page. The two body colours share four erasers.
+    return 52 + (v % 8)//4, 768*(v%4 + 4*(v//8)), 6144 + 512*(v%4)
+
+
+def maze_car_passes():
+    """Unroll six fixed save slots. Variant table holds MMU page and entry high byte."""
+    lines = []
+    for label, index in (("car_variants", 1), ("car_erasers", 2)):
+        lines.append(label)
+        for v in range(16):
+            layout = sprite_layout(v)
+            lines.append(f"        fcb {layout[0]},${0xc0+layout[index]//256:02x}")
+    lines += ["restore_sprites", "        jsr get_old", "        lbeq cars_restored"]
+    for i in range(6):
+        old = f"$b000+old_cars+{3*i}"
+        lines += [f"        ldd {old}", "        cmpa #255", f"        beq restored_{i}",
+                  "        jsr map_row", f"        ldb {old}+2", "        ldy #car_erasers",
+                  "        ldd b,y", "        sta MMU+6", "        tfr b,a",
+                  "        clrb", "        tfr d,y", f"        ldu #$b000+vehicle_save+{144*i+16}",
+                  "        jsr ,y", f"restored_{i}"]
+    lines += ["cars_restored", "        rts", "draw_sprites"]
+    for i in reversed(range(6)):
+        old = f"$b000+old_cars+{3*i}"
+        car = f"car_state+{3*i}"
+        lines += [f"        ldd {car}", "        cmpa #255", f"        beq hidden_{i}",
+                  "        adda camera_y", "        lsrb", "        addb camera_x",
+                  f"        std {old}", "        jsr map_row", f"        lda {car}+1",
+                  f"        ldb {car}+2", "        lsra", "        rolb", "        lslb"]
+        if i:
+            lines.append("        addb #16")
+        lines += [f"        stb {old}+2", f"        ldu #$b000+vehicle_save+{144*i+16}",
+                  "        jsr draw_visible", f"        bra drawn_{i}", f"hidden_{i}",
+                  f"        sta {old}", f"drawn_{i}"]
+    lines += ["        rts", "draw_visible", "        ldy #car_variants", "        ldd b,y",
+              "        sta MMU+6", "        tfr b,a", "        clrb", "        tfr d,y", "        jmp ,y"]
+    (OUT / "maze_cars.inc").write_text("\n".join(lines)+"\n")
+
+
+def maze_sprite(rows):
+    """Save only touched bytes. Pair adjacent pixels' packed bytes where possible."""
+    draw, undo = [], []
+    saved = 0
+    base = 0
+    for y, row in enumerate(rows):
+        x = 0
+        if y and sum(mask != 255 for mask, _ in row) >= 5:
+            first = next(i for i,(mask,_) in enumerate(row) if mask != 255)
+            new_base = y*256+first
+            for routine in (draw, undo):
+                routine.append(f'        leax {new_base-base},x')
+            base = new_base
+        while x < len(row):
+            mask, ink = row[x]
+            if mask == 255:
+                x += 1
+                continue
+            pair = x+1 < len(row) and row[x+1][0] != 255
+            reg = 'd' if pair else 'a'
+            loc = address(y*256+x-base, 'x')
+            slot = address(saved-16, 'u')
+            draw += [f'        ld{reg} {loc}', f'        st{reg} {slot}']
+            undo += [f'        ld{reg} {slot}', f'        st{reg} {loc}']
+            if pair and not (mask or row[x+1][0]):
+                draw.append(f'        ldd #${ink*256+row[x+1][1]:04x}')
+            else:
+                for r, (m, c) in zip('ab', row[x:x+1+pair]):
+                    if m:
+                        draw.append(f'        and{r} #${m:02x}')
+                        if c:
+                            draw.append(f'        or{r} #${c:02x}')
+                    else:
+                        draw.append(f'        ld{r} #${c:02x}')
+            draw.append(f'        st{reg} {loc}')
+            saved += 1+pair
+            x += 1+pair
+    if saved > 144:
+        raise ValueError("Car save exceeds its owner slot")
+    return draw + ['        rts'], undo + ['        rts']
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
-    scene=terrain()
+    scene=terrain(FULL)
     (OUT/'terrain.bin').write_bytes(scene)
     (OUT/'maze.bin').write_bytes(original_maze())
     (OUT/'palette.bin').write_bytes(PALETTE)
-    for i in range(8): (OUT/f'terrain_{i}.bin').write_bytes(pack_page(scene[i*8192:(i+1)*8192]))
+    if FULL:
+        compile_world(scene)
+    else:
+        for i in range(8): (OUT/f'terrain_{i}.bin').write_bytes(pack_page(scene[i*8192:(i+1)*8192]))
     sprite_data=bytearray()
     for body in (1,2):
       for direction in range(4):
@@ -295,11 +460,17 @@ def main():
     (OUT/'route.inc').write_text('ROUTE_LEN equ '+str(len(ROUTE))+'\nroute_data\n'+''.join('        fcb '+','.join(map(str,(y,x,d)))+'\n' for x,y,d in ROUTE))
     (OUT/'sprites.inc').write_text('sprite_data\n        includebin "sprites.bin"\n')
     (OUT/'copy_row.inc').write_text(''.join(f'        ldd {address(i,"u")}\n        std {address(i,"x")}\n' for i in range(0,160,2)))
-    # Four fixed 2 KiB slots per generated sprite page; decoder verifies fit.
+    # Assemble maze draw and restore separately so each slot can be checked.
     for variant in range(16):
       body=1+variant//8; direction=(variant%8)//2; shift=variant%2
       rows=sprite_rows(body,direction,shift)
       code=[f'        org ${0xc000+(variant%4)*2048:04x}']
+      if FULL:
+        _, draw, undo = sprite_layout(variant)
+        for prefix, offset, routine in zip(('sprite','undo'), (draw,undo), maze_sprite(rows)):
+            code = [f'        org ${0xc000+offset:04x}'] + routine
+            (OUT/f'{prefix}_{variant}.asm').write_text('\n'.join(code)+'\n')
+        continue
       for y in range(16):
         for x in range(0,8,2):
           code += [f'        ldd {address(y*256+x,"x")}',f'        std {address(y*9+x,"u")}']
@@ -318,26 +489,99 @@ def main():
       for x in range(0,8,2): restore += [f'        ldd {address(y*9+x,"u")}',f'        std {address(y*256+x,"x")}']
       restore += [f'        lda {address(y*9+8,"u")}',f'        sta {address(y*256+8,"x")}']
     (OUT/'restore_car.inc').write_text('\n'.join(restore)+'\n')
+    if FULL:
+        maze_car_passes()
+        # Active-low matrix, grouped by column. Each pair is (row mask,
+        # game bit). Left/A, right/D, up/W, down/S, Space, B, F and H.
+        matrix = {0xdf: [(8,1)], 0xfd: [(1,1)], 0xbf: [(8,2),(1,128)],
+                  0xef: [(1,2),(8,8)], 0xf7: [(8,4),(4,8)], 0x7f: [(4,4),(8,16)],
+                  0xfb: [(1,32)], 0xfe: [(2,64)]}
+        keys = ['        clrb']
+        for column, flags in matrix.items():
+            keys.extend([f'        lda #${column:02x}', '        sta $ff02', '        lda $ff00'])
+            if column == 0xef:
+                keys.append('        sta key_column_four')
+            for row, flag in flags:
+                keys.extend([f'        bita #{row}', '        bne *+4', f'        orb #{flag}'])
+        keys.append('        stb keys')
+        (OUT/'maze_keys.inc').write_text('\n'.join(keys)+'\n')
+        fuel = []
+        for restoring in (False, True):
+            fuel.append("fuel_load" if restoring else "fuel_save")
+            for i in range(0, 22, 2):
+                if restoring:
+                    fuel.extend([f"        ldd {i},u", f"        std {i},x"])
+                else:
+                    fuel.extend([f"        ldd {i},x", f"        std {i},u",
+                                 f"        ldd {i},y", f"        std {i},x"])
+            fuel.append("        rts")
+        (OUT / 'fuel.inc').write_text('\n'.join(fuel)+'\n')
+    hud_code = ['        org $c000', '        jmp >static_draw', '        jmp >static_restore']
     for restoring in (False,True):
       code=['        org $c000']
       saved=0
-      for band in range(0,224,16):
-        group=[(y-band,x,c) for y,x,c in entries if band<=y<band+16]
-        if not group: continue
-        code += [f'        lda #{band}', '        jsr hud_address',f'        leau {1280+saved},u']
+      # Two mapped pages cover 32 rows even at line 31 plus the maze bias.
+      height = 32 if FULL else 16
+      direct = None
+      base = 0
+      for band in range(0,224,height):
+        group=[(y-band,x,c) for y,x,c in entries if band<=y<band+height]
+        if not group and not FULL: continue
+        if FULL and band:
+            # Advance the mapped pages without losing the sub-page bias.
+            code += ['        inc >hud_page', '        lda >hud_page',
+                     '        sta $ffa2', '        inca', '        sta $ffa3']
+        else:
+            code += [f'        lda #{band}', '        jsr hud_address']
+        if not FULL:
+            code.append(f'        leau {1280+saved},u')
         i=0
         while i<len(group):
           y,x,c=group[i]; pair=i+1<len(group) and group[i+1][:2]==(y,x+1)
           reg='d' if pair else 'a'; slot=',u++' if pair else ',u+'
-          loc=address(y*256+x,'x')
+          if FULL:
+            # Both owners are mapped at $b000. Select a 256-byte save
+            # region with DP, returning to page zero before runtime calls.
+            page, low = divmod(0xb500+saved+i, 256)
+            if page != direct:
+                code += [f'        lda #${page:x}', '        tfr a,dp']
+                direct = page
+            slot = f'<${low:02x}'
+          # Rebase once per dense line to use short indexed operands.
+          same_row = i+1 < len(group) and group[i+1][0] == y
+          if FULL and abs(y*256+x-base) > 127 and same_row:
+            new_base = y*256+x
+            code.append(f'        leax {new_base-base},x')
+            base = new_base
+          loc=address(y*256+x-base,'x')
+          # Save isolated border pixels together with one word access.
+          if FULL and same_row and not pair and (i+2 == len(group) or group[i+2][:2] != (y,group[i+1][1]+1)):
+            _, x2, c2 = group[i+1]
+            other = address(y*256+x2-base,'x')
+            if restoring:
+                code.append(f'        ldd {slot}')
+            else:
+                code += [f'        lda {loc}', f'        ldb {other}', f'        std {slot}',
+                         f'        ldd #${c*256+c2:04x}']
+            code += [f'        sta {loc}', f'        stb {other}']
+            i += 2
+            continue
           if restoring: code += [f'        ld{reg} {slot}']
           else:
             if pair: c=c*256+group[i+1][2]
             code += [f'        ld{reg} {loc}',f'        st{reg} {slot}',f'        ld{reg} #${c:x}']
           code += [f'        st{reg} {loc}'];i+=2 if pair else 1
         saved+=len(group)
+      if FULL:
+          code += ['        clra', '        tfr a,dp']
       code += ['        rts']
-      (OUT/('hud_restore.asm' if restoring else 'hud_draw.asm')).write_text('\n'.join(code)+'\n')
+      if FULL:
+          hud_code.append('static_restore' if restoring else 'static_draw')
+          hud_code.extend(code[1:])
+      else:
+          (OUT/('hud_restore.asm' if restoring else 'hud_draw.asm')).write_text('\n'.join(code)+'\n')
+    if FULL:
+        (OUT/'hud_pair.asm').write_text('\n'.join(hud_code)+'\n')
 
     (OUT/'assets.json').write_text(json.dumps(dict(crop_cells=CROP,loop_cells=RECT,route_pixels=len(ROUTE),hud_width_bytes=HUD_BYTES,hud_height=HUD_HEIGHT,hud_entries=len(entries),palette=list(PALETTE)),indent=2))
     print(f'Compiled authentic Maze 0, 16 masked car variants, {len(entries)} sparse HUD bytes.')
