@@ -8,13 +8,17 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-from compile_scroll_demo import FULL, OUT, CAPACITY, sprite_layout
+from compile_scroll_demo import FULL, OUT, CAPACITY, PICKUP, sprite_layout
 ROM = OUT.parent / ("nrallyx-" + OUT.name + ".rom")
 BANK_BYTES = 0x4000
 READABLE_BYTES = 0x3E00
 
 
 def assemble(name, *defines):
+    if PICKUP:
+        defines += ("PICKUP=1",)
+    if CAPACITY or PICKUP:
+        defines += ("LIVE_RADAR=1",)
     if CAPACITY:
         defines += ("CAPACITY=1",)
     if FULL:
@@ -106,6 +110,8 @@ def main():
     from compile_scroll_demo import pack_page
     code_pages = sprite_pages()
     hud_pages = [(58,"hud_pair")] if FULL else [(44,"hud_draw"),(45,"hud_restore")]
+    if PICKUP:
+        hud_pages.append((59,"hud_collected"))
     for page,name in hud_pages:
         output=OUT/f"{name}.bin"
         defines = [f"-Dhud_page={symbols['hud_page']}"] if FULL else []
@@ -129,7 +135,7 @@ def main():
               "runtime_free_bytes": 8192-main_bytes}
     if FULL:
         used = list(range(52)) + [page for page,_ in code_pages] + [56,57,60,61,62,63]
-        free = [54,55,59]
+        free = [54,55] if PICKUP else [54,55,59]
         if sorted(used) != [p for p in range(64) if p not in free]:
             raise ValueError("Unexpected maze RAM layout or overlapping pages")
         budget.update(free_pages=free, free_ram_bytes=len(free)*8192,

@@ -272,6 +272,9 @@ no_profile_start
         ifdef MAZE
         jsr input
         jsr simulation
+        ifdef PICKUP
+        jsr pickup_check
+        endc
         jsr choose_surface
         else
         jsr next_owner
@@ -286,6 +289,9 @@ hud_erase_start
 edge_start
         ifdef CAPACITY
         jsr capacity_event
+        endc
+        ifdef PICKUP
+        jsr pickup_commit
         endc
         jsr stream_edges
 hud_draw_start
@@ -620,6 +626,11 @@ erase_hud
         ifdef MAZE
         ; Same owner and world origin imply the same alignment, ring
         ; address and terrain. Only the dynamic layer needs replacing.
+        ifdef PICKUP
+        lda cap_pending
+        cmpa #3
+        bhs erase_static
+        endc
         tst hud_mode
         bne erase_static
         ldx owner
@@ -765,6 +776,12 @@ panel_row_done
 draw_static_hud
         ifdef MAZE
         lda #58
+        ifdef PICKUP
+        tst pickup_score
+        beq score_ready
+        inca
+score_ready
+        endc
         else
         lda #$2c
         endc
@@ -875,7 +892,7 @@ fuel_next
         tst width
         bne radar_restore
         endc
-        ifdef CAPACITY
+        ifdef LIVE_RADAR
         include "capacity_radar.inc"
         else
         lda #15
@@ -1167,8 +1184,10 @@ route_in_range
         lda 2,x
         sta ,u+
         ldd save_ptr
+        ifndef PICKUP
         cmpu #car_state+18
         blo next_route_car
+        endc
         jmp project_cars
         else
         clr index
@@ -1255,6 +1274,9 @@ key_matrix_end
         ifdef CAPACITY
         include "capacity.asm"
         else
+        ifdef PICKUP
+        include "pickup.asm"
+        endc
         include "route.inc"
 radar_cells
         includebin "radar_cells.bin"

@@ -8,6 +8,13 @@ if [[ -z ${XROAR:-} && -x $HOME/.local/bin/xroar ]]; then
   emulator="$HOME/.local/bin/xroar"
 fi
 case ${1:-check-env} in
+  maze-pickup)
+    MAZE_PICKUP=1 MAZE_DEMO=1 bash scripts/build.sh scroll-demo
+    ;;
+  maze-pickup-test)
+    shift
+    MAZE_PICKUP=1 MAZE_DEMO=1 python3 scripts/verify_pickup.py "$@"
+    ;;
   maze-capacity)
     MAZE_CAPACITY=1 MAZE_DEMO=1 bash scripts/build.sh scroll-demo
     ;;
@@ -39,7 +46,7 @@ case ${1:-check-env} in
     python3 scripts/compile_scroll_demo.py
     python3 scripts/build_scroll_demo_gmc.py
     ;;
-  scroll-demo-run|maze-demo-run|maze-capacity-run)
+  scroll-demo-run|maze-demo-run|maze-capacity-run|maze-pickup-run)
     demo=${1%-run}
     shift
     pacing=()
@@ -57,7 +64,7 @@ case ${1:-check-env} in
     python3 scripts/verify_scroll_demo.py "$@"
     ;;
   *)
-    echo "Usage: bash scripts/build.sh {check-env|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
+    echo "Usage: bash scripts/build.sh {check-env|maze-pickup|maze-pickup-run|maze-pickup-test|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
     exit 2
     ;;
 esac

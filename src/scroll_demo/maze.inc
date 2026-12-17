@@ -51,6 +51,9 @@ init_surface
         ldd #30*24+4
         std world_y
         inc manual
+        ifdef PICKUP
+        jsr pickup_setup
+        endc
         jmp update_cars
 
 ; Advance one pixel at a time, testing exits at every cell centre. A held
@@ -320,10 +323,12 @@ offscreen
         lda #255
         sta ,x
 next_rival
+        ifndef PICKUP
         leax 3,x
         leau 3,u
         cmpx #car_state+18
         blo project_rival
+        endc
         rts
         endc
 

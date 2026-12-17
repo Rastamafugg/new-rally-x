@@ -9,7 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FULL = os.getenv("MAZE_DEMO") == "1"
 CAPACITY = FULL and os.getenv("MAZE_CAPACITY") == "1"
-OUT = ROOT / ("build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
+PICKUP = FULL and os.getenv("MAZE_PICKUP") == "1"
+if PICKUP and CAPACITY:
+    raise ValueError("Choose one maze fixture")
+OUT = ROOT / ("build/maze-pickup" if PICKUP else "build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
 GUARD_BYTE = 247
 GUARD = b"\xa5\x5a"
 VIEW_HEIGHT = 225
@@ -53,6 +56,8 @@ def tile(index, attr):
 # Rectangle corners are road-cell centers. Coordinates below are sprite top-left.
 CROP = (15,29)
 FLAGS = {(17,32):1, (22,32):2}
+if PICKUP:
+    FLAGS = {(17,32):1}
 if CAPACITY:
     FLAGS.update(dict.fromkeys([(7,4),(10,10),(19,16),(21,22),(5,28),(4,34),(13,40),(19,46)],1))
 RECT = (16,30,21,36)
@@ -67,7 +72,7 @@ ROUTE = route()
 def original_maze():
     return bytes(1 if c=='#' else 0 for r in MAZE['layout']['rows'] for c in r)
 
-def terrain(full=False):
+def terrain(full=False, objects=None):
     rows=MAZE['layout']['rows']
     masks=[int(v,16) for v in TABLES['neighborhood_masks']['bytes']]
     features=[int(v,16) for v in TABLES['wall_feature_masks']['bytes']]
@@ -76,7 +81,8 @@ def terrain(full=False):
     left, top = (0, 0) if full else CROP
     canvas = [[0]*(768 if full else 512) for _ in range(1344 if full else 256)]
     # Demonstration object placements, outside the driving loop; not Round 1 PRNG output.
-    objects={**FLAGS, (19,33):3, (23,36):3}
+    if objects is None:
+        objects={} if PICKUP else {**FLAGS, (19,33):3, (23,36):3}
     for cy in range(top, 56 if full else top+11):
       for cx in range(left,32):
         descriptor=0
@@ -227,7 +233,7 @@ def load_hud(path=HUD_MAP):
             else:
                 anchors[name] = (HUD_X + x//2 + 1, y + 2)
                 for cx, cy in FLAGS:
-                    if CAPACITY and (cx,cy) == (17,32):
+                    if (CAPACITY or PICKUP) and (cx,cy) == (17,32):
                         continue  # The removable marker uses the live radar pass.
                     for j in range(2):
                         for i in range(2):
@@ -273,27 +279,28 @@ def address(offset, register):
 
 def capacity_radar():
     """Keep physical restore addresses for each owner. Player draws last."""
-    code = ['lda #21', 'tst cap_gone', 'bne cap_marker_count', 'lda #24',
+    last = 2 if PICKUP else 8
+    code = [f'lda #{3*(last-1)}', 'tst cap_gone', 'bne cap_marker_count', f'lda #{3*last}',
             'cap_marker_count:', 'sta $b00c', 'lda base_y', 'adda #hud_radar_y+radar_crop_y',
             'sta cap_y', 'lda base_x', 'adda #hud_radar_x+radar_crop_x', 'sta cap_x',
             'tst cap_gone', 'bne cap_rivals']
-    for i in reversed(range(9)):
-        if i == 7:
+    for i in reversed(range(last+1)):
+        if i == last-1:
             code.append('cap_rivals:')
         code += [f'ldd cap_dots+{3*i}', 'lsla', 'adda cap_y', 'addb cap_x',
                  'jsr cap_map_dot', 'lda ,x', 'ldb 256,x', 'std ,u++']
         if i:
-            code.append('lda #$33' if i==8 else 'lda #$bb')
+            code.append('lda #$33' if i==last else 'lda #$bb')
         else:
             code += ['lda #$11', 'tst radar_flash', 'beq cap_player', 'ldb sim_field',
                      'bitb #8', 'beq cap_player', 'clra', 'cap_player:']
         code += ['sta ,x', 'sta 256,x']
-    code += ['rts', 'radar_restore:', 'ldb $b00c', 'cmpb #24', 'beq cap_nine', 'leau -5,u', 'cap_nine:']
+    code += ['rts', 'radar_restore:', 'ldb $b00c', f'cmpb #{3*last}', 'beq cap_nine', 'leau -5,u', 'cap_nine:']
     # Saves are in reverse order. Bias U by five for an absent flag.
-    for i in range(9):
-        if i == 8:
-            code += ['lda $b00c', 'cmpa #24', 'bne cap_restored']
-        k = (8-i)*5
+    for i in range(last+1):
+        if i == last:
+            code += ['lda $b00c', f'cmpa #{3*last}', 'bne cap_restored']
+        k = (last-i)*5
         code += [f'lda {k},u', 'sta MMU+2', 'inca', 'sta MMU+3', f'ldx {k+1},u',
                  f'ldd {k+3},u', 'sta ,x', 'stb 256,x']
     code += ['cap_restored:', 'rts']
@@ -313,11 +320,22 @@ def compile_world(scene):
             start = y*8*384 + x*4
             tile_bytes = b"".join(scene[start+i*384:start+i*384+4] for i in range(8))
             pages[y*128+x] = 2 * tiles.setdefault(tile_bytes, len(tiles))
+    if PICKUP:
+        # Keep the ROM map bare. Install the single object at round setup.
+        flagged = terrain(True, objects=FLAGS)
+        ids = []
+        for y in range(96,99):
+            for x in range(51,54):
+                off = y*8*384 + x*4
+                data = b''.join(flagged[off+i*384:off+i*384+4] for i in range(8))
+                assert pages[y*128+x] == 2*tiles[bytes([0x88])*32]
+                ids.append(2*tiles.setdefault(data,len(tiles)))
+        (OUT/'flag.bin').write_bytes(bytes(ids))
     # Generate a direct paint routine per unique tile. Keep the current
     # colour pair in D across stores to avoid reloading uniform roads.
     if len(tiles) > 64:
         raise ValueError("Tile jump table exceeds signed 6809 B offset")
-    if CAPACITY:
+    if CAPACITY or PICKUP:
         capacity_radar()
         (OUT/'capacity.inc').write_text(f'road_id equ {2*tiles[bytes([0x88])*32]}\n')
         (OUT/'cell.bin').write_bytes(bytes((p+8)//24 for p in range(1344)))
@@ -482,6 +500,12 @@ def main():
             for mask,c in row: sprite_data.extend((mask,c))
     (OUT/'sprites.bin').write_bytes(sprite_data)
     entries, anchors = load_hud()
+    if PICKUP:
+        from pickup_score import score_entries
+        collected = score_entries(entries,True)
+        entries = score_entries(entries,False)
+        assert [e[:2] for e in entries] == [e[:2] for e in collected]
+        compile_hud(collected,'hud_collected')
     (OUT / 'hud_layout.inc').write_text(
         f'radar_crop_x equ {CROP[0]}\nradar_crop_y equ {2*CROP[1]}\n' + ''.join(
         f'hud_{name}_{axis} equ {value}\n'
@@ -555,6 +579,12 @@ def main():
                                  f"        ldd {i},y", f"        std {i},x"])
             fuel.append("        rts")
         (OUT / 'fuel.inc').write_text('\n'.join(fuel)+'\n')
+    compile_hud(entries,'hud_pair')
+    print(f'Compiled authentic Maze 0, 16 masked car variants, {len(entries)} sparse HUD bytes.')
+    (OUT/'assets.json').write_text(json.dumps(dict(crop_cells=CROP,loop_cells=RECT,route_pixels=len(ROUTE),hud_width_bytes=HUD_BYTES,hud_height=HUD_HEIGHT,hud_entries=len(entries),palette=list(PALETTE)),indent=2))
+
+
+def compile_hud(entries,name):
     hud_code = ['        org $c000', '        jmp >static_draw', '        jmp >static_restore']
     for restoring in (False,True):
       code=['        org $c000']
@@ -620,8 +650,7 @@ def main():
       else:
           (OUT/('hud_restore.asm' if restoring else 'hud_draw.asm')).write_text('\n'.join(code)+'\n')
     if FULL:
-        (OUT/'hud_pair.asm').write_text('\n'.join(hud_code)+'\n')
+        (OUT/f'{name}.asm').write_text('\n'.join(hud_code)+'\n')
 
-    (OUT/'assets.json').write_text(json.dumps(dict(crop_cells=CROP,loop_cells=RECT,route_pixels=len(ROUTE),hud_width_bytes=HUD_BYTES,hud_height=HUD_HEIGHT,hud_entries=len(entries),palette=list(PALETTE)),indent=2))
-    print(f'Compiled authentic Maze 0, 16 masked car variants, {len(entries)} sparse HUD bytes.')
+
 if __name__=='__main__': main()

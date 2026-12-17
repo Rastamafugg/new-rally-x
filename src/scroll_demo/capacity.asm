@@ -72,26 +72,7 @@ cap_select
         sta car_state+17
         rts
 
-cap_map_dot
-        sta map_line
-        lsra
-        lsra
-        lsra
-        lsra
-        lsra
-        adda page
-        sta ,u+
-        sta MMU+2
-        inca
-        sta MMU+3
-        lda map_line
-        anda #31
-        ora #$40
-        addd bias
-        std ,u++
-        tfr d,x
-        rts
-
+        include "radar_map.inc"
 capacity_event
         lda cap_options
         bita #2
@@ -123,61 +104,7 @@ cap_no_audio
         inc cap_gone
         lda #2
         sta cap_pending
-        ; Replace all nine tile IDs for (17,32) in the canonical map.
-        lda #49
-        sta MMU+2
-        ldx #$4000+32*128+51
-        ldd #road_id*257
-        std ,x
-        sta 2,x
-        std 128,x
-        sta 130,x
-        std 256,x
-        sta 258,x
-cap_repaint
-        ; World Y=768 starts exactly on a page boundary. Restore the
-        ; hidden owner's two alignments and its mirrored tail only.
-        lda parity
-        bne cap_odd
-        lda #8
-        ldx #$4000+212
-        bsr cap_clear
-        lda #24
-        ldx #$4000+211
-        bsr cap_clear
-        lda #40
-        bra cap_last
-cap_odd
-        lda #32
-        ldx #$4000+211
-        bsr cap_clear
-        lda #0
-        ldx #$4000+212
-        bsr cap_clear
-        lda #16
-cap_last
-        bsr cap_clear
-        dec cap_pending
-cap_done
-        rts
-cap_clear
-        sta MMU+2
-        ldd #$8888
-        std 9*256+4,x
-        std 10*256+4,x
-        std 11*256+4,x
-        std 11*256+6,x
-        std 12*256+4,x
-        std 12*256+6,x
-        std 13*256+4,x
-        std 13*256+6,x
-        std 14*256+4,x
-        std 15*256+4,x
-        std 16*256+4,x
-        std 17*256+4,x
-        std 18*256+3,x
-        std 19*256+3,x
-        rts
+        include "flag_clear.inc"
 cap_psg
         fcb $9f,$bf,$df,$ff,$80,$12,$a0,$21
 cap_psg_end

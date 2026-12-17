@@ -8,6 +8,8 @@ The [full-maze demo](docs/maze-demo.md) uses the same hardware and tools as the 
 
 The separate [Phase 1 capacity test](docs/phase1-capacity.md) exercises eight moving cars, six screen slots, radar, a scripted flag removal and timed sound writes. It leaves the free-driving cartridge unchanged.
 
+The [Phase 2 pickup](docs/phase2-pickup.md) lets you drive over a normal flag and earn 100 points. Build with `.\new-rally-x.ps1 maze-pickup` and launch with `.\new-rally-x.ps1 maze-pickup-run`. From the starting position go one junction right, then two cells down.
+
 ## Clean checkout and HUD editing
 
 Use Python 3 with Pillow and jsonschema. From the repository root in PowerShell, run these commands before first opening the map.

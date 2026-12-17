@@ -21,6 +21,8 @@ Run three small experiments first. Exercise eight active cars with six displayed
 
 ### 2. Make one pickup work end to end
 
+The [one-flag build and verification results](phase2-pickup.md) cover all three connected approaches at (17,32). General object placement, variable scores and pursuit still need implementation.
+
 Use a repeatable Round 1 setup on Maze 0. Replace baked demonstration flags and rocks with a mutable object list and an underlying road map. One pickup must update the object, score, HUD and radar exactly once. Erase old overlays before repainting. Invalidate every affected buffer owner, alignment, mirrored row and prepared strip before its next use. Invalidate retained HUD pixels if the background beneath them changes.
 
 Pass when the collected flag stays gone after reversing, switching alignments, crossing both seams, stopping and returning from outside the cached window. Compare both buffers against a software reference. A pickup must never require a full maze refill.
