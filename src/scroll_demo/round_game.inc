@@ -1,0 +1,262 @@
+; Page 54, mapped at $c000. All video writes target the hidden owner.
+; State: 0 ready, 1 drive, 2 crash, 3 tally, 4 game over, 5 round two.
+game_setup
+        ldx #score
+game_zero
+        clr ,x+
+        cmpx #game_flags+10
+        blo game_zero
+        jsr awards_reset
+        inc round_no
+        jsr round_objects
+        jsr game_life
+        lda #170
+        sta game_delay
+        rts
+round_objects
+        lda #10
+        sta flags_left
+        ldy #flag_table
+        ldu #game_flags
+install_flag
+        lda 2,y
+        sta ,u+
+        lda 3,y
+        sta MMU+2
+        ldx 4,y
+        ldd 6,y
+        std ,x
+        lda 8,y
+        sta 2,x
+        ldd 9,y
+        std 128,x
+        lda 11,y
+        sta 130,x
+        ldd 12,y
+        std 256,x
+        lda 14,y
+        sta 258,x
+        leay 33,y
+        cmpu #game_flags+10
+        blo install_flag
+        rts
+game_life
+        jsr player_reset
+        jsr rival_reset
+        jsr awards_life
+        clr game_state
+        clr game_dirty
+        clr game_flash
+        clr smoke_time
+        clr game_smokes
+        clr game_slow
+        clr game_clouds
+        clr game_clouds+3
+        clr game_clouds+6
+        ldd #544
+        std game_speed
+        lda #75
+        sta game_delay
+        lda #90
+        sta game_grace
+        rts
+game_tick
+        lda game_state
+        cmpa #1
+        lbeq game_drive
+        tsta
+        bne game_wait
+        lda pressed
+        bita #16
+        bne game_go
+        dec game_delay
+        bne game_idle
+game_go
+        inc game_state
+        lda #1
+        sta game_event
+game_idle
+        rts
+game_wait
+        cmpa #2
+        bne test_tally
+        dec game_delay
+        bne game_idle
+        tst lives
+        beq game_lost
+        jsr game_life
+        inc game_cold
+        rts
+game_lost
+        lda #4
+        sta game_state
+        lda #10
+        sta game_event
+        rts
+test_tally
+        cmpa #3
+        beq game_tally
+        lda pressed
+        bita #16
+        beq game_idle
+        jsr game_setup
+        inc game_cold
+        rts
+game_tally
+        tst game_delay
+        beq tally_step
+        dec game_delay
+        rts
+tally_step
+        jsr awards_tally
+        tsta
+        beq game_idle
+        tst flags_left
+        beq next_round
+        lda #1
+        sta game_state
+        ldd #544
+        std game_speed
+        clr game_slow
+        rts
+next_round
+        inc round_no
+        jsr round_objects
+        jsr game_life
+        inc game_cold
+        lda #5
+        sta game_state
+        lda #9
+        sta game_event
+        rts
+
+game_drive
+        jsr awards_tick
+        tst fuel
+        bne drive_smoke
+        inc game_slow
+        lda game_slow
+        anda #63
+        bne drive_smoke
+        ldd game_speed
+        cmpd #192
+        bls drive_smoke
+        subd #32
+        std game_speed
+drive_smoke
+        jsr smoke_tick
+        jsr game_contact
+        tst game_grace
+        beq can_crash
+        dec game_grace
+        bra check_flags
+can_crash
+        tsta
+        beq check_flags
+        dec lives
+        lda #2
+        sta game_state
+        lda #96
+        sta game_delay
+        lda #8
+        sta game_event
+        rts
+check_flags
+        ; Grid position rounded towards the segment origin at halfway.
+        ldd cell_x
+        std nearest
+        lda progress
+        cmpa #12
+        bls search_flags
+        ldb heading
+        lslb
+        ldx #directions
+        ldd b,x
+        adda nearest
+        addb nearest+1
+        std nearest
+search_flags
+        ldu #game_flags
+        ldy #flag_table
+        ldd nearest
+find_flag
+        cmpd ,y
+        beq flag_here
+        leay 33,y
+        leau 1,u
+        cmpu #game_flags+10
+        blo find_flag
+        rts
+flag_here
+        lda ,u
+        beq no_award
+        clr ,u
+        sta game_kind
+        inca
+        sta game_event
+        sty game_patch
+        lda #2
+        sta game_dirty
+        lda 3,y
+        sta MMU+2
+        ldx 4,y
+        ldd #round_road*257
+        std ,x
+        sta 2,x
+        std 128,x
+        sta 130,x
+        std 256,x
+        sta 258,x
+        lda game_kind
+        jsr awards_flag
+        tst flags_left
+        bne lucky_test
+        lda #109
+        sta game_delay
+        bra begin_bonus
+lucky_test
+        lda game_kind
+        cmpa #3
+        bne no_award
+        clr game_delay
+begin_bonus
+        lda #3
+        sta game_state
+no_award
+        rts
+
+game_repair
+        tst game_dirty
+        beq repair_done
+        ldy game_patch
+        leay 15,y
+        tst parity
+        beq repair_owner
+        leay 9,y
+repair_owner
+        bsr repair_copy
+        bsr repair_copy
+        bsr repair_copy
+        dec game_dirty
+repair_done
+        rts
+repair_copy
+        lda ,y+
+        sta MMU+2
+        inca
+        sta MMU+3
+        ldx ,y++
+        ldd #$8888
+        include "round_clear.inc"
+        rts
+flag_table
+        includebin "round_flags.bin"
+directions
+        fcb 1,0,0,1,255,0,0,255
+nearest equ $036a
+game_kind equ $036c
+game_clouds equ $0370
+        include "round_smoke.inc"
+        include "round_display.inc"
+        include "awards.inc"
+        include "rival.inc"

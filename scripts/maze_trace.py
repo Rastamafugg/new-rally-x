@@ -22,7 +22,7 @@ def write_markers(OUT, symbols, extra=()):
     return debug
 
 
-def read_frames(OUT):
+def read_frames(OUT, *, branch_cycles=3, min_visible=1):
     frames = []
     stamps = []
     visible = 0
@@ -36,14 +36,14 @@ def read_frames(OUT):
         elif line.startswith('VISIBLE'):
             visible += 1
         elif line.startswith('MAZE '):
-            assert len(stamps) == len(PHASES)-1 and 1 <= visible <= 6
+            assert len(stamps) == len(PHASES)-1 and min_visible <= visible <= 6
             frame = dict(zip(values, map(int, line.split()[1:])))
             stamps.append(frame['clock'])
             costs = [b-a for a,b in zip(stamps, stamps[1:])]
             assert min(costs) > 0
             frame['cycles'] = dict(zip((*PHASE_NAMES, 'wait', 'flip'), costs))
             if frames:
-                assert sum(costs) + 3 == frame['clock'] - frames[-1]['clock']
+                assert sum(costs) + branch_cycles == frame['clock'] - frames[-1]['clock']
             frame['visible'] = visible
             frames.append(frame)
             stamps = []

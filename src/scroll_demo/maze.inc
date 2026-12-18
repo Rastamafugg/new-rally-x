@@ -44,6 +44,9 @@ init_surface
         inca
         cmpa #64
         blo init_surface
+        ifdef ROUND1
+        jsr player_reset
+        else
         ldd #16*256+30
         std cell_x
         ldd #16*24+4
@@ -54,6 +57,7 @@ init_surface
         ifdef PICKUP
         jsr pickup_setup
         endc
+        endc
         jmp update_cars
 
 ; Advance one pixel at a time, testing exits at every cell centre. A held
@@ -61,6 +65,11 @@ init_surface
 drive_player
         lda keys
         anda #15
+        ifdef ROUND1
+        bne store_request
+        lda request
+store_request
+        endc
         sta request
         bne drive_active
         tst manual
@@ -75,10 +84,19 @@ drive_active
         bra step_count
 real_time
         lda player_fraction
+        ifdef ROUND1
+        adda game_speed+1
+        sta player_fraction
+        lda game_speed
+        else
         adda #$20
         sta player_fraction
         lda #2
+        endc
         adca #0
+        ifdef ROUND1
+        beq drive_stop
+        endc
 step_count
         sta steps
         lda #51
@@ -253,6 +271,9 @@ dot_axis
 dot_minus
         dec ,x
 rivals
+        ifdef ROUND1
+        jmp game_project
+        else
         ifdef CAPACITY
         jmp capacity_cars
         else
@@ -332,6 +353,7 @@ next_rival
         rts
         endc
 
+        endc
 ; Two 24-page terrain rings. Alternating views are 256 lines apart.
 ; Every 512 lines the scanout continues into a mirrored tail.
 parity   equ $76

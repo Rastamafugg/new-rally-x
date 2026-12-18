@@ -8,6 +8,13 @@ if [[ -z ${XROAR:-} && -x $HOME/.local/bin/xroar ]]; then
   emulator="$HOME/.local/bin/xroar"
 fi
 case ${1:-check-env} in
+  round1)
+    MAZE_ROUND=1 MAZE_DEMO=1 bash scripts/build.sh scroll-demo
+    ;;
+  round1-test)
+    shift
+    MAZE_ROUND=1 MAZE_DEMO=1 python3 scripts/verify_round.py "$@"
+    ;;
   maze-pickup)
     MAZE_PICKUP=1 MAZE_DEMO=1 bash scripts/build.sh scroll-demo
     ;;
@@ -46,16 +53,13 @@ case ${1:-check-env} in
     python3 scripts/compile_scroll_demo.py
     python3 scripts/build_scroll_demo_gmc.py
     ;;
-  scroll-demo-run|maze-demo-run|maze-capacity-run|maze-pickup-run)
+  scroll-demo-run|maze-demo-run|maze-capacity-run|maze-pickup-run|round1-run)
     demo=${1%-run}
     shift
-    pacing=()
-    # XRoar uses audio writes to pace the CPU even for a silent cartridge.
-    # 200 samples at 48 kHz gives eight writes per 30 Hz game frame.
-    if [[ ${PULSE_SERVER:-} == unix:/mnt/wslg/PulseServer && -S /mnt/wslg/PulseServer ]] &&
-       "$emulator" -ui null -ao help 2>&1 | grep -Eq '^[[:space:]]*pulse[[:space:]]'; then
-      pacing=(-ao pulse -ao-rate 48000 -ao-fragment-frames 200)
-    fi
+    # Default to -ao null until Phase 5 integrates GMC audio, so WSLg's
+    # suspended RDPSink does not stall XRoar's CPU pacer. Pass audio flags
+    # after the target name to override.
+    pacing=(-ao null)
     exec "$emulator" -machine coco3 -ram 512 -cart-type gmc \
       -cart-rom "$PWD/build/nrallyx-$demo.rom" -cart-autorun -tv-input rgb "${pacing[@]}" "$@"
     ;;
@@ -64,7 +68,7 @@ case ${1:-check-env} in
     python3 scripts/verify_scroll_demo.py "$@"
     ;;
   *)
-    echo "Usage: bash scripts/build.sh {check-env|maze-pickup|maze-pickup-run|maze-pickup-test|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
+    echo "Usage: bash scripts/build.sh {check-env|round1|round1-run|round1-test|maze-pickup|maze-pickup-run|maze-pickup-test|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
     exit 2
     ;;
 esac

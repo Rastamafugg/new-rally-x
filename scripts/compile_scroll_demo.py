@@ -10,9 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 FULL = os.getenv("MAZE_DEMO") == "1"
 CAPACITY = FULL and os.getenv("MAZE_CAPACITY") == "1"
 PICKUP = FULL and os.getenv("MAZE_PICKUP") == "1"
-if PICKUP and CAPACITY:
+ROUND = FULL and os.getenv("MAZE_ROUND") == "1"
+if sum((ROUND,PICKUP,CAPACITY))>1:
     raise ValueError("Choose one maze fixture")
-OUT = ROOT / ("build/maze-pickup" if PICKUP else "build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
+OUT = ROOT / ("build/round1" if ROUND else "build/maze-pickup" if PICKUP else "build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
 GUARD_BYTE = 247
 GUARD = b"\xa5\x5a"
 VIEW_HEIGHT = 225
@@ -60,6 +61,10 @@ if PICKUP:
     FLAGS = {(17,32):1}
 if CAPACITY:
     FLAGS.update(dict.fromkeys([(7,4),(10,10),(19,16),(21,22),(5,28),(4,34),(13,40),(19,46)],1))
+if ROUND:
+    # Fixed first-round fixture. Recipe 4 is lucky, 3 is a rock.
+    FLAGS = {(15,45):1,(5,35):1,(11,30):1,(24,24):1,(29,17):1,
+             (20,13):1,(16,7):1,(10,5):1,(17,27):4,(10,43):2}
 RECT = (16,30,21,36)
 def route():
     x1,y1,x2,y2 = RECT
@@ -82,7 +87,7 @@ def terrain(full=False, objects=None):
     canvas = [[0]*(768 if full else 512) for _ in range(1344 if full else 256)]
     # Demonstration object placements, outside the driving loop; not Round 1 PRNG output.
     if objects is None:
-        objects={} if PICKUP else {**FLAGS, (19,33):3, (23,36):3}
+        objects=FLAGS if ROUND else {} if PICKUP else {**FLAGS, (19,33):3, (23,36):3}
     for cy in range(top, 56 if full else top+11):
       for cx in range(left,32):
         descriptor=0
@@ -177,6 +182,8 @@ def load_hud(path=HUD_MAP):
         dx, dy = (float(layer.get(k, 0)) for k in ("offsetx", "offsety"))
         if float(layer.get("opacity", 1)) != 1:
             raise ValueError("Use fully opaque HUD layers")
+        if ROUND and layer.get("name") in ("Score","Round value"):
+            continue
         if layer.tag == "layer":
             data = layer.find("data")
             if data.get("encoding") != "csv":
@@ -206,6 +213,8 @@ def load_hud(path=HUD_MAP):
                 continue
             name = obj.get("name", "")
             part = int(obj.get("gid", 0)) - part_base
+            if ROUND and 0 <= part < len(PARTS):
+                continue
             if 0 <= part < len(PARTS):
                 _, _, w, h = PARTS[part]
                 if (float(obj.get("rotation", 0)) or float(obj.get("width")) != w
@@ -232,7 +241,7 @@ def load_hud(path=HUD_MAP):
                 anchors[name] = (HUD_X + x//2, y)
             else:
                 anchors[name] = (HUD_X + x//2 + 1, y + 2)
-                for cx, cy in FLAGS:
+                for cx, cy in (() if ROUND else FLAGS):
                     if (CAPACITY or PICKUP) and (cx,cy) == (17,32):
                         continue  # The removable marker uses the live radar pass.
                     for j in range(2):
@@ -335,6 +344,11 @@ def compile_world(scene):
     # colour pair in D across stores to avoid reloading uniform roads.
     if len(tiles) > 64:
         raise ValueError("Tile jump table exceeds signed 6809 B offset")
+    if ROUND:
+        from round_assets import round_assets
+        from round_text import generate_text
+        round_assets(OUT,FLAGS,scene,pages,tiles[bytes([0x88])*32]*2)
+        generate_text(OUT)
     if CAPACITY or PICKUP:
         capacity_radar()
         (OUT/'capacity.inc').write_text(f'road_id equ {2*tiles[bytes([0x88])*32]}\n')
@@ -415,7 +429,7 @@ def maze_car_passes():
             layout = sprite_layout(v)
             lines.append(f"        fcb {layout[0]},${0xc0+layout[index]//256:02x}")
     lines += ["restore_sprites", "        jsr get_old", "        lbeq cars_restored"]
-    for i in range(6):
+    for i in range(2 if ROUND else 6):
         old = f"$b000+old_cars+{3*i}"
         lines += [f"        ldd {old}", "        cmpa #255", f"        beq restored_{i}",
                   "        jsr map_row", f"        ldb {old}+2", "        ldy #car_erasers",
@@ -423,7 +437,7 @@ def maze_car_passes():
                   "        clrb", "        tfr d,y", f"        ldu #$b000+vehicle_save+{144*i+16}",
                   "        jsr ,y", f"restored_{i}"]
     lines += ["cars_restored", "        rts", "draw_sprites"]
-    for i in reversed(range(6)):
+    for i in reversed(range(2 if ROUND else 6)):
         old = f"$b000+old_cars+{3*i}"
         car = f"car_state+{3*i}"
         lines += [f"        ldd {car}", "        cmpa #255", f"        beq hidden_{i}",

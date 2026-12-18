@@ -24,6 +24,13 @@ TOP_Y   equ 2
 BOTTOM_Y equ 26
 GUARD   equ 247
 
+LOADING_PAGE equ $00
+LOADING_RT_PAGE equ $3b
+LOADING_COUNT equ $0100
+LOADER_RAM equ $0180
+PICKUP_HUD_PAGE equ $36
+        include "loading.inc"
+
         ifdef BOOT
         org $c000
         fcc "DK"
@@ -42,6 +49,43 @@ GUARD   equ 247
         lds #$1fff
         clra
         tfr a,dp
+        ; Select native RGB with every pen black until the bitmap is ready.
+        clr BORDER
+        clr $ff9c
+        ldx #PALETTE
+boot_black
+        clr ,x+
+        cmpx #PALETTE+16
+        blo boot_black
+        ldd #$801a              ; 256x192, 16 colors, 128 bytes per line
+        std VMODE
+        ldd #LOADING_PAGE*$0400
+        std VOFF
+        clr HOFF
+        lda #VBORD
+        sta GIRQ
+        leay loading_table,pcr
+boot_ls_page
+        lda ,y+
+        sta MMU+2
+        ldx ,y++
+        ldu #$4000
+        lbsr unpack_rle
+        cmpy #loading_table_end
+        blo boot_ls_page
+        lda GIRQ
+boot_blank
+        lda GIRQ
+        bita #VBORD
+        beq boot_blank
+        leax loading_palette,pcr
+        ldy #PALETTE
+boot_palette
+        ldd ,x++
+        std ,y++
+        cmpy #PALETTE+16
+        blo boot_palette
+loading_visible
         ldx #$c200
         ldu #$2000
 boot_runtime
@@ -58,16 +102,54 @@ boot_overlay
         cmpu #$a000+OVERLAY_BYTES
         blo boot_overlay
         ldx #loader
-        ldu #$0200
+        ldu #LOADER_RAM
 boot_loader
         lda ,x+
         sta ,u+
         cmpx #loader_end
         blo boot_loader
-        jmp $0200
+        jmp LOADER_RAM+loader_entry-loader
 
-; This entire block executes at $0200 so bank switching cannot unmap it.
+loading_palette
+        includebin "palette.bin"
+        include "loading_boot.inc"
+
+; The progress writer stays below the tile staging area at $0200.
+; A selects its physical page, B is the number of slots to show.
 loader
+        pshs b,y
+        sta MMU+2
+loading_advance
+        ldb LOADING_COUNT
+        cmpb ,s
+        bhs loading_advanced
+        inc LOADING_COUNT
+        lslb
+        lslb
+        ldu #$4000+LOADING_BAR_OFFSET
+        leau b,u
+        leax loading_glyph,pcr
+        ldb #8
+loading_progress_row
+        ldy ,x++
+        sty ,u
+        ldy ,x++
+        sty 2,u
+        leau 128,u
+        decb
+        bne loading_progress_row
+        bra loading_advance
+loading_advanced
+        puls b,y,pc
+loading_glyph
+        includebin "loading_glyph.bin"
+        ifgt LOADER_RAM+*-loader-$0200
+        error "Loading progress writer overlaps tile staging"
+        endc
+
+; The relocated loader can switch cartridge banks without unmapping itself.
+loader_entry
+        clr LOADING_COUNT
         leay stream_table,pcr
 boot_page
         lda ,y+
@@ -76,36 +158,70 @@ boot_page
         sta MMU+2
         ldx ,y++
         ldu #$4000
-boot_packet
-        ldb ,x+
-        bmi boot_repeat
-        incb
-boot_literal_byte
-        lda ,x+
-        sta ,u+
-        decb
-        bne boot_literal_byte
-        bra boot_packet_done
-boot_repeat
-        andb #$7f
-        incb
-        lda ,x+
-boot_repeat_byte
-        sta ,u+
-        decb
-        bne boot_repeat_byte
-boot_packet_done
-        cmpu #$6000
-        blo boot_packet
-        cmpy #$0200+loader_end-loader
+        bsr unpack_rle
+        lda #LOADING_PAGE+1
+        ldb ,y+
+        jsr LOADER_RAM
+        cmpy #LOADER_RAM+stream_table_end-loader
         blo boot_page
         clr BANK
         lda #$2f
         sta MMU+6
         sta $ffdf               ; TY=1, all RAM
         jmp $2000
+
+; This is called in ROM for the bitmap and in RAM for the banked streams.
+unpack_rle
+        ldb ,x+
+        bmi unpack_repeat
+        incb
+unpack_literal_byte
+        lda ,x+
+        sta ,u+
+        decb
+        bne unpack_literal_byte
+        bra unpack_packet_done
+unpack_repeat
+        cmpb #$ff
+        beq unpack_full_run
+        andb #$7f
+        incb
+        lda ,x+
+unpack_repeat_byte
+        sta ,u+
+        decb
+        bne unpack_repeat_byte
+unpack_packet_done
+        cmpu #$6000
+        blo unpack_rle
+        rts
+unpack_full_run
+        ; Three six-byte stores per iteration cover 126 of the 128 bytes.
+        lda ,x+
+        pshs x,y
+        ldb #7
+        pshs b
+        tfr a,b
+        tfr d,x
+        tfr d,y
+        leau 128,u
+unpack_block
+        pshu d,x,y
+        pshu d,x,y
+        pshu d,x,y
+        dec ,s
+        bne unpack_block
+        pshu d
+        leau 128,u
+        leas 1,s
+        puls x,y
+        bra unpack_packet_done
         include "boot.inc"
+stream_table_end
 loader_end
+        ifgt LOADER_RAM+loader_end-loader-$0400
+        error "Relocated loader overlaps owner state"
+        endc
 
         else
 
@@ -174,7 +290,33 @@ clear_dp
         ldd #0
         std phase
         clr fraction
+        ; TY=1 makes $3C/$3D writable through the MMU. These three pages
+        ; are unused until gameplay, when the two HUD backing pages are reused.
+        clra
+copy_ls_page
+        tfr a,b
+        sta MMU+2
+        addb #LOADING_RT_PAGE
+        stb MMU+3
+        ldx #$4000
+        ldu #$6000
+copy_ls_word
+        ldy ,x++
+        sty ,u++
+        cmpx #$6000
+        blo copy_ls_word
+        inca
+        cmpa #3
+        blo copy_ls_page
+        jsr loading_blank
+        ldd #LOADING_RT_PAGE*$0400
+        std VOFF
         ifdef MAZE
+        ifdef ROUND1
+        lda #54
+        sta MMU+6
+        jsr game_setup
+        endc
         jsr maze_start
         else
         jsr update_cars
@@ -183,22 +325,10 @@ clear_dp
         lda #TOP_Y
         sta camera_y
         endc
-        ldx #demo_palette
-        ldy #PALETTE
-load_palette
-        ldd ,x++
-        std ,y++
-        cmpy #PALETTE+16
-        blo load_palette
-        clr BORDER
-        clr $ff9c
         jsr keyboard_init
         ifdef MAZE
-        ; Fill both owners before enabling the simulation clock. Otherwise
-        ; the first drive input pays for a cold fill and then catches up.
+        ; Both owners are cold-filled before enabling the simulation clock.
         inc parity
-        jsr choose_surface
-        jsr stream_edges
         jsr choose_surface
         jsr stream_edges
         else
@@ -206,14 +336,31 @@ load_palette
         stx owner
         bsr next_owner
         jsr seed_video
+        endc
+        lda #LOADING_RT_PAGE+1
+        ldb #LOADING_SLOTS-2
+        jsr LOADER_RAM
+        ifdef MAZE
+        jsr choose_surface
+        jsr stream_edges
+        else
         bsr next_owner
         jsr seed_video
         endc
-        lda #$80
-        sta VMODE
+        lda #LOADING_RT_PAGE+1
+        ldb #LOADING_SLOTS
+        jsr LOADER_RAM
+        ; The rising PIA field-sync edge is in retrace for both resolutions.
+        ; Leave a complete field for the finished bar before changing geometry.
+        lda #$36
+        sta $ff03
+        jsr loading_retrace
+        jsr loading_retrace
+        jsr loading_retrace
         lda #$7e
         sta VRES
         jsr flip_video
+gameplay_visible
         ldd #field_irq
         std $010d
         lda #$7e
@@ -230,6 +377,21 @@ load_palette
         andcc #$ef
         jsr wait_fresh_blank
         bra frame_start
+
+loading_blank
+        lda GIRQ
+loading_wait
+        lda GIRQ
+        bita #VBORD
+        beq loading_wait
+        rts
+
+loading_retrace
+        lda $ff02
+loading_sync
+        tst $ff03
+        bpl loading_sync
+        rts
 
 next_owner
         ldx #state_a
@@ -293,6 +455,11 @@ edge_start
         ifdef PICKUP
         jsr pickup_commit
         endc
+        ifdef ROUND1
+        lda #54
+        sta MMU+6
+        jsr game_repair
+        endc
         jsr stream_edges
 hud_draw_start
         jsr get_new
@@ -306,6 +473,11 @@ sparse_draw
         endc
         jsr draw_static_hud
 radar_start
+        ifdef ROUND1
+        lda #55
+        sta MMU+6
+        jsr $c000
+        endc
         clra
         jsr hud_dynamic
 sprite_draw_start
@@ -334,17 +506,21 @@ frame_end
         ifdef MAZE
         ; Short frames at the maze boundaries can finish in one field.
         ; Pace them to the same two-field cadence as ordinary movement.
-        lda fields
-        cmpa sim_field
+        lda sim_field
+        cmpa fields
         bne finish_blank
-        jsr wait_fresh_blank
+        jsr wait_blank
 finish_blank
         endc
         jsr wait_fresh_blank
 flip_start
         jsr flip_video
 flip_end
+        ifdef ROUND1
+        lbra frame_start
+        else
         bra frame_start
+        endc
 flip_video
         lda page
         lsla
@@ -623,6 +799,11 @@ erase_hud
         bne restore_panel
         lda #1
         jsr hud_dynamic
+        ifdef ROUND1
+        lda #55
+        sta MMU+6
+        jsr $c003
+        endc
         ifdef MAZE
         ; Same owner and world origin imply the same alignment, ring
         ; address and terrain. Only the dynamic layer needs replacing.
@@ -779,7 +960,7 @@ draw_static_hud
         ifdef PICKUP
         tst pickup_score
         beq score_ready
-        inca
+        lda #PICKUP_HUD_PAGE
 score_ready
         endc
         else
@@ -840,12 +1021,22 @@ dynamics_saved
         ifdef MAZE
         tst width
         bne fuel_undo
+        ifdef ROUND1
+        lda fuel_offset
+        ldy #fuel_pattern
+        ldb fuel
+        cmpb #10
+        bhi fuel_standard
+        ldy #fuel_warning
+fuel_standard
+        else
         lda base_t
         lsra
         lsra
         lsra
         anda #15
         ldy #fuel_pattern
+        endc
         leay a,y
         jsr fuel_save
         leau 22,u
@@ -856,7 +1047,14 @@ fuel_undo
         lbra radar_restore
 fuel_pattern
         fill $33,22
+        ifdef ROUND1
+        fill $ff,22
+fuel_warning
+        fill $bb,22
+        fill $ff,22
+        else
         fill $ff,15
+        endc
         include "fuel.inc"
 fuel_done
         else
@@ -892,6 +1090,15 @@ fuel_next
         tst width
         bne radar_restore
         endc
+        ifdef ROUND1
+        lda #54
+        sta MMU+6
+        jmp game_radar
+radar_restore
+        lda #54
+        sta MMU+6
+        jmp game_undo
+        else
         ifdef LIVE_RADAR
         include "capacity_radar.inc"
         else
@@ -970,6 +1177,7 @@ radar_undo
         rts
         endc
 
+        endc
 keyboard_init
         lda $ff01
         anda #$fb
@@ -1015,6 +1223,9 @@ key_up
         sta pressed
         ldb keys
         stb held
+        ifdef ROUND1
+        rts
+        else
         bita #$10
         beq toggle_border
         ldb manual
@@ -1058,6 +1269,10 @@ t_done
         endc
         rts
 
+        endc
+        ifdef ROUND1
+        include "round_driver.inc"
+        else
 ; Interrupt counter counts actual video fields while rendering and waiting.
 ; Phase uses an integer word plus an 8-bit fraction: +$0220 per field.
 simulation
@@ -1281,10 +1496,18 @@ key_matrix_end
 radar_cells
         includebin "radar_cells.bin"
         endc
+        endc
+        ifdef ROUND1
 demo_palette
         includebin "palette.bin"
+        endc
 runtime_end
         org $c000
         fcb 0
 overlay_end
+        ifdef ROUND1
+        org $c000
+        include "round_game.inc"
+game_end
+        endc
         endc

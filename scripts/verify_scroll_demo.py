@@ -59,14 +59,19 @@ local up = ports[":row3"]:field(0x08)
 local d = ports[":row0"]:field(0x10)
 local s = ports[":row2"]:field(0x08)
 local test_at = math.floor({seconds} * 59.9) - 63
-local frames = 0
+local fields, first_play_field = 0, nil
 emu.register_frame_done(function()
-    frames = frames + 1
+    fields = fields + 1
+    if not first_play_field then
+        if mem:read_u8(0x10c) ~= 0x7e or mem:read_u8(7) ~= 1 then return end
+        first_play_field = fields
+    end
+    local frames = fields - first_play_field + 1
     if frames == 120 or frames == 700 then flash:set_value(1) end
     if frames == 145 or frames == 725 then flash:set_value(0) end
     if frames == 320 or frames == 640 then h:set_value(1) end
     if frames == 345 or frames == 665 then h:set_value(0) end
-    local offset = frames - test_at
+    local offset = fields - test_at
     if offset == 0 then
         space:set_value(1)
         border:set_value(1)
@@ -212,13 +217,16 @@ def verify_raster(frames, guards):
                 if required_page is not None and frame['page']!=required_page: continue
                 if ((sampled_tick - frame["tick"]) & 255) not in (0, 1, 2) :
                     continue
+                black = bool(frame["flash"] and frame["field"] & 8)
+                if group >= 5 and (not frame["flash"] or black != (group == 5)):
+                    continue
                 if image_pixels[::2] != expected_pixels(terrain, frame):
                     continue
                 target = OUT / f"shot_{group:02d}.png"
                 shutil.copyfile(path, target)
                 owners.add(frame["page"])
                 positions.add(position)
-                shots.append(dict(flash=frame["flash"], black=bool(frame["flash"] and frame["field"] & 8), file=target.name, sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
+                shots.append(dict(flash=frame["flash"], black=black, file=target.name, sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
                                   mode=frame["mode"], tick=frame["tick"], x=2*position[0], y=position[1], page=frame["page"]))
                 break
             if len(shots) == group:
