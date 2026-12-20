@@ -1,6 +1,10 @@
 ; Radar and temporary road effects have separate owner-local save stacks.
 ; The car and marker passes restore in reverse painter order.
 game_project
+        ifdef PHASE4
+        jsr p4_project
+        lbra show_player
+        else
         ldd rival_x
         bsr coordinate
         sta dot_cells+4
@@ -44,7 +48,21 @@ raw_rival
 rival_hidden
         lda #255
         sta car_state+3
+        endc
 show_player
+        ifdef PHASE4
+        lda p4_player_pose
+        ldb heading
+        ldx #p4_heading_pose
+        cmpa b,x
+        beq show_player_pose
+        jsr p4_pose_step
+        sta p4_player_pose
+show_player_pose
+        ldx #p4_pose_codes
+        lda a,x
+        sta car_state+2
+        endc
         lda game_state
         cmpa #2
         beq hide_player
@@ -69,6 +87,7 @@ bar_exact
 bar_save
         sta fuel_offset
         rts
+        ifndef PHASE4
 coordinate
         addd #8
         lsra
@@ -81,8 +100,16 @@ coordinate
         mul
         lsra
         rts
-
+        endc
 game_radar
+        lda #hud_radar_y
+        adda base_y
+        sta radar_base_y
+        lda #hud_radar_x
+        adda base_x
+        sta radar_base_x
+        lda #$33
+        sta marker_color
         ldy #flag_table
         ldu #$b996
         ldx #game_flags
@@ -95,21 +122,53 @@ radar_flags
         bita #16
         bne flag_skip
 flag_lit
-        pshs x
-        lda #$33
-        sta marker_color
+        stx radar_ptr
         lda 1,y
         ldb ,y
-        jsr plot_marker
-        puls x
+        lsla
+        adda radar_base_y
+        addb radar_base_x
+        std ,u++
+        sta map_line
+        lsra
+        lsra
+        lsra
+        lsra
+        lsra
+        adda page
+        sta MMU+2
+        inca
+        sta MMU+3
+        lda map_line
+        anda #$1f
+        ora #$40
+        addd bias
+        tfr d,x
+        lda ,x
+        ldb 256,x
+        std ,u++
+        lda #$33
+        ifdef PHASE4
+        tst hud_mode
+        bne p4_flag_color
+        lda #$cc
+p4_flag_color
+        endc
+        sta ,x
+        sta 256,x
+        ldx radar_ptr
 flag_skip
         leay 33,y
         cmpx #game_flags+10
         blo radar_flags
+        ifdef PHASE4
+        jsr p4_radar
+        else
         lda #$bb
         sta marker_color
         ldd dot_cells+3
         jsr plot_marker
+        endc
         lda #$11
         ldb sim_field
         bitb #8
@@ -120,8 +179,35 @@ player_lit
         ldd dot_cells
         adda #29
         addb #15
-        jsr plot_marker
+        lsla
+        adda radar_base_y
+        addb radar_base_x
+        std ,u++
+        sta map_line
+        lsra
+        lsra
+        lsra
+        lsra
+        lsra
+        adda page
+        sta MMU+2
+        inca
+        sta MMU+3
+        lda map_line
+        anda #$1f
+        ora #$40
+        addd bias
+        tfr d,x
+        lda ,x
+        ldb 256,x
+        std ,u++
+        lda marker_color
+        sta ,x
+        sta 256,x
         stu $b00c
+        ifdef PHASE4
+        rts
+        else
         ldu #$b300
         ldy #game_clouds
 draw_clouds
@@ -167,16 +253,33 @@ cloud_hidden
 effects_done
         stu $b00e
         rts
+        endc
 marker_color equ $036d
 fx_y equ $036e
+radar_base_y equ $0379
+radar_base_x equ $037a
+radar_ptr equ $037b
+        ifndef PHASE4
 plot_marker
         lsla
-        adda #hud_radar_y
-        addb #hud_radar_x
-        adda base_y
-        addb base_x
+        adda radar_base_y
+        addb radar_base_x
         std ,u++
-        jsr map_row
+        sta map_line
+        lsra
+        lsra
+        lsra
+        lsra
+        lsra
+        adda page
+        sta MMU+2
+        inca
+        sta MMU+3
+        lda map_line
+        anda #$1f
+        ora #$40
+        addd bias
+        tfr d,x
         lda ,x
         ldb 256,x
         std ,u++
@@ -205,8 +308,12 @@ effect_row
         dec fx_y
         bne effect_row
         rts
+        endc
 
 game_undo
+        ifdef PHASE4
+        bra undo_dots
+        else
         ldu $b00e
 undo_fx
         cmpu #$b300
@@ -226,12 +333,27 @@ undo_row
         dec fx_y
         bne undo_row
         bra undo_fx
+        endc
 undo_dots
         ldu $b00c
 undo_dot
         leau -4,u
         ldd ,u
-        jsr map_row
+        sta map_line
+        lsra
+        lsra
+        lsra
+        lsra
+        lsra
+        adda page
+        sta MMU+2
+        inca
+        sta MMU+3
+        lda map_line
+        anda #$1f
+        ora #$40
+        addd bias
+        tfr d,x
         ldd 2,u
         sta ,x
         stb 256,x
@@ -242,3 +364,6 @@ cloud_tile
         includebin "cloud.bin"
 impact_tile
         includebin "impact.bin"
+        ifdef PHASE4
+        include "phase4_effects.inc"
+        endc

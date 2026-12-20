@@ -20,6 +20,7 @@ rv_abs_x    equ $0344
 rv_abs_y    equ $0345
 rv_candidate equ $0346
 
+        ifndef PHASE4
 ; Known road at row 52, column 15; initially travel north.
 rival_reset
         ldd #15*24+4
@@ -54,11 +55,20 @@ rv_contact
         rts
 rv_move
         lda rv_fraction
+        ifdef PHASE4
+        adda p4_rspeed+1
+        sta rv_fraction
+        lda p4_rspeed
+        else
         adda #32
         sta rv_fraction
         lda #2
+        endc
         adca #0
         sta rv_steps
+        ifdef PHASE4
+        lbeq rv_safe
+        endc
 rv_step
         tst rv_progress
         bne rv_pixel
@@ -116,16 +126,14 @@ rv_crash
         lbne rv_step
         ldd world_x
         subd rival_x
-        cmpd #$fff5
-        ble rv_safe
-        cmpd #11
-        bge rv_safe
+        addd #10
+        cmpd #21
+        bhs rv_safe
         ldd world_y
         subd rival_y
-        cmpd #$fff5
-        ble rv_safe
-        cmpd #11
-        bge rv_safe
+        addd #10
+        cmpd #21
+        bhs rv_safe
         lda #1
         rts
 rv_safe
@@ -135,6 +143,7 @@ rv_safe
 ; Prefer the player's larger cell offset, then the other axis. Try both
 ; opposite signs and current heading before allowing an immediate reverse.
 rv_steer
+        ifndef PHASE4
         lda cell_x
         sta rv_target_x
         lda cell_y
@@ -159,6 +168,7 @@ rv_target_down
 rv_target_left
         dec rv_target_x
 rv_target_ready
+        endc
         lda rv_cell_y
         ldb #32
         mul
@@ -292,3 +302,4 @@ rv_bad_exit
 
 rv_masks
         fcb 2,8,1,4
+        endc

@@ -96,10 +96,18 @@ def loading_pixels(filled_slots: int = 0) -> list[list[int]]:
         canvas[170][x] = 3  # yellow
         canvas[171][x] = 2  # red
 
+    # Horizontal road strip with grey curbs so black car tires/outlines stand out
+    for x in range(24, WIDTH - 24):
+        canvas[67][x] = 1   # grey top curb
+        canvas[92][x] = 1   # grey bottom curb
+    for y in range(68, 92):
+        for x in range(24, WIDTH - 24):
+            canvas[y][x] = 8  # gameplay road color
+
     # Authentic Rally-X 8x8 font text
     _draw_text(canvas, 32, "NEW RALLY-X", color=3)   # yellow
     _draw_text(canvas, 50, "COCO 3 / GMC", color=6)  # cyan
-    _draw_text(canvas, 76, "LOADING...", color=15)   # white
+    _draw_text(canvas, 76, "LOADING...", color=0)    # black on road strip
     _draw_text(canvas, 136, "PLEASE WAIT", color=14) # pale yellow
 
     # Authentic 16x16 player (blue) and rival (red) cars flanking LOADING...

@@ -57,6 +57,13 @@ awards_life
 awards_tick
         tst fuel
         beq aw_tick_done
+        ifdef PHASE4
+        inc aw_drain
+        lda aw_drain
+        cmpa p4_params+1
+        blo aw_tick_done
+        bra aw_tick_sub
+        endc
         ldb round_no
         beq aw_tick_round1
         cmpb #19
@@ -76,6 +83,7 @@ aw_tick_count
         lda aw_drain
         cmpa aw_period
         blo aw_tick_done
+aw_tick_sub
         clr aw_drain
         inc aw_subfuel
         lda aw_subfuel

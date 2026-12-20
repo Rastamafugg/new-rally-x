@@ -29,6 +29,11 @@ LOADING_RT_PAGE equ $3b
 LOADING_COUNT equ $0100
 LOADER_RAM equ $0180
 PICKUP_HUD_PAGE equ $36
+        ifdef PHASE4
+RUNTIME_ROM equ $0200
+        else
+RUNTIME_ROM equ $0200
+        endc
         include "loading.inc"
 
         ifdef BOOT
@@ -86,7 +91,7 @@ boot_palette
         cmpy #PALETTE+16
         blo boot_palette
 loading_visible
-        ldx #$c200
+        ldx #$c000+RUNTIME_ROM
         ldu #$2000
 boot_runtime
         lda ,x+
@@ -182,6 +187,12 @@ unpack_literal_byte
         bne unpack_literal_byte
         bra unpack_packet_done
 unpack_repeat
+        ifdef PHASE4
+        cmpb #$fd
+        beq unpack_short_copy
+        cmpb #$fe
+        beq unpack_fast_repeat
+        endc
         cmpb #$ff
         beq unpack_full_run
         andb #$7f
@@ -196,6 +207,56 @@ unpack_packet_done
         blo unpack_rle
         rts
 unpack_full_run
+        ifdef PHASE4
+        ; FF, count, signed displacement. Page-local LZ copies can overlap.
+        ldb ,x+
+        pshs b,y
+        ldd ,x++
+        leay d,u
+unpack_lz_byte
+        lda ,y+
+        sta ,u+
+        dec ,s
+        bne unpack_lz_byte
+        leas 1,s
+        puls y
+        bra unpack_packet_done
+unpack_short_copy
+        ldd ,x++
+        pshs a,y
+        anda #$1f
+        ora #$e0
+        leay d,u
+        ldb ,s
+        lsrb
+        lsrb
+        lsrb
+        lsrb
+        lsrb
+        addb #4
+        stb ,s
+        bra unpack_lz_byte
+
+unpack_fast_repeat
+        ; Reserve FF for LZ while keeping long zero padding cheap at boot.
+        lda ,x+
+        pshs x,y
+        ldb #21
+        pshs b
+        tfr a,b
+        tfr d,x
+        tfr d,y
+        leau 127,u
+unpack_fast_block
+        pshu d,x,y
+        dec ,s
+        bne unpack_fast_block
+        pshu a
+        leau 127,u
+        leas 1,s
+        puls x,y
+        bra unpack_packet_done
+        else
         ; Three six-byte stores per iteration cover 126 of the 128 bytes.
         lda ,x+
         pshs x,y
@@ -216,6 +277,7 @@ unpack_block
         leas 1,s
         puls x,y
         bra unpack_packet_done
+        endc
         include "boot.inc"
 stream_table_end
 loader_end
@@ -279,12 +341,33 @@ old_cars equ $10
 
         org $2000
 runtime
+        ifdef PHASE4
+        lda #46
+p4_copy_sprite_tail
+        sta MMU+2
+        tfr a,b
+        addb #16
+        stb MMU+3
+        ldx #$4000
+        ldu #$6000
+p4_copy_sprite_word
+        ldy ,x++
+        sty ,u++
+        cmpx #$5000
+        blo p4_copy_sprite_word
+        inca
+        cmpa #48
+        blo p4_copy_sprite_tail
+        endc
         ldx #0
 clear_dp
         clr ,x+
         cmpx #$100
         blo clear_dp
         inc radar_flash
+        ifdef PHASE4
+        inc hud_mode           ; Dark is the boot theme.
+        endc
         clr state_a+valid
         clr state_b+valid
         ldd #0
@@ -360,6 +443,9 @@ copy_ls_word
         lda #$7e
         sta VRES
         jsr flip_video
+        ifdef PHASE4
+        jsr p4_hud_clone
+        endc
 gameplay_visible
         ldd #field_irq
         std $010d
@@ -445,9 +531,22 @@ no_profile_start
         endc
         inc tick
 sprite_restore_start
-        jsr restore_sprites
-hud_erase_start
+        ifdef PHASE4
         jsr erase_hud
+        endc
+        jsr restore_sprites
+        ifdef PHASE4
+        lda #54
+        sta MMU+6
+        jsr p4_undo_effects
+        endc
+hud_erase_start
+        ifdef PHASE4
+        nop
+        endc
+        ifndef PHASE4
+        jsr erase_hud
+        endc
 edge_start
         ifdef CAPACITY
         jsr capacity_event
@@ -456,13 +555,23 @@ edge_start
         jsr pickup_commit
         endc
         ifdef ROUND1
+        tst game_dirty
+        beq skip_repair
         lda #54
         sta MMU+6
         jsr game_repair
+skip_repair
         endc
         jsr stream_edges
 hud_draw_start
         jsr get_new
+        ifdef PHASE4
+        lda #54
+        sta MMU+6
+        jsr p4_draw_effects
+car_under_hud_start
+        jsr draw_sprites
+        endc
         tst hud_mode
         beq sparse_draw
         jsr fill_panel
@@ -475,13 +584,21 @@ sparse_draw
 radar_start
         ifdef ROUND1
         lda #55
+        ifdef PHASE4
+        tst hud_mode
+        bne p4_text_dark
+        lda #61
+p4_text_dark
+        endc
         sta MMU+6
         jsr $c000
         endc
         clra
         jsr hud_dynamic
 sprite_draw_start
+        ifndef PHASE4
         jsr draw_sprites
+        endc
         ldx owner
         ldd camera_x
         std old_x,x
@@ -795,8 +912,10 @@ erase_hud
         jsr get_old
         beq erase_done
         ldx owner
+        ifndef PHASE4
         tst old_mode,x
         bne restore_panel
+        endc
         lda #1
         jsr hud_dynamic
         ifdef ROUND1
@@ -812,8 +931,17 @@ erase_hud
         cmpa #3
         bhs erase_static
         endc
+        ifndef PHASE4
         tst hud_mode
         bne erase_static
+        else
+        tst hud_mode
+        beq erase_static
+        ldx owner
+        lda hud_mode
+        cmpa old_mode,x
+        bne erase_static
+        endc
         ldx owner
         ldd view_x
         cmpd saved_view,x
@@ -825,13 +953,26 @@ erase_hud
         rts
 erase_static
         endc
+        ifdef PHASE4
+        jsr restore_static_hud
+        lda #58
+        sta MMU+6
+        jmp $c006
+        else
         jmp restore_static_hud
+        endc
 erase_done
         rts
 
 ; Solid mode restores all 48 x 224 bytes from canonical terrain, with no
 ; 10,752-byte save allocation per owner. Cars never overlap this panel.
 restore_panel
+        ifdef PHASE4
+fill_panel
+        lda #58
+        sta MMU+6
+        jmp $c009
+        else
         lda #1
         sta width
         bra panel
@@ -952,11 +1093,18 @@ panel_row_done
         cmpa #224
         lblo panel_row
         rts
+        endc
 
 ; Only occupied static HUD bytes have save-under storage in sparse mode.
 draw_static_hud
         ifdef MAZE
         lda #58
+        ifdef PHASE4
+        tst hud_mode
+        bne p4_static_dark
+        lda #60
+p4_static_dark
+        endc
         ifdef PICKUP
         tst pickup_score
         beq score_ready
@@ -1009,7 +1157,10 @@ hud_address
 hud_dynamic
         sta width
         bne dynamics_saved
-        jsr get_new
+        ldd camera_x
+        std base_x
+        lda tick
+        sta base_t
 dynamics_saved
         lda base_y
         adda #hud_fuel_y
@@ -1029,6 +1180,12 @@ dynamics_saved
         bhi fuel_standard
         ldy #fuel_warning
 fuel_standard
+        ifdef PHASE4
+        tst hud_mode
+        bne p4_fuel_dark
+        leay 88,y
+p4_fuel_dark
+        endc
         else
         lda base_t
         lsra
@@ -1052,6 +1209,12 @@ fuel_pattern
 fuel_warning
         fill $bb,22
         fill $ff,22
+        ifdef PHASE4
+        fill $cc,22
+        fill $66,22
+        fill $bb,22
+        fill $66,22
+        endc
         else
         fill $ff,15
         endc
@@ -1250,6 +1413,9 @@ test_panel
         lda hud_mode
         eora #1
         sta hud_mode
+        ifdef PHASE4
+        inc game_cold
+        endc
 input_done
         ifdef MAZE
         ; T is row 2, column 4. The eight shared key flags are occupied.
@@ -1500,6 +1666,67 @@ radar_cells
         ifdef ROUND1
 demo_palette
         includebin "palette.bin"
+        endc
+        ifdef PHASE4
+        include "phase4_setup.inc"
+        include "light_patch.inc"
+; Clone the two HUD code pages after the loading framebuffer is retired.
+; Apply sparse literal ROM patches to the cloned HUD and text code.
+p4_hud_clone
+        lda #PATTERN_BANK
+        sta BANK
+        sta $ffde
+        ldx #PATTERN_PTR
+        ldu #$0b00
+p4_pattern_load
+        ldd ,x++
+        std ,u++
+        cmpu #$0ea0
+        blo p4_pattern_load
+        sta $ffdf
+        lda #58
+        sta MMU+6
+        jsr $c00c
+        lda #62
+        sta MMU+6
+        lda #LIGHT_PATCH_BANK
+        sta BANK
+        sta $ffde
+        ldx #LIGHT_PATCH_PTR
+        lda #60
+        sta MMU+2
+        lda ,x+
+        sta $0154
+        ldy #$4000
+p4_hud_patch
+        lda ,x+
+        pshs a
+        anda #31
+        beq p4_patch_absolute
+        tfr a,b
+        clra
+        leay d,y
+        bra p4_patch_ink
+p4_patch_absolute
+        ldy ,x++
+        leay $4000,y
+p4_patch_ink
+        puls a
+        lsra
+        lsra
+        lsra
+        lsra
+        lsra
+        ldu #p4_patch_masks
+        lda a,u
+        sta $ffdf
+        sta ,y
+        sta $ffde
+        dec $0154
+        bne p4_hud_patch
+        jmp $0180
+p4_patch_masks
+        fcb 0,6,96,102,12,192,204,0
         endc
 runtime_end
         org $c000

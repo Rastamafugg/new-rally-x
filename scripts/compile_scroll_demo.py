@@ -2,6 +2,7 @@
 """Compile decoded arcade graphics and a collision-checked Maze 0 road loop."""
 import json
 import os
+import hashlib
 from functools import lru_cache
 from hud_parts import generate, PARTS
 import xml.etree.ElementTree as ET
@@ -10,10 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 FULL = os.getenv("MAZE_DEMO") == "1"
 CAPACITY = FULL and os.getenv("MAZE_CAPACITY") == "1"
 PICKUP = FULL and os.getenv("MAZE_PICKUP") == "1"
-ROUND = FULL and os.getenv("MAZE_ROUND") == "1"
+PHASE4 = FULL and os.getenv("MAZE_PHASE4") == "1"
+ROUND = FULL and (os.getenv("MAZE_ROUND") == "1" or PHASE4)
 if sum((ROUND,PICKUP,CAPACITY))>1:
     raise ValueError("Choose one maze fixture")
-OUT = ROOT / ("build/round1" if ROUND else "build/maze-pickup" if PICKUP else "build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
+OUT = ROOT / ("build/phase4" if PHASE4 else "build/round1" if ROUND else "build/maze-pickup" if PICKUP else "build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
 GUARD_BYTE = 247
 GUARD = b"\xa5\x5a"
 VIEW_HEIGHT = 225
@@ -87,7 +89,7 @@ def terrain(full=False, objects=None):
     canvas = [[0]*(768 if full else 512) for _ in range(1344 if full else 256)]
     # Demonstration object placements, outside the driving loop; not Round 1 PRNG output.
     if objects is None:
-        objects=FLAGS if ROUND else {} if PICKUP else {**FLAGS, (19,33):3, (23,36):3}
+        objects={} if PHASE4 else FLAGS if ROUND else {} if PICKUP else {**FLAGS, (19,33):3, (23,36):3}
     for cy in range(top, 56 if full else top+11):
       for cx in range(left,32):
         descriptor=0
@@ -118,9 +120,14 @@ def terrain(full=False, objects=None):
 
 def vehicle(body=1, direction=0):
     actor='player_car' if body in (1,8) else 'red_car'
-    suffix=('horizontal_positive','vertical_positive','horizontal_negative','vertical_negative')[direction]
-    animation=next(a for a in read('spec/events-animations.json')['sprite_animations'] if a['id']==actor+'_'+suffix)
-    f=animation['frames'][0]
+    animations=read('spec/events-animations.json')['sprite_animations']
+    if direction < 4:
+        suffix=('horizontal_positive','vertical_positive','horizontal_negative','vertical_negative')[direction]
+        f=next(a for a in animations if a['id']==actor+'_'+suffix)['frames'][0]
+    else:
+        # Retain BOTH arcade intermediate poses per quadrant (12-pose ring).
+        index=(1,2,4,5,7,8,10,11)[direction-4]
+        f=next(a for a in animations if a['id']==actor+'_pose_ring')['frames'][index]
     pixels=SPRITES[f['sprite_id']]['pixels']
     if f['flip_x']: pixels=[r[::-1] for r in pixels]
     if f['flip_y']: pixels=pixels[::-1]
@@ -194,13 +201,24 @@ def load_hud(path=HUD_MAP):
             rgb = layer.get("tintcolor", "#ffffff").lower()
             if rgb not in colors:
                 raise ValueError(f"Use a HUD palette tint: {', '.join(colors)}")
+            properties = {p.get('name'): p.get('value')
+                          for p in layer.findall('properties/property')}
+            spacing = int(properties.get('phase4-letter-spacing', 0)) if PHASE4 else 0
+            if spacing < 0 or spacing % 2:
+                raise ValueError('Static HUD letter spacing must be nonnegative and even')
+            row_starts = {row: next((col for col in range(12) if cells[row*12+col]), 0)
+                          for row in range(28)}
             for n, gid in enumerate(cells):
                 if not gid:
                     continue
                 tile_id = gid - first
                 if tile_id not in b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-":
                     raise ValueError(f"{layer.get('name')}: use unflipped arcade letters, digits or hyphen")
-                x, y, _, _ = reserve(layer.get("name"), dx+8*(n%12), dy+8*(n//12), 8, 8)
+                # Keep all eight source columns. Tracking belongs to the
+                # layout, independently of the packed two-pixel byte stride.
+                x, y, _, _ = reserve(layer.get("name"),
+                                     dx+8*(n%12)+spacing*(n%12-row_starts[n//12]),
+                                     dy+8*(n//12), 8, 8)
                 for j, row in enumerate(TILES[tile_id]["pixels"]):
                     for i, pixel in enumerate(row):
                         if pixel:
@@ -260,6 +278,8 @@ def load_hud(path=HUD_MAP):
 
 def pack_page(data):
     """Pack byte repeats and literal spans, each at most 128 bytes."""
+    if PHASE4:
+        return pack_lz_page(data)
     out = bytearray()
     offset = 0
     while offset < len(data):
@@ -279,6 +299,60 @@ def pack_page(data):
         out.append(offset - start - 1)
         out.extend(data[start:offset])
     return bytes(out)
+
+
+def pack_lz_page(data):
+    """Phase 4: literal/repeat packets plus FF length/negative-offset copies.
+
+    References stay within the destination page; overlap is permitted. This
+    shares instruction sequences across the expanded arcade pose routines.
+    """
+    data=bytes(data); size=len(data)
+    cache=OUT/'pack-cache'/f'short-v2-{hashlib.sha256(data).hexdigest()}.bin'
+    if cache.exists():
+        return cache.read_bytes()
+    positions={}; matches=[]; repeats=[]
+    for offset in range(size):
+        key=data[offset:offset+4]; best=0; previous=0
+        for start in reversed(positions.get(key, [])[-1024:]):
+            length=4
+            while length<255 and offset+length<size and data[start+length]==data[offset+length]: length+=1
+            if length>best: best=length; previous=start
+            if best==min(255,size-offset): break
+        matches.append((best,previous))
+        positions.setdefault(key,[]).append(offset)
+        run=1
+        while run<127 and offset+run<size and data[offset+run]==data[offset]: run+=1
+        repeats.append(run)
+    cost=[0]*(size+1); choices=[None]*size
+    for offset in range(size-1,-1,-1):
+        length=min(range(1,min(128,size-offset)+1),key=lambda n: n+1+cost[offset+n])
+        bestcost=length+1+cost[offset+length]; choice=(0,length,0)
+        if repeats[offset]>=3:
+            n=min([n for n in range(3,repeats[offset]+1) if n!=126],key=lambda n: 2+cost[offset+n])
+            if 2+cost[offset+n]<bestcost: bestcost=2+cost[offset+n]; choice=(1,n,0)
+        best,previous=matches[offset]
+        if best>=4:
+            n=min(range(4,best+1),key=lambda n: 4+cost[offset+n])
+            if 4+cost[offset+n]<bestcost: bestcost=4+cost[offset+n]; choice=(2,n,previous)
+        if best>=4:
+            n=min(range(4,min(11,best)+1),key=lambda n: 3+cost[offset+n])
+            if 3+cost[offset+n]<bestcost: bestcost=3+cost[offset+n]; choice=(3,n,previous)
+        cost[offset]=bestcost; choices[offset]=choice
+    out=bytearray(); offset=0
+    while offset<size:
+        kind,n,previous=choices[offset]
+        if kind==0: out.append(n-1); out.extend(data[offset:offset+n])
+        elif kind==1: out.extend((0x80|(n-1),data[offset]))
+        elif kind==2: out.extend((255,n)); out.extend(((previous-offset)&65535).to_bytes(2,'big'))
+        else:
+            out.append(253)
+            out.extend((((n-4)<<13)|((previous-offset)&8191)).to_bytes(2,'big'))
+        offset+=n
+    cache.parent.mkdir(exist_ok=True)
+    cache.write_bytes(out)
+    return bytes(out)
+
 
 
 def address(offset, register):
@@ -340,15 +414,24 @@ def compile_world(scene):
                 assert pages[y*128+x] == 2*tiles[bytes([0x88])*32]
                 ids.append(2*tiles.setdefault(data,len(tiles)))
         (OUT/'flag.bin').write_bytes(bytes(ids))
+    if PHASE4:
+        from phase4_assets import generate
+        generate(OUT, tiles)
     # Generate a direct paint routine per unique tile. Keep the current
     # colour pair in D across stores to avoid reloading uniform roads.
+    if PHASE4 and len(tiles) > 32:
+        raise ValueError("Phase 4 painter tables require at most 32 tile patterns")
     if len(tiles) > 64:
         raise ValueError("Tile jump table exceeds signed 6809 B offset")
-    if ROUND:
+    if ROUND and not PHASE4:
         from round_assets import round_assets
         from round_text import generate_text
         round_assets(OUT,FLAGS,scene,pages,tiles[bytes([0x88])*32]*2)
         generate_text(OUT)
+    if PHASE4:
+        from round_text import generate_text
+        generate_text(OUT)
+        (OUT/'tile_patterns.bin').write_bytes(b''.join(sorted(tiles,key=tiles.get)))
     if CAPACITY or PICKUP:
         capacity_radar()
         (OUT/'capacity.inc').write_text(f'road_id equ {2*tiles[bytes([0x88])*32]}\n')
@@ -356,7 +439,7 @@ def compile_world(scene):
     code = ["        org $c000"]
     # Second table paints both copies with a single decode and colour load.
     code.append("        fdb " + ",".join(f"paint_{n}" for n in range(len(tiles))))
-    code.append("        fill 0,$c080-*")
+    code.append("        fill 0,$c040-*" if PHASE4 else "        fill 0,$c080-*")
     code.append("        fdb " + ",".join(f"dual_{n}" for n in range(len(tiles))))
     for mirrored in (False, True):
         for n, data in enumerate(tiles):
@@ -371,6 +454,16 @@ def compile_world(scene):
                     if mirrored:
                         code.append(f"        std {offset+16384},x")
             code.append("        rts")
+    if PHASE4:
+        code += ['p4_clip_span','        tst <$20','        beq p4_span_done',
+                 '        lda <$6c','        suba <$68','        cmpa #29',
+                 '        bhs p4_span_empty','        nega','        adda #29',
+                 '        cmpa <$7e','        bhs p4_span_done','        sta <$7e',
+                 'p4_span_done','        rts','p4_span_empty','        clr <$7e','        rts']
+        code += ['p4_clip_column','        tst <$20','        beq p4_column_visible',
+                 '        lda <$a2','        suba <$68','        inca',
+                 '        cmpa #30','        blo p4_column_visible','        puls x,pc',
+                 'p4_column_visible','        lda <$7a','        rts']
     (OUT/"paint.asm").write_text("\n".join(code)+"\n")
     # Only horizontal spans can combine adjacent tiles. Column dispatch
     # keeps the original single-tile tables in the painter page.
@@ -416,42 +509,111 @@ def compile_world(scene):
 
 
 def sprite_layout(v):
+    if PHASE4 and v>=16:
+        # Eight extra poses x two pixel alignments x two colours.
+        return 24+(v-16)//4, 768*((v-16)%4), 6144+512*((v-16)%4)
     # Eight draw slots per page. The two body colours share four erasers.
     return 52 + (v % 8)//4, 768*(v%4 + 4*(v//8)), 6144 + 512*(v%4)
 
 
 def maze_car_passes():
     """Unroll six fixed save slots. Variant table holds MMU page and entry high byte."""
-    lines = []
+    lines = ['        include "sprite_labels.inc"'] if PHASE4 else []
     for label, index in (("car_variants", 1), ("car_erasers", 2)):
         lines.append(label)
-        for v in range(16):
+        for v in range(48 if PHASE4 else 16):
+            if PHASE4:
+                lines.append(f'        fdb p4_{"draw" if index==1 else "undo"}_{v}')
+                continue
             layout = sprite_layout(v)
             lines.append(f"        fcb {layout[0]},${0xc0+layout[index]//256:02x}")
+    if PHASE4:
+        lines.append('car_pages')
+        for v in range(48):
+            body = 1+(v-16)//16 if v>=16 else 1+v//8
+            lines.append(f'        fcb p4_bank_{v},p4_bank_{v}')
+    if PHASE4:
+        lines.append('car_undo_pages')
+        for v in range(48):
+            direction=4+((v-16)%16)//2 if v>=16 else (v%8)//2
+            page=62+(2*direction+v%2)//12
+            lines.append(f'        fcb {page},{page}')
     lines += ["restore_sprites", "        jsr get_old", "        lbeq cars_restored"]
-    for i in range(2 if ROUND else 6):
-        old = f"$b000+old_cars+{3*i}"
+    if PHASE4:
+        lines += ["        lda parity", "        adda #52", "        sta MMU+5"]
+    for i in range(2 if ROUND and not PHASE4 else 6):
+        old = f"$b000+vehicle_save+864+{3*i}" if PHASE4 else f"$b000+old_cars+{3*i}"
         lines += [f"        ldd {old}", "        cmpa #255", f"        beq restored_{i}",
-                  "        jsr map_row", f"        ldb {old}+2", "        ldy #car_erasers",
-                  "        ldd b,y", "        sta MMU+6", "        tfr b,a",
-                  "        clrb", "        tfr d,y", f"        ldu #$b000+vehicle_save+{144*i+16}",
+                  "        jsr map_row", f"        ldb {old}+2",
+                  *( ["        ldy #car_undo_pages", "        lda b,y", "        sta MMU+4", "        ldy #car_erasers", "        ldy b,y"] if PHASE4 else
+                     ["        ldy #car_erasers", "        ldd b,y", "        sta MMU+6", "        tfr b,a", "        clrb", "        tfr d,y"] ), f"        ldu #$b000+vehicle_save+{144*i+16}",
                   "        jsr ,y", f"restored_{i}"]
+    if PHASE4:
+        lines += ["        lda parity", "        adda #62", "        sta MMU+5"]
     lines += ["cars_restored", "        rts", "draw_sprites"]
-    for i in reversed(range(2 if ROUND else 6)):
-        old = f"$b000+old_cars+{3*i}"
+    if PHASE4:
+        lines += ["        pshs cc", "        orcc #$10", "        lda #1", "        sta p4_rom_busy",
+                  "        lda #62", "        sta MMU+6",
+                  "        lda parity", "        adda #52", "        sta MMU+5"]
+    for i in reversed(range(2 if ROUND and not PHASE4 else 6)):
+        old = f"$b000+vehicle_save+864+{3*i}" if PHASE4 else f"$b000+old_cars+{3*i}"
         car = f"car_state+{3*i}"
-        lines += [f"        ldd {car}", "        cmpa #255", f"        beq hidden_{i}",
-                  "        adda camera_y", "        lsrb", "        addb camera_x",
-                  f"        std {old}", "        jsr map_row", f"        lda {car}+1",
+        if PHASE4 and i>=2:
+            lines += [f'        lda {car}','        cmpa #255',f'        lbeq hidden_{i}',
+                      '        tst p4_overflow',f'        beq paint_car_{i}',
+                      f'        ldx #{car}','        jsr p4_occluded',f'        beq paint_car_{i}',
+                      '        lda #255',f'        sta {old}',f'        lbra drawn_{i}',f'paint_car_{i}']
+        lines += [f"        lda {car}", f"        ldb {car}+1",
+                  "        adda camera_y", "        lsrb", "        addb camera_x"] if (PHASE4 and i >= 2) else [
+                  f"        ldd {car}", "        cmpa #255", f"        beq hidden_{i}",
+                  "        adda camera_y", "        lsrb", "        addb camera_x"]
+        if PHASE4:
+            lines += [f'        tst {car}+2', f'        bpl p4_xlow_{i}',
+                      '        addb #128', f'p4_xlow_{i}']
+        lines += [f"        std {old}", "        jsr map_row", f"        lda {car}+1",
                   f"        ldb {car}+2", "        lsra", "        rolb", "        lslb"]
         if i:
-            lines.append("        addb #16")
+            if PHASE4:
+                lines += ['        cmpb #16','        blo cardinal_rival_'+str(i),
+                          '        addb #48','        bra rival_variant_'+str(i),
+                          'cardinal_rival_'+str(i),'        addb #16','rival_variant_'+str(i)]
+            else:
+                lines.append("        addb #16")
+        elif PHASE4:
+            lines += ['        cmpb #16','        blo player_variant','        addb #16','player_variant']
         lines += [f"        stb {old}+2", f"        ldu #$b000+vehicle_save+{144*i+16}",
                   "        jsr draw_visible", f"        bra drawn_{i}", f"hidden_{i}",
                   f"        sta {old}", f"drawn_{i}"]
-    lines += ["        rts", "draw_visible", "        ldy #car_variants", "        ldd b,y",
-              "        sta MMU+6", "        tfr b,a", "        clrb", "        tfr d,y", "        jmp ,y"]
+    lines += (["        lda parity", "        adda #62", "        sta MMU+5",
+               "        clr p4_rom_busy", "        puls cc,pc", "draw_visible"]
+              if PHASE4 else ["        rts", "draw_visible"])
+    if PHASE4:
+        lines += ['        ldy #car_pages','        lda b,y','        sta BANK',
+                  '        sta $ffde',
+                  '        ldy #car_variants','        ldy b,y',
+                  '        jsr ,y','        sta $ffdf','        rts']
+        lines += ['p4_occluded','        stx save_ptr','        ldy #car_state+3','        ldd ,x',
+                  'p4_occlusion_next','        cmpd ,y','        bne p4_occlusion_advance',
+                  '        lda 2,x','        cmpa 2,y','        bne p4_occlusion_reload',
+                  '        lda #1','        rts','p4_occlusion_reload','        ldd ,x',
+                  'p4_occlusion_advance','        leay 3,y','        cmpy save_ptr',
+                  '        blo p4_occlusion_next','        clra','        rts']
+    else:
+        lines += ["        ldy #car_variants", "        ldd b,y", "        sta MMU+6", "        tfr b,a", "        clrb", "        tfr d,y", "        jmp ,y"]
     (OUT / "maze_cars.inc").write_text("\n".join(lines)+"\n")
+
+
+def phase4_sprite_pages():
+    """Keep unrolled erasers in the unused lower halves of the owner pages."""
+    for half in (0,1):
+        lines=['        org $8000']
+        for pose in range(half*12,half*12+12):
+            direction,shift=divmod(pose,2)
+            variants=[2*direction+shift,8+2*direction+shift] if direction<4 else [16+2*(direction-4)+shift,32+2*(direction-4)+shift]
+            lines += [f'p4_undo_{v}' for v in variants]
+            _,undo=maze_sprite(sprite_rows(1,direction,shift))
+            lines += undo
+        (OUT/f'sprite_page_{62+half}.asm').write_text('\n'.join(lines)+'\n')
 
 
 def maze_sprite(rows):
@@ -487,7 +649,7 @@ def maze_sprite(rows):
                         if c:
                             draw.append(f'        or{r} #${c:02x}')
                     else:
-                        draw.append(f'        ld{r} #${c:02x}')
+                        draw.append(f'        clr{r}' if PHASE4 and c==0 else f'        ld{r} #${c:02x}')
             draw.append(f'        st{reg} {loc}')
             saved += 1+pair
             x += 1+pair
@@ -538,8 +700,11 @@ def main():
     (OUT/'sprites.inc').write_text('sprite_data\n        includebin "sprites.bin"\n')
     (OUT/'copy_row.inc').write_text(''.join(f'        ldd {address(i,"u")}\n        std {address(i,"x")}\n' for i in range(0,160,2)))
     # Assemble maze draw and restore separately so each slot can be checked.
-    for variant in range(16):
-      body=1+variant//8; direction=(variant%8)//2; shift=variant%2
+    for variant in range(48 if PHASE4 else 16):
+      if variant>=16:
+        body=1+(variant-16)//16; direction=4+((variant-16)%16)//2; shift=variant%2
+      else:
+        body=1+variant//8; direction=(variant%8)//2; shift=variant%2
       rows=sprite_rows(body,direction,shift)
       code=[f'        org ${0xc000+(variant%4)*2048:04x}']
       if FULL:
@@ -567,6 +732,8 @@ def main():
       restore += [f'        lda {address(y*9+8,"u")}',f'        sta {address(y*256+8,"x")}']
     (OUT/'restore_car.inc').write_text('\n'.join(restore)+'\n')
     if FULL:
+        if PHASE4:
+            phase4_sprite_pages()
         maze_car_passes()
         # Active-low matrix, grouped by column. Each pair is (row mask,
         # game bit). Left/A, right/D, up/W, down/S, Space, B, F and H.
@@ -594,14 +761,25 @@ def main():
             fuel.append("        rts")
         (OUT / 'fuel.inc').write_text('\n'.join(fuel)+'\n')
     compile_hud(entries,'hud_pair')
-    print(f'Compiled authentic Maze 0, 16 masked car variants, {len(entries)} sparse HUD bytes.')
+    if PHASE4:
+        remap = lambda c: (0 if c == 15 else 7 if c == 3 else c)
+        compile_hud(entries, 'hud_light')
+    print(f'Compiled authentic Maze 0, {48 if PHASE4 else 16} masked car variants, {len(entries)} sparse HUD bytes.')
     (OUT/'assets.json').write_text(json.dumps(dict(crop_cells=CROP,loop_cells=RECT,route_pixels=len(ROUTE),hud_width_bytes=HUD_BYTES,hud_height=HUD_HEIGHT,hud_entries=len(entries),palette=list(PALETTE)),indent=2))
 
 
+def hud_ink(value,name):
+    if name != 'hud_light': return value
+    return sum((6 if ((value >> n)&15)==15 else 12 if ((value >> n)&15)==3 else ((value >> n)&15)) << n for n in range(0,16,4))
+
 def compile_hud(entries,name):
     hud_code = ['        org $c000', '        jmp >static_draw', '        jmp >static_restore']
+    if PHASE4:
+        hud_code += ['        jmp >mask_restore', '        jmp >mask_fill', '        jmp >mask_copy', '        jmp >mask_edges', '        jmp >mask_all']
     for restoring in (False,True):
       code=['        org $c000']
+      if PHASE4 and not restoring:
+          code += ['        ldy #$6666' if name == 'hud_light' else '        ldy #$ffff','        ldu #$6666']
       saved=0
       # Two mapped pages cover 32 rows even at line 31 plus the maze bias.
       height = 32 if FULL else 16
@@ -645,14 +823,19 @@ def compile_hud(entries,name):
                 code.append(f'        ldd {slot}')
             else:
                 code += [f'        lda {loc}', f'        ldb {other}', f'        std {slot}',
-                         f'        ldd #${c*256+c2:04x}']
+                         f'        ldd #${hud_ink(c*256+c2,name):04x}']
             code += [f'        sta {loc}', f'        stb {other}']
             i += 2
             continue
           if restoring: code += [f'        ld{reg} {slot}']
           else:
             if pair: c=c*256+group[i+1][2]
-            code += [f'        ld{reg} {loc}',f'        st{reg} {slot}',f'        ld{reg} #${c:x}']
+            if PHASE4 and pair and c in (0xffff,0x6666):
+                constant='y' if c==0xffff else 'u'
+                code += [f'        ldd {loc}',f'        std {slot}',f'        st{constant} {loc}']
+                i+=2
+                continue
+            code += [f'        ld{reg} {loc}',f'        st{reg} {slot}',f'        ld{reg} #${hud_ink(c,name):x}']
           code += [f'        st{reg} {loc}'];i+=2 if pair else 1
         saved+=len(group)
       if FULL:
@@ -664,6 +847,104 @@ def compile_hud(entries,name):
       else:
           (OUT/('hud_restore.asm' if restoring else 'hud_draw.asm')).write_text('\n'.join(code)+'\n')
     if FULL:
+        if PHASE4:
+            hud_code += ['owner equ $04','page equ $06','cache_page equ $6b','base_x equ $12','base_y equ $13','bias equ $77',
+                         'hud_mode equ $20','view_x equ $35','view_y equ $37',
+                         'refilled equ $73','parity equ $76','MMU equ $ffa0',
+                         '        include "../../src/scroll_demo/phase4_hud.inc"']
+        if PHASE4:
+            patterns = (OUT/'tile_patterns.bin').read_bytes()
+            hud_code += [
+                '        fill 0,$de00-*',
+                'reveal_strip',
+                '        lda $014e',
+                '        anda #3',
+                '        ldb #$0b',
+                '        exg a,b',
+                '        std $015d',
+                'reveal_tile',
+                '        ldb <$8c',
+                '        cmpb #29',
+                '        beq reveal_map',
+                '        lda <$7f',
+                '        cmpa #29',
+                '        beq reveal_map',
+                '        anda #3',
+                '        bne reveal_address_ready',
+                'reveal_map',
+                '        lda <$7f',
+                '        lsra',
+                '        lsra',
+                # The partial column painter shares the 29-tile mirror extent.
+                '        ldb <$7f',
+                '        cmpb #29',
+                '        bhs reveal_single',
+                '        ldb #16',
+                '        bra reveal_mirror',
+                'reveal_single',
+                '        clrb',
+                'reveal_mirror',
+                '        stb $015b',
+                '        pshs a',
+                '        lda $0143',
+                '        deca',
+                '        lsla',
+                '        tst $015b',
+                '        beq reveal_width_index',
+                '        adda #8',
+                'reveal_width_index',
+                '        ldu #reveal_widths',
+                '        ldu a,u',
+                '        stu $0151',
+                '        puls a',
+                '        adda <$6b',
+                '        sta $ffa2',
+                '        inca',
+                '        sta $ffa3',
+                '        deca',
+                '        adda $015b',
+                '        sta $ffa4',
+                '        inca',
+                '        sta $ffa5',
+                '        lda <$7f',
+                '        anda #3',
+                'reveal_address_ready',
+                '        lsla',
+                '        lsla',
+                '        lsla',
+                '        adda #$40',
+                '        clrb',
+                '        addd <$7c',
+                '        tfr d,x',
+                '        ldb ,y+',
+                '        tfr b,a',
+                '        ldb #16',
+                '        mul',
+                '        addd $015d',
+                '        tfr d,u',
+                '        jsr [$0151]',
+                'reveal_painted',
+                '        inc <$7f',
+                '        lda <$7f',
+                '        anda #63',
+                '        sta <$7f',
+                '        dec <$8c',
+                '        lbne reveal_tile',
+                '        rts',
+                'reveal_widths',
+                '        fdb reveal_1,reveal_2,reveal_3,reveal_4,reveal_dual_1,reveal_dual_2,reveal_dual_3,reveal_dual_4',
+            ]
+            for dual in (False,True):
+                pfx = 'reveal_dual_' if dual else 'reveal_'
+                for width in (1,2):
+                    hud_code += [f'{pfx}{width}']
+                    reg = 'a' if width==1 else 'd'
+                    for row in range(8):
+                        hud_code += [f'        ld{reg} {row*4},u',f'        st{reg} {row*256},x']
+                        if dual: hud_code += [f'        st{reg} {16384+row*256},x']
+                    hud_code += ['        rts']
+                hud_code += [f'{pfx}3',f'        jsr {pfx}2','        leau 2,u','        leax 2,x',f'        jmp {pfx}1']
+                hud_code += [f'{pfx}4',f'        jsr {pfx}2','        leau 2,u','        leax 2,x',f'        jmp {pfx}2']
         (OUT/f'{name}.asm').write_text('\n'.join(hud_code)+'\n')
 
 

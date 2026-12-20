@@ -1,6 +1,9 @@
 ; Page 54, mapped at $c000. All video writes target the hidden owner.
 ; State: 0 ready, 1 drive, 2 crash, 3 tally, 4 game over, 5 round two.
 game_setup
+        ifdef PHASE4
+        jsr p4_init
+        endc
         ldx #score
 game_zero
         clr ,x+
@@ -14,6 +17,9 @@ game_zero
         sta game_delay
         rts
 round_objects
+        ifdef PHASE4
+        jmp p4_round
+        else
         lda #10
         sta flags_left
         ldy #flag_table
@@ -40,19 +46,32 @@ install_flag
         cmpu #game_flags+10
         blo install_flag
         rts
+        endc
 game_life
         jsr player_reset
+        ifndef PHASE4
         jsr rival_reset
         jsr awards_life
+        else
+        jsr p4_life
+        endc
         clr game_state
         clr game_dirty
         clr game_flash
         clr smoke_time
         clr game_smokes
         clr game_slow
+        ifdef PHASE4
+        ldx #game_clouds
+clear_clouds
+        clr ,x+
+        cmpx #smoke_history+1
+        blo clear_clouds
+        else
         clr game_clouds
         clr game_clouds+3
         clr game_clouds+6
+        endc
         ldd #544
         std game_speed
         lda #75
@@ -61,11 +80,24 @@ game_life
         sta game_grace
         rts
 game_tick
+        ifdef PHASE4
+        lda pressed
+        bita #$40
+        beq p4_theme_ready
+        lda hud_mode
+        eora #1
+        sta hud_mode
+        inc game_cold
+p4_theme_ready
+        endc
         lda game_state
         cmpa #1
         lbeq game_drive
         tsta
         bne game_wait
+        ifdef PHASE4
+        jsr p4_start
+        endc
         lda pressed
         bita #16
         bne game_go
@@ -82,6 +114,9 @@ game_wait
         bne test_tally
         dec game_delay
         bne game_idle
+        ifdef PHASE4
+        jmp p4_loss
+        endc
         tst lives
         beq game_lost
         jsr game_life
@@ -94,6 +129,16 @@ game_lost
         sta game_event
         rts
 test_tally
+        ifdef PHASE4
+        cmpa #5
+        bne p4_not_banner
+        dec game_delay
+        bne p4_banner_wait
+        clr game_state
+p4_banner_wait
+        rts
+p4_not_banner
+        endc
         cmpa #3
         beq game_tally
         lda pressed
@@ -144,8 +189,12 @@ game_drive
         subd #32
         std game_speed
 drive_smoke
+        ifdef PHASE4
+        jsr p4_tick
+        else
         jsr smoke_tick
         jsr game_contact
+        endc
         tst game_grace
         beq can_crash
         dec game_grace
@@ -176,6 +225,14 @@ check_flags
         addb nearest+1
         std nearest
 search_flags
+        ifdef PHASE4
+        ldd nearest
+        cmpd p4_last_nearest
+        bne p4_search_flags
+        rts
+p4_search_flags
+        std p4_last_nearest
+        endc
         ldu #game_flags
         ldy #flag_table
         ldd nearest
@@ -249,14 +306,31 @@ repair_copy
         ldd #$8888
         include "round_clear.inc"
         rts
+        ifdef PHASE4
+flag_table equ $1100
+        else
 flag_table
         includebin "round_flags.bin"
+        endc
 directions
         fcb 1,0,0,1,255,0,0,255
 nearest equ $036a
 game_kind equ $036c
+        ifdef PHASE4
+game_clouds equ $1470
+cloud_slots equ 12
+cloud_end equ game_clouds+3*cloud_slots
+smoke_history equ cloud_end
+        else
 game_clouds equ $0370
+        endc
         include "round_smoke.inc"
         include "round_display.inc"
         include "awards.inc"
         include "rival.inc"
+
+        ifdef PHASE4
+        include "phase4_game.inc"
+        include "phase4_hud_patch.inc"
+        include "phase4_hud_aux.inc"
+        endc

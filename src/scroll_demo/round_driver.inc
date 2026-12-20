@@ -79,6 +79,9 @@ update_cars
         ; Teleport only between lives or rounds. Suppress the display
         ; during reseeding, then start the next life with a fresh clock.
         clr game_cold
+        ifdef PHASE4
+        jsr p4_clear_effects
+        endc
         ldx #history
 round_invalidate
         clr ,x+
@@ -95,7 +98,11 @@ round_black
         jsr choose_surface
         clr $b003
         jsr stream_edges
+        ifdef PHASE4
+        jsr p4_hud_clone
+        else
         jsr wait_fresh_blank
+        endc
         jsr flip_video
         ldx #demo_palette
         ldy #PALETTE
@@ -107,4 +114,7 @@ round_colors
         lda fields
         sta sim_field
 game_projected
+        ifdef PHASE4
+        clr p4_busy
+        endc
         rts

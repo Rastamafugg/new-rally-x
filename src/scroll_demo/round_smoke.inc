@@ -1,9 +1,87 @@
+        ifdef PHASE4
+; $0F67-$1009: two released samples, two held, three successful writes.
+; Keep unhit clouds while their cell intersects the 32-tile backing
+; window. Its 16-pixel margins around the playfield are an approximation.
+smoke_tick
+        lda held
+        lsla
+        lsla
+        lsla
+        lsla
+        rol smoke_history
+        lda smoke_history
+        anda #15
+        cmpa #3
+        bne p4_cloud_try
+        tst game_smokes
+        bne p4_cloud_try
+        jsr awards_smoke
+        tsta
+        beq p4_cloud_try
+        lda #3
+        sta game_smokes
+        lda #5
+        sta game_event
+        ldd #$ffff
+        std game_next
+p4_cloud_try
+        tst game_smokes
+        beq p4_smoke_done
+        lda progress
+        cmpa #12
+        blo p4_smoke_done
+        ldd cell_x
+        cmpd game_next
+        beq p4_smoke_done
+        std game_next
+        jsr p4_on_rock
+        tsta
+        bne p4_smoke_done
+        ldd game_next
+        ldu #game_flags
+        ldy #flag_table
+p4_cloud_road
+        tst ,u+
+        beq p4_cloud_pass
+        cmpd ,y
+        beq p4_smoke_done
+p4_cloud_pass
+        leay 33,y
+        cmpu #game_flags+10
+        blo p4_cloud_road
+        ldx #game_clouds
+        ldy #0
+p4_cloud_free
+        tst ,x
+        beq p4_cloud_empty
+        cmpd 1,x
+        beq p4_smoke_done
+        bra p4_cloud_next
+p4_cloud_empty
+        cmpy #0
+        bne p4_cloud_next
+        tfr x,y
+p4_cloud_next
+        leax 3,x
+        cmpx #cloud_end
+        blo p4_cloud_free
+        cmpy #0
+        beq p4_smoke_done
+        std 1,y
+        lda #1
+        sta ,y
+        dec game_smokes
+p4_smoke_done
+        rts
+        else
 ; Three road placement attempts per accepted input. A slot lives for up
 ; to 240 ticks unless contacted first. The unhit lifetime is provisional.
 smoke_tick
         ldx #game_clouds
 age_smoke
-        tst ,x
+        lda ,x
+        beq age_next
+        cmpa #$ff
         beq age_next
         dec ,x
 age_next
@@ -117,3 +195,4 @@ was_stunned
 contact_done
         tfr b,a
         rts
+        endc

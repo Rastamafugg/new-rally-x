@@ -12,6 +12,9 @@
   </tileset>
   <tileset firstgid="259" source="hud-parts.tsx" />
   <layer id="3" name="Score label" width="12" height="28">
+    <properties>
+      <property name="phase4-letter-spacing" type="int" value="2" />
+    </properties>
     <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,
 0,84,68,80,83,70,0,0,0,0,0,0,
@@ -76,6 +79,9 @@
 </data>
   </layer>
   <layer id="5" name="Fuel" width="12" height="28" tintcolor="#ffff00">
+    <properties>
+      <property name="phase4-letter-spacing" type="int" value="2" />
+    </properties>
     <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,
@@ -108,6 +114,9 @@
 </data>
   </layer>
   <layer id="6" name="Round" width="12" height="28" tintcolor="#ffff00">
+    <properties>
+      <property name="phase4-letter-spacing" type="int" value="2" />
+    </properties>
     <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,

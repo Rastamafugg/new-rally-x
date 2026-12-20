@@ -409,11 +409,19 @@ stream_edges
         ; two-tile crossing can force four full rows into one frame.
         lda #51
         sta MMU+6
+        ; Scanout below uses the page and row left by the last update.
+        ; Complete the alternate alignment first on every target.
         lda surface
         eora #2
         jsr update_ring
+        ifdef PHASE4
+        jsr p4_reveal
+        endc
         lda surface
         jsr update_ring
+        ifdef PHASE4
+        jsr p4_reveal
+        endc
         lda parity
         adda #62
         sta MMU+5
@@ -451,6 +459,33 @@ stream_edges
         andb #6
         stb camera_x
         rts
+
+        ifdef PHASE4
+ ; Restore only bytes which leave the panel, before masking entering edges.
+p4_reveal
+        lda #54
+        sta MMU+6
+        jsr p4_reveal_prepare
+        lda #51
+        sta MMU+6
+        rts
+
+p4_reveal_blit
+        lda #58
+        sta MMU+6
+        jsr $de00
+        bra p4_reveal_ret
+
+p4_reveal_col
+        lda #51
+        sta MMU+6
+        jsr paint_column_part
+p4_reveal_ret
+        lda #54
+        sta MMU+6
+        rts
+
+        endc
 
 ; X points to the previous tile coordinates for this alignment and parity.
 update_ring
@@ -492,7 +527,7 @@ wrap_y
         sta prior_edge
         clr 64,x
         tst 2,x
-        beq cold
+        lbeq cold
         ldd target_x
         cmpd ,x
         lbeq keep_prefix
@@ -502,14 +537,14 @@ wrap_y
         nega
 abs_x
         cmpa #41
-        bhs cold
+        lbhs cold
         lda target_y
         suba 1,x
         bpl abs_y
         nega
 abs_y
         cmpa #29
-        bhs cold
+        lbhs cold
         tsta
         lbeq horizontal_run
         ldb target_x
@@ -518,7 +553,7 @@ abs_y
         ; At a turn, a fully prepared strip already covers the old
         ; window shifted one tile. Only paint the perpendicular edge.
         cmpa #1
-        bne tile_row
+        lbne tile_row
         lda prepared+1
         cmpa #29
         bne check_row
@@ -528,20 +563,20 @@ abs_y
         ldb prepared
         beq turn_right
         cmpb #2
-        bne tile_row
+        lbne tile_row
         deca
         bra turn_column
 turn_right
         inca
 turn_column
         cmpa target_x
-        bne tile_row
+        lbne tile_row
         sta ,x
         lda #1
         jmp vertical_run
 check_row
         cmpa #41
-        bne tile_row
+        lbne tile_row
         ldb #1
         lda target_y
         cmpa 1,x
@@ -555,8 +590,57 @@ turn_check
 cold
         inc refilled
         clr 2,x
-        bra entire_row
+        lbra entire_row
 tile_row
+        ifdef PHASE4
+        lda target_x
+        suba ,x
+        bpl p4_diag_dx
+        nega
+p4_diag_dx
+        cmpa #1
+        bne p4_tile_row_full
+        lda target_y
+        suba 1,x
+        bpl p4_diag_dy
+        nega
+p4_diag_dy
+        cmpa #1
+        bne p4_tile_row_full
+        ; 1x1 diagonal corner: paint 1 full row + 1 full column instead of 29 spans.
+        clr prefix_len
+        lda #41
+        sta span_len
+        lda target_y
+        cmpa 1,x
+        blo p4_diag_up
+        adda #28
+p4_diag_up
+        sta strip_pos
+        pshs x
+        jsr paint_row_part
+        puls x
+        ; The entering row already painted the corner. Omit that tile
+        ; from the column, starting below it on an upward diagonal.
+        lda ty
+        cmpa target_y
+        bne p4_diag_column
+        inc prefix_len
+p4_diag_column
+        lda #28
+        sta rows_left
+        lda target_x
+        cmpa ,x
+        blo p4_diag_left
+        adda #40
+p4_diag_left
+        sta strip_pos
+        pshs x
+        jsr paint_column_part
+        puls x
+        lbra remember_window
+p4_tile_row_full
+        endc
         lda target_x
         sta tx
         lda #41
@@ -582,13 +666,17 @@ paint_span
         jsr draw_span
         puls x
 row_done
-        inc physical
         lda physical
+        inca
         anda #63
         sta physical
         inc ty
         dec rows_left
-        bne tile_row
+        ifdef PHASE4
+        lbne p4_tile_row_full
+        else
+        lbne tile_row
+        endc
         bra remember_window
 entire_row
         lda target_x
@@ -598,8 +686,8 @@ entire_row
         pshs x
 vertical_span
         jsr draw_span
-        inc physical
         lda physical
+        inca
         anda #63
         sta physical
         inc ty
@@ -659,6 +747,16 @@ idle_row
         cmpa #41
         beq retain_prefix
 idle_prepare
+        ifdef PHASE4
+        jsr p4_idle_prefix
+        lda #41
+        jsr p4_idle_size
+        beq retain_prefix
+        sta span_len
+        pshs x
+        jsr paint_row_part
+        puls x,pc
+        else
         stb 16,x
         lda #41
         sta 17,x
@@ -667,6 +765,7 @@ idle_prepare
         pshs x
         jsr paint_row_part
         puls x,pc
+        endc
 retain_prefix
         lda prepared+1
         sta 17,x
@@ -696,6 +795,35 @@ idle_column
         cmpa #29
         beq retain_prefix
 idle_column_start
+        ifdef PHASE4
+        jsr p4_idle_prefix
+        lda #29
+        jsr p4_idle_size
+        lbeq retain_prefix
+        sta rows_left
+        pshs x
+        jsr paint_column_part
+        puls x,pc
+p4_idle_prefix
+        stb 16,x
+        clra
+        cmpb prepared
+        bne p4_idle_prefix_done
+        lda prepared+1
+p4_idle_prefix_done
+        sta prefix_len
+        rts
+p4_idle_size
+        suba prefix_len
+        cmpa #row_budget
+        bls p4_idle_capped
+        lda #row_budget
+p4_idle_capped
+        adda prefix_len
+        sta 17,x
+        suba prefix_len
+        rts
+        else
         stb 16,x
         lda #29
         sta 17,x
@@ -704,6 +832,7 @@ idle_column_start
         pshs x
         jsr paint_column_part
         puls x,pc
+        endc
 
 prepared equ $a0
 strip_pos equ $a2
@@ -775,15 +904,21 @@ prepare_left
 start_turn
         sta strip_pos
         stb 16,x
+        ifdef PHASE4
+        lda #8
+        else
         lda prepared+1
         lsra
         adda #row_budget
         cmpa #29
         bls turn_size
         lda #29
+        endc
 turn_size
+        ifndef PHASE4
         tsta
         lbeq remember_window
+        endc
         sta 17,x
         sta rows_left
         pshs x
@@ -807,8 +942,16 @@ continue_rows
         adda #1
         cmpa #2
         lbhi remember_window
+        ifdef PHASE4
+        ; A completed row consumes 41-prefix tiles. Advancing the next
+        ; prefix by six caps a single-row visit at 47 tiles, instead of
+        ; allowing the old prefix-dependent burst of up to 60 tiles.
+        ldb #6
+        lda #41
+        else
         lda #41
         ldb #row_budget
+        endc
         jsr plan_prefix
         lbeq remember_window
         sta span_len
@@ -830,7 +973,11 @@ paint_row_part
         jmp draw_span
 
 multi_strip equ $a6
+        ifdef PHASE4
+row_budget equ 19
+        else
 row_budget equ 6
+        endc
 idle_request equ $a8
 prior_edge equ $b0
 take_prefix
@@ -859,6 +1006,13 @@ prefix_reset
 plan_prefix
         tst multi_strip
         bne no_extra
+        ifdef PHASE4
+        pshs a
+        lda <p4_render_load
+        cmpa #2
+        puls a
+        bhs no_extra
+        endc
         addb prepared+1
         pshs b
         cmpa ,s+
@@ -949,8 +1103,13 @@ turn_down
 turn_prepare
         sta strip_pos
         stb 16,x
+        ifdef PHASE4
+        ; A perpendicular prefix does not carry any painted row tiles.
+        lda #8
+        else
         lda prepared+1
         adda #row_budget
+        endc
         sta span_len
         sta 17,x
         pshs x
@@ -962,7 +1121,11 @@ more_columns
         cmpa #109
         lbhs remember_window
         lda #29
+        ifdef PHASE4
+        ldb #5
+        else
         ldb #row_budget-1
+        endc
         jsr plan_prefix
         lbeq remember_window
         sta rows_left
@@ -972,7 +1135,11 @@ more_columns
         lbra remember_window
 
 paint_column_part
+        ifdef PHASE4
+        jsr p4_clip_column
+        else
         lda ring_y
+        endc
         adda prefix_len
         anda #63
         sta physical
@@ -981,12 +1148,10 @@ paint_column_part
         sta ty
         ; Two consecutive map pages cover any 29-row source strip.
         lda ty
-        lsra
-        lsra
-        lsra
-        lsra
-        lsra
-        lsra
+        rola
+        rola
+        rola
+        anda #3
         adda #48
         sta MMU+4
         inca
@@ -1032,8 +1197,17 @@ column_page
         ldb physical
         cmpb #29
         bhs column_single
+        ifdef PHASE4
+p4_col_dual
+        ; Keep the mirrored row coherent even while scanout uses the ring.
+        ; Upward wrap can expose this copy on the next buffer visit.
+        lda MMU+2
+        ldu #$c040
+        adda #16
+        else
         ldu #$c080
         adda #15
+        endc
         sta MMU+4
         inca
         sta MMU+5
@@ -1092,13 +1266,18 @@ columns_complete
         rts
 
 draw_span
+        ifdef PHASE4
+        jsr p4_clip_span
+        tst span_len
+        bne p4_span_nonempty
+        rts
+p4_span_nonempty
+        endc
         lda ty
-        lsra
-        lsra
-        lsra
-        lsra
-        lsra
-        lsra
+        rola
+        rola
+        rola
+        anda #3
         adda #48
         sta MMU+4
         lda ty
@@ -1137,14 +1316,28 @@ stage_ids
         ldy #$0200
         ldu #dual_span_table
         lda physical
+        ifdef PHASE4
+        tfr a,b
+        endc
         lsra
         lsra
         adda cache_page
+        ifdef PHASE4
+        sta MMU+2
+        inca
+        sta MMU+3
+        adda #15
+        else
         adda #16
+        endc
         sta MMU+4
         inca
         sta MMU+5
+        ifdef PHASE4
+        bra p4_span_mapped
+        else
         lda physical
+        endc
 single_span
         tfr a,b
         lsra
@@ -1153,6 +1346,7 @@ single_span
         sta MMU+2
         inca
         sta MMU+3
+p4_span_mapped
         andb #3
         lslb
         lslb
