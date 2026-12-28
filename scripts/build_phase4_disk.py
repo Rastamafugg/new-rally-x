@@ -13,6 +13,8 @@ import sys
 from tempfile import TemporaryDirectory
 import zlib
 
+from build_phase4_audio import compile_audio
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "scroll_demo"
@@ -218,7 +220,6 @@ def compile_gameplay():
     pages = {
         0x30: (work / "tile_map_30.bin").read_bytes(),
         0x31: (work / "tile_map_31.bin").read_bytes(),
-        0x32: AUDIO_STUB,
         0x33: paint.ljust(0x1900, b"\0") + (work / "roads.bin").read_bytes(),
         0x38: bytes(0x0b00) + (work / "tile_patterns.bin").read_bytes(),
         0x3b: b"",
@@ -249,12 +250,19 @@ def compile_gameplay():
     overlay_size = symbols["overlay_end"] - 0xc000
     game_size = symbols["game_end"] - 0xc000
     fixed_size = symbols["disk_fixed_end"] - 0xfe90
+    gateway_size = symbols["disk_audio_gate_end"] - 0x1600
     if (main_end > PAGE_BYTES or game_size > PAGE_BYTES
-            or len(binary) != main_end + overlay_size + game_size + fixed_size):
+            or len(binary) != main_end + overlay_size + game_size + fixed_size + gateway_size):
         raise ValueError(f"Invalid disk runtime section sizes ({main_end}, {game_size}, {fixed_size})")
     pages[0x39] = binary[:main_end]
     pages[0x36] = binary[main_end + overlay_size:main_end + overlay_size + game_size]
-    pages[0x3f] = pages[0x3f].ljust(0x1e90, b"\0") + binary[-fixed_size:]
+    fixed_offset = main_end + overlay_size + game_size
+    pages[0x3f] = pages[0x3f].ljust(0x1e90, b"\0") + binary[fixed_offset:fixed_offset + fixed_size]
+    if len(pages[0x38]) > 0x0ea0:
+        raise ValueError("Tile patterns overlap audio state")
+    pages[0x38] = pages[0x38].ljust(0x1600, b"\0") + binary[-gateway_size:]
+    pages[0x32], audio = compile_audio(work, assemble, SOURCE, symbols)
+    audio["gateway_bytes"] = gateway_size
 
     hud_symbols = {name: symbols[name] for name in (
         "hud_page", "hud_address", "map_row", "get_new",
@@ -281,6 +289,7 @@ def compile_gameplay():
         raise ValueError("Owner HUD or text save-under exceeds its allocation")
     return pages, {
         "symbols": symbols,
+        "audio": audio,
         "car_draw_bytes": car_sizes,
         "theme_patch_bytes": len(patch),
         "light_sha256": light_hashes,

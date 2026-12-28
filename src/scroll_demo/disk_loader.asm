@@ -340,6 +340,8 @@ crc_byte
 relocate
         orcc #$50
         clr $ff40               ; motor off before the disk ROM is unmapped
+        lbsr disk_probe_audio
+        sta $ffdf               ; make physical pages $3C-$3F writable
         lda #DISK_HANDOFF_PAGE
         sta MMU+3
         ldx #stub
@@ -378,7 +380,6 @@ stub_byte
         sta MMU+1
         lda #DISK_OWNER_1
         sta MMU+7
-        sta $ffdf
         lds #$1fff
         jmp $2000
 stub_destinations
@@ -402,6 +403,7 @@ chain_link fcb 0
 granule fcb 0
 granule_sector fcb 0
 stage_page fcb 0
+        include "disk_audio_probe.inc"
 crc_table includebin "crc32.bin"
         ifgt *-STATUS
         error "Disk loader collides with its workspace"

@@ -36,6 +36,7 @@ RUNTIME_ROM equ $0200
         endc
         ifdef PHASE4_DISK
         include "disk_layout.inc"
+        include "disk_audio_layout.inc"
         include "disk_text_save.inc"
         ifgt DISK_TEXT_SAVE_END-($a000+DISK_VECTORS)
         error "Owner 1 text save overlaps fixed interrupt code"
@@ -513,9 +514,18 @@ gameplay_visible
         sta $ff23
         lda $ff00
         lda $ff20
+        ifdef PHASE4_DISK
+        lda #aud_off
+        sta aud_active
+        jsr disk_audio_switch
+        endc
         lda #VBORD
         sta GIRQ
+        ifdef PHASE4_DISK
+        andcc #$af
+        else
         andcc #$ef
+        endc
         jsr wait_fresh_blank
         bra frame_start
 
@@ -576,6 +586,9 @@ frame_start
         lda #$36
         sta BORDER
 no_profile_start
+        ifdef PHASE4_DISK
+        jsr disk_audio_service
+        endc
         ifdef MAZE
         jsr input
         jsr simulation
@@ -1424,6 +1437,9 @@ input
         ifdef MAZE
         ; Read each keyboard column once, including T on column four.
         include "maze_keys.inc"
+        ifdef PHASE4_DISK
+        jsr disk_audio_credits
+        endc
         else
         clr keys
         ldx #key_matrix
@@ -1807,6 +1823,8 @@ game_end
         ifdef PHASE4_DISK
         org $e000+DISK_VECTORS
         include "disk_fixed.inc"
+        org DISK_GATEWAYS
+        include "disk_audio_gateway.inc"
         endc
         endc
         endc

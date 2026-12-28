@@ -91,6 +91,12 @@ aw_tick_sub
         blo aw_tick_done
         clr aw_subfuel
         dec fuel
+        ifdef PHASE4_DISK
+        lda fuel
+        cmpa #fuel_low
+        bne aw_tick_done
+        AUD_CUE AUD_LOW
+        endc
 aw_tick_done
         rts
 
@@ -106,7 +112,17 @@ awards_flag
         dec flags_left
         lda ,s
         cmpa #2
+        ifdef PHASE4_DISK
+        bne aw_flag_normal_sound
+        AUD_CUE AUD_SPECIAL
+        bra aw_flag_set_multiplier
+aw_flag_normal_sound
+        AUD_CUE AUD_FLAG
+        bra aw_flag_special_done
+aw_flag_set_multiplier
+        else
         bne aw_flag_special_done
+        endc
         lda #2
         sta aw_multiplier
 aw_flag_special_done
@@ -149,7 +165,11 @@ awards_tally
         tst aw_tally_mode
         lbeq aw_tally_done
         tst fuel
+        ifdef PHASE4_DISK
+        lbeq aw_tally_empty
+        else
         beq aw_tally_empty
+        endc
         lda round_no
         cmpa #4
         blo aw_tally_tier0
@@ -196,6 +216,9 @@ aw_tally_step_done
         dec aw_count
         bra aw_tally_consume
 aw_tally_award
+        ifdef PHASE4_DISK
+        AUD_CUE AUD_TALLY
+        endc
         lda aw_tally_pts
         sta aw_count
 aw_tally_score_loop
@@ -238,6 +261,15 @@ awards_smoke
 aw_smoke_pay
         suba #2
         sta fuel
+        ifdef PHASE4_DISK
+        AUD_CUE AUD_SMOKE
+        cmpa #fuel_low
+        bhi aw_smoke_played
+        cmpa #fuel_low-2
+        bls aw_smoke_played
+        AUD_CUE AUD_LOW
+aw_smoke_played
+        endc
         lda #1
         rts
 aw_smoke_fail
@@ -285,6 +317,9 @@ aw_check_lives
         blo aw_check_80k
 aw_award_20k
         inc lives
+        ifdef PHASE4_DISK
+        AUD_CUE AUD_LIFE
+        endc
         lda aw_life_bits
         ora #1
         sta aw_life_bits
@@ -299,6 +334,9 @@ aw_check_80k
         blo aw_check_done
 aw_award_80k
         inc lives
+        ifdef PHASE4_DISK
+        AUD_CUE AUD_LIFE
+        endc
         lda aw_life_bits
         ora #2
         sta aw_life_bits

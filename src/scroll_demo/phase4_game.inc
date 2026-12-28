@@ -430,7 +430,62 @@ p4_spawn_y
         blo p4_spawn
         rts
 
+        ifdef PHASE4_DISK
+p4_audio_go
+        tst aud_start_pending
+        beq p4_audio_bgm
+        clr aud_start_pending
+        AUD_CUE AUD_START
+p4_audio_bgm
+        lda #AUD_NORMAL
+        tst p4_challenge
+        beq p4_audio_bgm_ready
+        lda #AUD_CHALLENGE
+p4_audio_bgm_ready
+        clrb
+        jmp disk_audio_post
+
+p4_audio_stop_drive
+        ldd #$fe00+AUD_NORMAL
+        jsr disk_audio_post
+        ldb #AUD_CHALLENGE
+        jsr disk_audio_post
+        ldb #AUD_LOW
+        jsr disk_audio_post
+        ldb #AUD_ENGINE
+        jmp disk_audio_post
+
+p4_audio_record
+        ldx #score
+        ldy #aud_record
+p4_audio_record_compare
+        lda ,x+
+        cmpa ,y+
+        bhi p4_audio_record_new
+        blo p4_audio_record_done
+        cmpx #score+6
+        blo p4_audio_record_compare
+p4_audio_record_done
+        rts
+p4_audio_record_new
+        ldx #score
+        ldy #aud_record
+p4_audio_record_copy
+        ldd ,x++
+        std ,y++
+        cmpx #score+6
+        blo p4_audio_record_copy
+        AUD_CUE AUD_RECORD
+        rts
+        endc
+
 p4_tick
+        ifdef PHASE4_DISK
+        lda #AUD_ENGINE
+        ldb game_speed
+        andb #7
+        jsr disk_audio_post
+        endc
         clr p4_hit
         tst p4_challenge
         bne p4_no_smoke

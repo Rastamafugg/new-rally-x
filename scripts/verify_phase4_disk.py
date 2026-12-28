@@ -1,6 +1,7 @@
 """Verify disk contents, all handoff RAM and Phase 4 gameplay in MAME."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ import zlib
 
 from build_phase4_disk import (
     FIXTURE_OUTPUT, HEADER, IMAGE, IMAGE_BYTES, OUTPUT, PAGES, PAGE_BYTES, RECORD, SECTOR_BYTES,
-    ROOT, AUDIO_STUB, build, fixture_pages,
+    ROOT, build, fixture_pages,
 )
 
 
@@ -110,6 +111,58 @@ def verify_payload(payload):
     return pages
 
 
+def verify_handoff_page(page, actual, expected):
+    if page == 0x38:
+        inventory = actual[0x1500:0x150e]
+        require(inventory[:6] == bytes((0x16, 2, 0, 0, 0, 0))
+                and inventory[7:] == b"\xff" * 7, "stock FDC audio inventory mismatch")
+        # The saved selector byte contains the machine's open-bus value.
+        expected = expected[:0x1500] + inventory + expected[0x150e:]
+    require(actual == expected, f"emulator RAM mismatch on page {page:02X}")
+
+
+def verify_audio(pages, manifest):
+    from build_phase4_audio import timing_spec
+
+    audio = manifest["gameplay"]["audio"]
+    symbols = audio["symbols"]
+    page = pages[0x32]
+    size = symbols["audio_end"] - 0xa000
+    require(9 < size <= PAGE_BYTES and size == manifest["pages"]["32"]["source_bytes"]
+            and not any(page[size:]), "audio page size or padding mismatch")
+    for offset, target in zip((0, 3, 6), ("audio_tick", "audio_switch", "audio_post")):
+        require(page[offset:offset+3] == struct.pack(">BH", 0x7e, symbols[target]),
+                f"incorrect audio entry vector at {0xa000+offset:04x}")
+    for name, reported in audio["templates"].items():
+        actual = symbols[f"firq_{name}_end"] - symbols[f"firq_{name}"]
+        require(actual == reported and 0 < actual <= 48, f"invalid {name} FIRQ template length")
+    require(0 < audio["gateway_bytes"] <= 0x200 and pages[0x3f][0x1ef4] == 0x7e
+            and pages[0x3f][0x1ef7] == 0x7e, "invalid audio gateways or interrupt vectors")
+    desc = symbols["audio_cues"] - 0xa000
+    for index, cue in enumerate(timing_spec()):
+        address, flags, _ = struct.unpack_from(">HBB", page, desc+4*index)
+        end = symbols["audio_pitches"] - 0xa000
+        pos = address - 0xa000
+        require(desc+64 <= pos < end and flags & 3 < 3 and bool(flags & 0x80) == cue["loops"],
+                f"invalid descriptor for {cue['id']}")
+        length = 0
+        while pos+2 <= end:
+            ticks = struct.unpack_from(">H", page, pos)[0]
+            if not ticks:
+                break
+            require(pos+4 <= end and page[pos+2] <= 72 and page[pos+3] <= 15,
+                    f"invalid command in {cue['id']}")
+            length += ticks
+            pos += 4
+        else:
+            raise ValueError(f"missing terminator for {cue['id']}")
+        spec_ticks = cue["loop_frame"] if cue["loops"] else cue["duration_frames"]
+        require(length == (spec_ticks if spec_ticks is not None else 24),
+                f"incorrect duration for {cue['id']}: {length}")
+    print(f"Audio page {size}/{PAGE_BYTES} bytes, gateways {audio['gateway_bytes']}/512 bytes, "
+          f"16 cue streams, FIRQ templates {audio['templates']}")
+
+
 def verify_mame(mame, rompath, image, output, pages, expected_failure=None):
     capture = output / f"{image.stem}-handoff.bin"
     capture.unlink(missing_ok=True)
@@ -171,8 +224,7 @@ end)
             f"MAME did not reach the synthetic entry point. See {log}")
     raw = capture.read_bytes()
     for index, page in enumerate(PAGES):
-        require(raw[index * PAGE_BYTES:(index + 1) * PAGE_BYTES] == pages[page],
-                f"emulator RAM mismatch on page {page:02X}")
+        verify_handoff_page(page, raw[index * PAGE_BYTES:(index + 1) * PAGE_BYTES], pages[page])
     require(len(raw) == len(PAGES) * PAGE_BYTES, "unexpected RAM capture size")
     return next(line for line in result.stdout.splitlines() if line.startswith("Handoff "))
 
@@ -233,7 +285,8 @@ def verify_gameplay_mame(mame, rompath, image, output, pages, gameplay, light):
     output.mkdir(exist_ok=True)
     symbols = gameplay["symbols"]
     hooks = ("draw_visible", "p4_span_nonempty", "disk_column_staged", "disk_hud_theme",
-             "p4_object_tiles", "p4_params", "p4_rocks", "p4_positions", "game_flags", "fields")
+             "p4_object_tiles", "p4_params", "p4_rocks", "p4_positions", "game_flags", "fields",
+             "aud_seen", "aud_active")
     symbols_lua = ", ".join(f"{name}={addr}" for name, addr in symbols.items()
                             if name in hooks or name.startswith(("p4_bank_", "p4_draw_", "p4_undo_")))
     lua = output / "verify-gameplay.lua"
@@ -256,8 +309,8 @@ def verify_gameplay_mame(mame, rompath, image, output, pages, gameplay, light):
     log.write_text(result.stdout)
     for page, data in pages.items():
         capture = output / f"handoff-{page:02x}.bin"
-        require(capture.is_file() and capture.read_bytes() == data,
-                f"MAME handoff mismatch on page {page:02X}. See {log}")
+        require(capture.is_file(), f"MAME did not capture page {page:02X}. See {log}")
+        verify_handoff_page(page, capture.read_bytes(), data)
     print(f"MAME handoff matched all {len(pages)*PAGE_BYTES} bytes across {len(pages)} pages")
     require(result.returncode == 0 and "GAMEPLAY_OK" in result.stdout and "[LUA ERROR]" not in result.stdout,
             f"MAME gameplay checks did not complete. See {log}")
@@ -275,9 +328,91 @@ def verify_gameplay_mame(mame, rompath, image, output, pages, gameplay, light):
             "MAME column IDs diverged across row 84")
     print(next(line for line in result.stdout.splitlines() if line.startswith("GAMEPLAY_OK")))
     print(f"Column {col} rows {row} through {row+length-1} matched. Dark, Light and reversed pages matched.")
-    print("Object tiles, owner guards, fixed IRQ region and audio stub matched.")
+    print("Object tiles, owner guards, fixed IRQ region and audio code matched.")
     print("Zero gameplay writes to $FF40, $FFDE and $FFDF")
 
+
+
+def verify_expansion_audio(mame, rompath, image, output, page, gameplay):
+    """MAME 0.277+ has an SSC and Orchestra-90 plus Lua bus taps for AY."""
+    probes = output / "audio"
+    probes.mkdir(exist_ok=True)
+    # Synthetic, non-executable ROMs. The second bank differs from the first.
+    # The alternate image deliberately presents a DECB signature in bank zero.
+    gmc = probes / "banked.rom"
+    gmc.write_bytes(bytes(0x4000) + bytes([0x5a]) * 0x4000)
+    decb = probes / "decb-signature.rom"
+    rom = bytearray(gmc.read_bytes())
+    rom[6:8] = b"\x00\xea"
+    decb.write_bytes(rom)
+    # MAME's CoCo PSG is a different device at $FF5E/F. The Lua fixture
+    # models the requested $FF5C/D AY bus, including MPI slot selection.
+    variants = (
+        ("gmc", ((1, "gmc"), (3, "ssc")), gmc, 0x77, 0, {0: 0, 5: 1}, 1, None,
+         ((0,0,0,0), (1,0,0,0), (2,0,0,0), (2,1,1,1), (4,0,0,0),
+          (5,0,1,2), (6,0,0,1), (4,0,0,0)), True, True),
+        ("ay", ((3, "ssc"),), None, 0x76, 5, {5: 1}, 1, None,
+         ((5,0,0,0), (4,0,0,0)), False, False),
+        ("ssc", ((2, "orch90"), (3, "ssc")), None, 0x5e, 6, {3: 1}, None, None,
+         ((6,0,0,0), (4,0,0,0)), True, False),
+        ("orchestra", ((1, "gmc"), (2, "orch90")), decb, 0x1e, 3, {3: 1}, None, 0,
+         ((3,0,0,0), (3,1,1,2), (4,0,0,0)), False, False),
+    )
+    fields = ("fields", "tick", "disk_spurious", "aud_mask", "aud_slots", "aud_source", "aud_wave",
+              "aud_wave_active", "aud_octave", "aud_mix", "aud_active", "aud_ticks", "aud_seen",
+              "score", "game_state", "game_delay", "game_grace", "flags_left", "round_no",
+              "game_flags", "aw_subfuel", "aw_drain", "fuel", "lives", "cell_x", "cell_y",
+              "progress", "p4_positions", "p4_params", "p4_last_nearest", "aud_tracks",
+              "aud_command", "aud_stop_all", "aud_mixbuf", "disk_audio_compare_joystick",
+              "disk_audio_gate_end", "disk_audio_next_source")
+    symbols = ",".join(f"{key}={gameplay['symbols'][key]}" for key in fields)
+    audio = gameplay["audio"]
+    templates = {}
+    for name, size in audio["templates"].items():
+        start = audio["symbols"][f"firq_{name}"] - 0xa000
+        templates[name] = "{" + ",".join(map(str, page[start:start+size])) + "}"
+    template_lua = ",".join(f"{key}={value}" for key, value in templates.items())
+    test_lua = Path(__file__).with_name("verify_phase4_audio.lua").read_text()
+
+    def run(variant):
+        name, devices, cart, mask, default, slots, ay, skip, sequence, timeout, cues = variant
+        work = probes / name
+        work.mkdir(exist_ok=True)
+        disk = work / image.name
+        shutil.copyfile(image, disk)
+        args = ["-ext", "multi", "-ext:multi:slot4", "fdc"]
+        for slot, device in devices:
+            args.extend((f"-ext:multi:slot{slot}", device))
+        if cart:
+            args.extend(("-cart2", str(cart)))
+        values = ",".join("{" + ",".join(map(str, entry)) + "}" for entry in sequence)
+        slot_lua = ",".join(f"[{key}]={value}" for key, value in slots.items())
+        lua = work / "audio.lua"
+        lua.write_text(
+            f"local symbols = {{{symbols}}}\n"
+            f"local config = {{mask={mask},default={default},slots={{{slot_lua}}},"
+            f"ay={ay if ay is not None else 'nil'},skip={skip if skip is not None else 'nil'},"
+            f"timeout={str(timeout).lower()},cues={str(cues).lower()},flips=64,"
+            f"sequence={{{values}}},templates={{{template_lua}}}}}\n" + test_lua)
+        command = [mame, "coco3", "-ram", "512K", "-rompath", str(rompath), "-flop1", str(disk),
+                   "-video", "none", "-sound", "none", "-nothrottle", "-seconds_to_run", "180",
+                   "-noreadconfig", "-autoboot_delay", "0", "-autoboot_script", str(lua), *args]
+        result = subprocess.run(command, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, timeout=120, check=False)
+        log = work / "mame-audio.log"
+        log.write_text(result.stdout)
+        return name, log, result
+
+    with ThreadPoolExecutor(max_workers=len(variants)) as pool:
+        results = list(pool.map(run, variants))
+    failures = []
+    for name, log, result in results:
+        for line in result.stdout.splitlines():
+            if line.startswith("AUDIO_"):
+                print(f"{name} {line}")
+        if result.returncode != 0 or "AUDIO_OK" not in result.stdout or "LUA ERROR" in result.stdout:
+            failures.append(f"{name} ({log})")
+    require(not failures, "Expansion audio verification failed for " + ", ".join(failures))
 
 def corrupted_fixtures(disk, output):
     directory = sector_index(17, 3)
@@ -308,7 +443,12 @@ def main():
     parser.add_argument("--mame", default=shutil.which("mame") or "/usr/games/mame")
     parser.add_argument("--rompath", type=Path, default=Path.home() / "mame" / "roms")
     parser.add_argument("--host-only", action="store_true", help="skip emulation")
+    parser.add_argument("--audio-mame", help="MAME 0.277+ executable for expansion and timing checks")
+    parser.add_argument("--audio-rompath", type=Path, help="ROM directory for expansion checks")
+    parser.add_argument("--audio-only", action="store_true", help="skip legacy gameplay emulation")
     args = parser.parse_args()
+    if args.audio_only and (not args.audio_mame or args.host_only or args.fixture):
+        parser.error("--audio-only requires --audio-mame and a gameplay disk")
     output = (args.output or (FIXTURE_OUTPUT if args.fixture else OUTPUT)).resolve()
     image = args.image or (output / "fixture.dsk" if args.fixture else IMAGE)
     image = image.resolve()
@@ -342,12 +482,15 @@ def main():
         for page, data in pages.items():
             require(manifest["pages"][f"{page:02X}"]["sha256"] == hashlib.sha256(data).hexdigest(),
                     f"manifest page hash mismatch on {page:02X}")
-        require(pages[0x32] == AUDIO_STUB.ljust(PAGE_BYTES, b"\0"), "invalid audio stub page")
+        verify_audio(pages, manifest)
         verify_cartridges()
         gameplay = manifest["gameplay"]
         light = verify_themes(pages, gameplay)
-        if not args.host_only:
+        if not args.host_only and not args.audio_only:
             verify_gameplay_mame(args.mame, args.rompath.resolve(), image, output, pages, gameplay, light)
+        if args.audio_mame and not args.host_only:
+            verify_expansion_audio(args.audio_mame, (args.audio_rompath or args.rompath).resolve(),
+                                   image, output, pages[0x32], gameplay)
 
 
 if __name__ == "__main__":

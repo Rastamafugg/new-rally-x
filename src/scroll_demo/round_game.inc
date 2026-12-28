@@ -4,6 +4,12 @@ game_setup
         ifdef PHASE4
         jsr p4_init
         endc
+        ifdef PHASE4_DISK
+        lda #$ff
+        jsr disk_audio_post
+        lda #1
+        sta aud_start_pending
+        endc
         ldx #score
 game_zero
         clr ,x+
@@ -104,6 +110,9 @@ p4_theme_ready
         dec game_delay
         bne game_idle
 game_go
+        ifdef PHASE4_DISK
+        jsr p4_audio_go
+        endc
         inc game_state
         lda #1
         sta game_event
@@ -123,6 +132,9 @@ game_wait
         inc game_cold
         rts
 game_lost
+        ifdef PHASE4_DISK
+        jsr p4_audio_record
+        endc
         lda #4
         sta game_state
         lda #10
@@ -167,6 +179,12 @@ tally_step
 next_round
         inc round_no
         jsr round_objects
+        ifdef PHASE4_DISK
+        tst p4_challenge
+        beq disk_round_no_intro
+        AUD_CUE AUD_INTRO
+disk_round_no_intro
+        endc
         jsr game_life
         inc game_cold
         lda #5
@@ -203,6 +221,11 @@ can_crash
         tsta
         beq check_flags
         dec lives
+        ifdef PHASE4_DISK
+        lda #$ff
+        jsr disk_audio_post
+        AUD_CUE AUD_CRASH
+        endc
         lda #2
         sta game_state
         lda #96
@@ -275,6 +298,10 @@ flag_here
         jsr awards_flag
         tst flags_left
         bne lucky_test
+        ifdef PHASE4_DISK
+        jsr p4_audio_stop_drive
+        AUD_CUE AUD_CLEAR
+        endc
         lda #109
         sta game_delay
         bra begin_bonus

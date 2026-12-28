@@ -85,8 +85,8 @@ local function monitor_gameplay()
 end
 
 local function read_fixed_code()
-    local data = read_page(0x3f, 0x1e90, 0x170)
-    local clock = symbols.fields-0xfe90
+    local data = read_page(0x3f, 0x1ed0, 0x130)
+    local clock = symbols.fields-0xfed0
     return data:sub(1, clock)..data:sub(clock+2)
 end
 
@@ -143,7 +143,7 @@ end
 
 local frames, age, crossed, moves = 0, 0, false, 0
 local theme_stage, theme_tick = 0, 0
-local steer, prev_y, prev_position, fixed_owner
+local steer, prev_y, prev_position, fixed_owner, audio_page
 local handoff = false
 emu.register_frame_done(function()
     frames = frames+1
@@ -166,6 +166,8 @@ emu.register_frame_done(function()
         guards()
         check_objects()
         fixed_owner = read_fixed_code()
+        audio_page = read_page(0x32, 0, 8192)
+        check(b(symbols.aud_active) == 2, "Stock machine selected a non-DAC backend")
         save_theme("dark")
         steer = route()
         print(string.format("Gameplay start frame=%d tile-row=%d", frames, top))
@@ -200,8 +202,12 @@ emu.register_frame_done(function()
     if theme_stage == 4 and crossed and b(0x0f08) == 1 and b(0x0f09) == 1 and b(0x0f0a) == 1 then
         guards()
         check(read_fixed_code() == fixed_owner, "Fixed IRQ page region changed")
-        local audio = string.char(0x39,0,0,0x39,0,0,0x39) .. string.rep("\0", 8185)
-        check(read_page(0x32, 0, 8192) == audio, "Gameplay changed the audio stub page")
+        check(read_page(0x32, 0, 8192) == audio_page, "Gameplay changed the audio code page")
+        check(b(symbols.aud_seen+15) > 0 and b(symbols.aud_seen+10) > 0
+              and b(symbols.aud_seen+4) > 0, "Start, music or engine cue missing")
+        local starts = {}
+        for i = 0, 15 do starts[#starts+1] = string.format("%02x=%d", i, b(symbols.aud_seen+i)) end
+        print("Gameplay cue starts " .. table.concat(starts, " "))
         check(moves >= 16 and word(0x0f02) > 0 and word(0x0f04) > 0
               and b(0x0f06) == 1 and b(0x0f07) == 1, "Driving or car pass coverage incomplete")
         print(string.format("GAMEPLAY_OK moves=%d draws=%d erasers=%d row=%d field=%d",
