@@ -22,7 +22,9 @@ p4_index equ $03c3
 p4_slots equ $03c4
 p4_overflow equ $03c5
 p4_knocks equ $03c6
+        ifndef PHASE4_DISK
 p4_rom_busy equ $03c8
+        endc
 p4_slot_ptr equ $03c9
 p4_last_nearest equ $0160
 p4_render_load equ $bf
@@ -72,7 +74,11 @@ p4_unpack_bit
         cmpu #$1f00
         blo p4_unpack
         ; Clear all map margins before painting all 1,792 logical cells.
+        ifdef PHASE4_DISK
+        lda #DISK_TILE_FIRST
+        else
         lda #48
+        endc
 p4_clear_page
         sta MMU+2
         ldx #$4000
@@ -81,7 +87,11 @@ p4_clear_map
         cmpx #$6000
         blo p4_clear_map
         inca
+        ifdef PHASE4_DISK
+        cmpa #DISK_TILE_SECOND+1
+        else
         cmpa #51
+        endc
         blo p4_clear_page
         lda #51
         sta MMU+3
@@ -202,6 +212,14 @@ p4_put_object
         puls dp,pc
         setdp $03
 p4_put
+        ifdef PHASE4_DISK
+        lda <p4_x
+        cmpa #32
+        bhs p4_put_done
+        lda <p4_y
+        cmpa #56
+        bhs p4_put_done
+        endc
         lda <p4_y
         ldb #3
         mul
@@ -209,6 +227,13 @@ p4_put
         lda #3
         sta <p4_j
 p4_put_row
+        ifdef PHASE4_DISK
+        lda <p4_x
+        ldb #3
+        mul
+        lda <p4_ty
+        jsr disk_tile_address
+        else
         lda <p4_ty
         lsra
         lsra
@@ -229,6 +254,7 @@ p4_put_row
         mul
         addd ,s++
         tfr d,x
+        endc
         ldd ,y++
         std ,x
         lda ,y+
@@ -236,6 +262,9 @@ p4_put_row
         inc <p4_ty
         dec <p4_j
         bne p4_put_row
+        ifdef PHASE4_DISK
+p4_put_done
+        endc
         setdp $00
         rts
 

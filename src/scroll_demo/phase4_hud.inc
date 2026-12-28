@@ -270,6 +270,9 @@ mask_zero_1
 mask_copy
         lda #54
         sta MMU+4
+        ifdef PHASE4_DISK
+        jmp p4_hud_cold_aux-$4000
+        else
         jsr p4_hud_cold_aux-$4000
         lda #58
         ldb #60
@@ -298,6 +301,7 @@ mask_copy_word
         cmpx #$6000
         blo mask_copy_word
         rts
+        endc
 
 ; Both alignments have the same byte offset and row phase. Their rings
 ; differ by eight physical pages. Fill canonical and visible mirror copies

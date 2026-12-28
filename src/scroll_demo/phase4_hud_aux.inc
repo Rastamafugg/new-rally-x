@@ -88,6 +88,19 @@ p4_reveal_byte
 p4_reveal_partial
         lda mh_width_left
         sta mh_w
+        ifdef PHASE4_DISK
+        ldd mh_wx
+        lsra
+        rorb
+        lsra
+        rorb
+        stb strip_pos
+        lda target_y
+        sta ty
+        lda #29
+        sta rows_left
+        jsr disk_stage_column
+        else
         lda target_y
         lsra
         lsra
@@ -122,6 +135,7 @@ p4_reveal_stage
         abx
         dec rows_left
         bne p4_reveal_stage
+        endc
         ldd mh_wx
         addd #8
         subb align_x

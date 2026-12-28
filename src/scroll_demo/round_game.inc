@@ -254,6 +254,12 @@ flag_here
         sty game_patch
         lda #2
         sta game_dirty
+        ifdef PHASE4_DISK
+        ldd ,y
+        std p4_x
+        ldy #p4_object_tiles
+        jsr p4_put_object
+        else
         lda 3,y
         sta MMU+2
         ldx 4,y
@@ -264,6 +270,7 @@ flag_here
         sta 130,x
         std 256,x
         sta 258,x
+        endc
         lda game_kind
         jsr awards_flag
         tst flags_left
@@ -331,6 +338,8 @@ game_clouds equ $0370
 
         ifdef PHASE4
         include "phase4_game.inc"
+        ifndef PHASE4_DISK
         include "phase4_hud_patch.inc"
+        endc
         include "phase4_hud_aux.inc"
         endc

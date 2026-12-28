@@ -252,6 +252,13 @@ p4_kind_native
         ldy #p4_object_tiles
         leay d,y
         jsr p4_put_object
+        ifdef PHASE4_DISK
+        ; Preserve the flag record's position, kind and bitmap repair data.
+        ; Tile IDs are addressed from the cell coordinates at pickup.
+        clr 3,u
+        clr 4,u
+        clr 5,u
+        else
         ; p4_put leaves MMU2 on the object's last tile row.
         lda p4_y
         ldb #3
@@ -276,6 +283,7 @@ p4_kind_native
         mul
         addd ,s++
         std 4,u
+        endc
         ldx #p4_object_tiles
         lda p4_k
         ldb #9

@@ -11,7 +11,7 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from compile_scroll_demo import HUD_MAP, HUD_X, OUT, PALETTE, TILES, PHASE4, gime_rgb, hud_parts
+from compile_scroll_demo import HUD_MAP, HUD_X, OUT, PALETTE, TILES, PHASE4, PHASE4_DISK, gime_rgb, hud_parts
 
 
 SAVE_META = 0xBA00
@@ -436,6 +436,8 @@ def generate_text(out: str | Path, light: bool = False) -> Path:
     save_bytes = _estimate_save_bytes(color)
     if SAVE_PIXELS + save_bytes > SAVE_LIMIT:
         raise ValueError(f"Text save-under needs {save_bytes} bytes, overflows $bfff")
+    if PHASE4_DISK and not light:
+        (Path(out) / "disk_text_save.inc").write_text(f"DISK_TEXT_SAVE_END equ ${SAVE_PIXELS+save_bytes:04x}\n")
     if PHASE4 and not light:
         generate_text(out, True)
     return target

@@ -34,7 +34,15 @@ RUNTIME_ROM equ $0200
         else
 RUNTIME_ROM equ $0200
         endc
+        ifdef PHASE4_DISK
+        include "disk_layout.inc"
+        include "disk_text_save.inc"
+        ifgt DISK_TEXT_SAVE_END-($a000+DISK_VECTORS)
+        error "Owner 1 text save overlaps fixed interrupt code"
+        endc
+        else
         include "loading.inc"
+        endc
 
         ifdef BOOT
         org $c000
@@ -321,7 +329,11 @@ state_b  equ $1000
 
         include "hud_layout.inc"
 hud_mode equ $20
+        ifdef PHASE4_DISK
+fields equ disk_irq_fields
+        else
 fields equ $21
+        endc
 sim_field equ $22
 elapsed equ $23
 fraction equ $24
@@ -341,6 +353,29 @@ old_cars equ $10
 
         org $2000
 runtime
+        ifdef PHASE4_DISK
+        clra
+        tfr a,dp
+        clr INIT1
+        lda #$6c
+        sta INIT0
+        sta $ffd9
+        clr GIRQ
+        clr GFIRQ
+        clr BORDER
+        clr $ff9c
+        ldx #PALETTE
+disk_black
+        clr ,x+
+        cmpx #PALETTE+16
+        blo disk_black
+        ldd #$807e
+        std VMODE
+        clr HOFF
+        lda #DISK_CARS_3
+        sta MMU+6
+        jsr $c000+DISK_PRESENTATION
+        else
         ifdef PHASE4
         lda #46
 p4_copy_sprite_tail
@@ -359,6 +394,7 @@ p4_copy_sprite_word
         cmpa #48
         blo p4_copy_sprite_tail
         endc
+        endc
         ldx #0
 clear_dp
         clr ,x+
@@ -373,6 +409,7 @@ clear_dp
         ldd #0
         std phase
         clr fraction
+        ifndef PHASE4_DISK
         ; TY=1 makes $3C/$3D writable through the MMU. These three pages
         ; are unused until gameplay, when the two HUD backing pages are reused.
         clra
@@ -394,6 +431,7 @@ copy_ls_word
         jsr loading_blank
         ldd #LOADING_RT_PAGE*$0400
         std VOFF
+        endc
         ifdef MAZE
         ifdef ROUND1
         lda #54
@@ -420,9 +458,11 @@ copy_ls_word
         bsr next_owner
         jsr seed_video
         endc
+        ifndef PHASE4_DISK
         lda #LOADING_RT_PAGE+1
         ldb #LOADING_SLOTS-2
         jsr LOADER_RAM
+        endc
         ifdef MAZE
         jsr choose_surface
         jsr stream_edges
@@ -430,6 +470,7 @@ copy_ls_word
         bsr next_owner
         jsr seed_video
         endc
+        ifndef PHASE4_DISK
         lda #LOADING_RT_PAGE+1
         ldb #LOADING_SLOTS
         jsr LOADER_RAM
@@ -442,15 +483,29 @@ copy_ls_word
         jsr loading_retrace
         lda #$7e
         sta VRES
+        endc
         jsr flip_video
+        ifdef PHASE4_DISK
+        jsr disk_hud_cold
+        ldx #demo_palette
+        ldy #PALETTE
+disk_palette
+        ldd ,x++
+        std ,y++
+        cmpy #PALETTE+16
+        blo disk_palette
+        else
         ifdef PHASE4
         jsr p4_hud_clone
         endc
+        endc
 gameplay_visible
+        ifndef PHASE4_DISK
         ldd #field_irq
         std $010d
         lda #$7e
         sta $010c
+        endc
         lda #$34
         sta $ff01
         sta $ff03
@@ -464,6 +519,7 @@ gameplay_visible
         jsr wait_fresh_blank
         bra frame_start
 
+        ifndef PHASE4_DISK
 loading_blank
         lda GIRQ
 loading_wait
@@ -478,6 +534,7 @@ loading_sync
         tst $ff03
         bpl loading_sync
         rts
+        endc
 
 next_owner
         ldx #state_a
@@ -493,6 +550,7 @@ owner_selected
 
 ; Clear stale VBORD after rendering. All three offset writes then land in
 ; the next blank, even when rendering takes longer than one refresh.
+        ifndef PHASE4_DISK
 field_irq
         lda GIRQ
         bita #VBORD
@@ -504,6 +562,7 @@ field_irq
         endc
 irq_done
         rti
+        endc
 wait_fresh_blank
         lda fields
 wait_blank
@@ -585,10 +644,12 @@ radar_start
         ifdef ROUND1
         lda #55
         ifdef PHASE4
+        ifndef PHASE4_DISK
         tst hud_mode
         bne p4_text_dark
         lda #61
 p4_text_dark
+        endc
         endc
         sta MMU+6
         jsr $c000
@@ -1100,10 +1161,12 @@ draw_static_hud
         ifdef MAZE
         lda #58
         ifdef PHASE4
+        ifndef PHASE4_DISK
         tst hud_mode
         bne p4_static_dark
         lda #60
 p4_static_dark
+        endc
         endc
         ifdef PICKUP
         tst pickup_score
@@ -1669,6 +1732,7 @@ demo_palette
         endc
         ifdef PHASE4
         include "phase4_setup.inc"
+        ifndef PHASE4_DISK
         include "light_patch.inc"
 ; Clone the two HUD code pages after the loading framebuffer is retired.
 ; Apply sparse literal ROM patches to the cloned HUD and text code.
@@ -1728,6 +1792,10 @@ p4_patch_ink
 p4_patch_masks
         fcb 0,6,96,102,12,192,204,0
         endc
+        endc
+        ifdef PHASE4_DISK
+        include "disk_runtime.inc"
+        endc
 runtime_end
         org $c000
         fcb 0
@@ -1736,5 +1804,9 @@ overlay_end
         org $c000
         include "round_game.inc"
 game_end
+        ifdef PHASE4_DISK
+        org $e000+DISK_VECTORS
+        include "disk_fixed.inc"
+        endc
         endc
         endc

@@ -8,6 +8,14 @@ if [[ -z ${XROAR:-} && -x $HOME/.local/bin/xroar ]]; then
   emulator="$HOME/.local/bin/xroar"
 fi
 case ${1:-check-env} in
+  phase4-disk)
+    shift
+    python3 scripts/build_phase4_disk.py "$@"
+    ;;
+  phase4-disk-test)
+    shift
+    python3 scripts/verify_phase4_disk.py "$@"
+    ;;
   phase4)
     MAZE_PHASE4=1 MAZE_DEMO=1 bash scripts/build.sh scroll-demo
     ;;
@@ -75,7 +83,7 @@ case ${1:-check-env} in
     python3 scripts/verify_scroll_demo.py "$@"
     ;;
   *)
-    echo "Usage: bash scripts/build.sh {check-env|phase4|phase4-run|phase4-test|round1|round1-run|round1-test|maze-pickup|maze-pickup-run|maze-pickup-test|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
+    echo "Usage: bash scripts/build.sh {check-env|phase4|phase4-run|phase4-test|phase4-disk|phase4-disk-test|round1|round1-run|round1-test|maze-pickup|maze-pickup-run|maze-pickup-test|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
     exit 2
     ;;
 esac

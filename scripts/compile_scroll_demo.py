@@ -8,14 +8,15 @@ from hud_parts import generate, PARTS
 import xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-FULL = os.getenv("MAZE_DEMO") == "1"
+PHASE4_DISK = os.getenv("MAZE_PHASE4_DISK") == "1"
+FULL = PHASE4_DISK or os.getenv("MAZE_DEMO") == "1"
 CAPACITY = FULL and os.getenv("MAZE_CAPACITY") == "1"
 PICKUP = FULL and os.getenv("MAZE_PICKUP") == "1"
-PHASE4 = FULL and os.getenv("MAZE_PHASE4") == "1"
+PHASE4 = PHASE4_DISK or (FULL and os.getenv("MAZE_PHASE4") == "1")
 ROUND = FULL and (os.getenv("MAZE_ROUND") == "1" or PHASE4)
 if sum((ROUND,PICKUP,CAPACITY))>1:
     raise ValueError("Choose one maze fixture")
-OUT = ROOT / ("build/phase4" if PHASE4 else "build/round1" if ROUND else "build/maze-pickup" if PICKUP else "build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
+OUT = ROOT / ("build/phase4-disk/compile" if PHASE4_DISK else "build/phase4" if PHASE4 else "build/round1" if ROUND else "build/maze-pickup" if PICKUP else "build/maze-capacity" if CAPACITY else "build/maze-demo" if FULL else "build/scroll-demo")
 GUARD_BYTE = 247
 GUARD = b"\xa5\x5a"
 VIEW_HEIGHT = 225
@@ -396,13 +397,14 @@ def compile_world(scene):
     (OUT / "stage.inc").write_text("        ldd ,y++\n        std ,x++\n" * 21)
     # Each 8 KiB page addresses 64 tile rows at a 128-byte pitch. Pad the
     # right margin for terrain behind the HUD and the final scanline.
-    pages = bytearray(3 * 8192)
+    pitch = 96 if PHASE4_DISK else 128
+    pages = bytearray(168 * pitch if PHASE4_DISK else 3 * 8192)
     tiles = {bytes(32): 0}
     for y in range(168):
         for x in range(96):
             start = y*8*384 + x*4
             tile_bytes = b"".join(scene[start+i*384:start+i*384+4] for i in range(8))
-            pages[y*128+x] = 2 * tiles.setdefault(tile_bytes, len(tiles))
+            pages[y*pitch+x] = 2 * tiles.setdefault(tile_bytes, len(tiles))
     if PICKUP:
         # Keep the ROM map bare. Install the single object at round setup.
         flagged = terrain(True, objects=FLAGS)
@@ -503,6 +505,11 @@ def compile_world(scene):
             graph.append(mask)
     (OUT/"roads.bin").write_bytes(graph)
 
+    if PHASE4_DISK:
+        for page, first_row in ((0x30, 0), (0x31, 84)):
+            (OUT / f"tile_map_{page:02x}.bin").write_bytes(pages[first_row*pitch:(first_row+84)*pitch])
+        return
+
     for i in range(3):
         (OUT/f"terrain_{i}.bin").write_bytes(pack_page(pages[i*8192:(i+1)*8192]))
     print(f"Full map: {len(tiles)} tile patterns, {sum(map(bool,graph))} road cells")
@@ -539,24 +546,29 @@ def maze_car_passes():
             page=62+(2*direction+v%2)//12
             lines.append(f'        fcb {page},{page}')
     lines += ["restore_sprites", "        jsr get_old", "        lbeq cars_restored"]
-    if PHASE4:
+    if PHASE4 and not PHASE4_DISK:
         lines += ["        lda parity", "        adda #52", "        sta MMU+5"]
+    if PHASE4_DISK:
+        metadata, slots = "$a000+DISK_CAR_METADATA", "$a000+DISK_CAR_SAVES"
+    else:
+        metadata = "$b000+vehicle_save+864" if PHASE4 else "$b000+old_cars"
+        slots = "$b000+vehicle_save"
     for i in range(2 if ROUND and not PHASE4 else 6):
-        old = f"$b000+vehicle_save+864+{3*i}" if PHASE4 else f"$b000+old_cars+{3*i}"
+        old = f"{metadata}+{3*i}"
         lines += [f"        ldd {old}", "        cmpa #255", f"        beq restored_{i}",
                   "        jsr map_row", f"        ldb {old}+2",
                   *( ["        ldy #car_undo_pages", "        lda b,y", "        sta MMU+4", "        ldy #car_erasers", "        ldy b,y"] if PHASE4 else
-                     ["        ldy #car_erasers", "        ldd b,y", "        sta MMU+6", "        tfr b,a", "        clrb", "        tfr d,y"] ), f"        ldu #$b000+vehicle_save+{144*i+16}",
+                     ["        ldy #car_erasers", "        ldd b,y", "        sta MMU+6", "        tfr b,a", "        clrb", "        tfr d,y"] ), f"        ldu #{slots}+{144*i+16}",
                   "        jsr ,y", f"restored_{i}"]
-    if PHASE4:
+    if PHASE4 and not PHASE4_DISK:
         lines += ["        lda parity", "        adda #62", "        sta MMU+5"]
     lines += ["cars_restored", "        rts", "draw_sprites"]
-    if PHASE4:
+    if PHASE4 and not PHASE4_DISK:
         lines += ["        pshs cc", "        orcc #$10", "        lda #1", "        sta p4_rom_busy",
                   "        lda #62", "        sta MMU+6",
                   "        lda parity", "        adda #52", "        sta MMU+5"]
     for i in reversed(range(2 if ROUND and not PHASE4 else 6)):
-        old = f"$b000+vehicle_save+864+{3*i}" if PHASE4 else f"$b000+old_cars+{3*i}"
+        old = f"{metadata}+{3*i}"
         car = f"car_state+{3*i}"
         if PHASE4 and i>=2:
             lines += [f'        lda {car}','        cmpa #255',f'        lbeq hidden_{i}',
@@ -581,17 +593,21 @@ def maze_car_passes():
                 lines.append("        addb #16")
         elif PHASE4:
             lines += ['        cmpb #16','        blo player_variant','        addb #16','player_variant']
-        lines += [f"        stb {old}+2", f"        ldu #$b000+vehicle_save+{144*i+16}",
+        lines += [f"        stb {old}+2", f"        ldu #{slots}+{144*i+16}",
                   "        jsr draw_visible", f"        bra drawn_{i}", f"hidden_{i}",
                   f"        sta {old}", f"drawn_{i}"]
     lines += (["        lda parity", "        adda #62", "        sta MMU+5",
                "        clr p4_rom_busy", "        puls cc,pc", "draw_visible"]
-              if PHASE4 else ["        rts", "draw_visible"])
-    if PHASE4:
+              if PHASE4 and not PHASE4_DISK else ["        rts", "draw_visible"])
+    if PHASE4_DISK:
+        lines += ['        ldy #car_pages', '        lda b,y', '        sta MMU+6',
+                  '        ldy #car_variants', '        jmp [b,y]']
+    elif PHASE4:
         lines += ['        ldy #car_pages','        lda b,y','        sta BANK',
                   '        sta $ffde',
                   '        ldy #car_variants','        ldy b,y',
                   '        jsr ,y','        sta $ffdf','        rts']
+    if PHASE4:
         lines += ['p4_occluded','        stx save_ptr','        ldy #car_state+3','        ldd ,x',
                   'p4_occlusion_next','        cmpd ,y','        bne p4_occlusion_advance',
                   '        lda 2,x','        cmpa 2,y','        bne p4_occlusion_reload',
@@ -699,6 +715,7 @@ def main():
     (OUT/'route.inc').write_text('ROUTE_LEN equ '+str(len(ROUTE))+'\nroute_data\n'+''.join('        fcb '+','.join(map(str,(y,x,d)))+'\n' for x,y,d in ROUTE))
     (OUT/'sprites.inc').write_text('sprite_data\n        includebin "sprites.bin"\n')
     (OUT/'copy_row.inc').write_text(''.join(f'        ldd {address(i,"u")}\n        std {address(i,"x")}\n' for i in range(0,160,2)))
+    disk_sprites = {page: ['        org $c000'] for page in (0x34, 0x35, 0x3c, 0x3d)}
     # Assemble maze draw and restore separately so each slot can be checked.
     for variant in range(48 if PHASE4 else 16):
       if variant>=16:
@@ -707,6 +724,10 @@ def main():
         body=1+variant//8; direction=(variant%8)//2; shift=variant%2
       rows=sprite_rows(body,direction,shift)
       code=[f'        org ${0xc000+(variant%4)*2048:04x}']
+      if PHASE4_DISK:
+        page = (0x34, 0x35, 0x3c, 0x3d)[variant//14]
+        disk_sprites[page] += [f'p4_draw_{variant}', *maze_sprite(rows)[0]]
+        continue
       if FULL:
         _, draw, undo = sprite_layout(variant)
         for prefix, offset, routine in zip(('sprite','undo'), (draw,undo), maze_sprite(rows)):
@@ -726,6 +747,11 @@ def main():
           code += [f'        sta {loc}']
       code += ['        rts']
       (OUT/f'sprite_{variant}.asm').write_text('\n'.join(code)+'\n')
+    if PHASE4_DISK:
+        for page, code in disk_sprites.items():
+            limit = 0xcda0 if page == 0x3d else 0xe000
+            code += [f'        ifgt *-${limit:04x}', '        error "Car draw page overflow"', '        endc']
+            (OUT / f'disk_cars_{page:02x}.asm').write_text('\n'.join(code)+'\n')
     restore=[]
     for y in range(16):
       for x in range(0,8,2): restore += [f'        ldd {address(y*9+x,"u")}',f'        std {address(y*256+x,"x")}']
@@ -852,6 +878,8 @@ def compile_hud(entries,name):
                          'hud_mode equ $20','view_x equ $35','view_y equ $37',
                          'refilled equ $73','parity equ $76','MMU equ $ffa0',
                          '        include "../../src/scroll_demo/phase4_hud.inc"']
+        if PHASE4_DISK:
+            hud_code[-1] = '        include "phase4_hud.inc"'
         if PHASE4:
             patterns = (OUT/'tile_patterns.bin').read_bytes()
             hud_code += [

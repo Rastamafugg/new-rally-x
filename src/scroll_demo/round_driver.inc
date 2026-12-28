@@ -98,10 +98,14 @@ round_black
         jsr choose_surface
         clr $b003
         jsr stream_edges
+        ifdef PHASE4_DISK
+        jsr disk_hud_cold
+        else
         ifdef PHASE4
         jsr p4_hud_clone
         else
         jsr wait_fresh_blank
+        endc
         endc
         jsr flip_video
         ldx #demo_palette

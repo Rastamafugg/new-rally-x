@@ -1146,6 +1146,9 @@ paint_column_part
         lda target_y
         adda prefix_len
         sta ty
+        ifdef PHASE4_DISK
+        jsr disk_stage_column
+        else
         ; Two consecutive map pages cover any 29-row source strip.
         lda ty
         rola
@@ -1176,6 +1179,7 @@ stage_columns
         include "columns.inc"
         ifne *-stage_columns-29*5
         error "unexpected column staging size"
+        endc
         endc
         lda strip_pos
         ldb #4
@@ -1273,6 +1277,12 @@ draw_span
         rts
 p4_span_nonempty
         endc
+        ifdef PHASE4_DISK
+        lda ty
+        ldb tx
+        jsr disk_tile_address
+        jsr disk_span_source
+        else
         lda ty
         rola
         rola
@@ -1287,6 +1297,7 @@ p4_span_nonempty
         addb tx
         adda #$80
         tfr d,y
+        endc
         lda tx
         ldb #4
         mul
@@ -1298,6 +1309,7 @@ p4_span_nonempty
         lda physical
         cmpa #29
         lbhs single_span
+        ifndef PHASE4_DISK
         ; Reuse the boot loader area for the tile list before remapping
         ; its aperture to the mirror, 16 physical pages above the ring.
         ldx #$0200
@@ -1314,6 +1326,7 @@ p4_span_nonempty
 stage_ids
         include "stage.inc"
         ldy #$0200
+        endc
         ldu #dual_span_table
         lda physical
         ifdef PHASE4
