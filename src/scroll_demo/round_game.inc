@@ -16,7 +16,13 @@ game_zero
         cmpx #game_flags+10
         blo game_zero
         jsr awards_reset
+        ifdef PHASE4_DISK
+        lda pres_round
+        inca
+        sta round_no
+        else
         inc round_no
+        endc
         jsr round_objects
         jsr game_life
         lda #170

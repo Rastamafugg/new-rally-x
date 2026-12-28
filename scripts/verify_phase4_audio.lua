@@ -259,11 +259,19 @@ emu.register_frame_done(function()
     check(#refs >= 10, "Expansion taps missing")
     if frames == 180 then emu.keypost('LOADM"NRALLYX":EXEC\n') end
     if not live then
+        if b(0xffa0)&63 == 0x38 and b(0xffa1)&63 == 0x39
+           and b(0x153e) == 1 and b(0x1530) == 0 and b(0x1535) == 0 and b(symbols.tick) < 5 then
+            space:set_value(1)
+        end
         if b(0xffa0)&63 ~= 0x38 or b(0xffa1)&63 ~= 0x39
            or b(symbols.aud_mask) ~= config.mask or not (b(symbols.tick) >= 5 and b(symbols.tick) < 128) then
             if frames == 5600 then
-                check(false, string.format("Boot or inventory timeout: mask=%02x source=%d PC=%04x",
-                    b(symbols.aud_mask), b(symbols.aud_source), cpu.state.PC.value))
+                check(false, string.format("Boot or inventory timeout: mask=%02x source=%d PC=%04x menu=%d lock=%d input=%02x tick=%d selected=%d",
+                    b(symbols.aud_mask), b(symbols.aud_source), cpu.state.PC.value,
+                    b(0x153e),b(0x1535),b(0x153d),b(symbols.tick),b(0x1531))
+                    ..string.format(" S=%04x stack=%04x,%04x,%04x,%04x CC=%02x maps=%02x,%02x,%02x active=%d",
+                    cpu.state.S.value,word(cpu.state.S.value),word(cpu.state.S.value+2),word(cpu.state.S.value+4),word(cpu.state.S.value+6),flags.value,
+                    b(0xffa0),b(0xffa5),b(0xffa6),b(symbols.aud_active)))
             end
             return
         end

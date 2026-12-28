@@ -16,6 +16,30 @@ case ${1:-check-env} in
     shift
     python3 scripts/verify_phase4_disk.py "$@"
     ;;
+  phase4-disk-run)
+    shift
+    preset=${PHASE4_AUDIO_PRESET:-dac}
+    if [[ ${1:-} == --preset ]]; then
+      preset=${2:?--preset requires dac, gmc, mpi, orchestra90 or null-audio}
+      shift 2
+    fi
+    hardware=(-cart rsdos)
+    audio=()
+    case ${preset,,} in
+      dac) ;;
+      null-audio) audio=(-ao null) ;;
+      orchestra90|orchestra-90|orch90)
+        hardware=(-cart mpi -mpi-slot 3 -mpi-load-cart 3=rsdos -mpi-load-cart 0=orch90) ;;
+      gmc|mpi)
+        : "${PHASE4_GMC_ROM:?Set PHASE4_GMC_ROM to the local GMC cartridge ROM}"
+        hardware=(-cart phase4-gmc -cart-type gmc -cart-rom "$PHASE4_GMC_ROM"
+          -cart mpi -mpi-slot 3 -mpi-load-cart 0=phase4-gmc -mpi-load-cart 3=rsdos) ;;
+      *) echo "Unknown Phase 4 audio preset: $preset" >&2; exit 2 ;;
+    esac
+    exec "$emulator" -machine coco3 -ram 512 "${hardware[@]}" -tv-input rgb \
+      "${audio[@]}" -load-fd0 "$PWD/build/nrallyx-phase4.dsk" \
+      -type $'LOADM"NRALLYX":EXEC\r' "$@"
+    ;;
   phase4)
     MAZE_PHASE4=1 MAZE_DEMO=1 bash scripts/build.sh scroll-demo
     ;;
@@ -83,7 +107,7 @@ case ${1:-check-env} in
     python3 scripts/verify_scroll_demo.py "$@"
     ;;
   *)
-    echo "Usage: bash scripts/build.sh {check-env|phase4|phase4-run|phase4-test|phase4-disk|phase4-disk-test|round1|round1-run|round1-test|maze-pickup|maze-pickup-run|maze-pickup-test|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
+    echo "Usage: bash scripts/build.sh {check-env|phase4|phase4-run|phase4-test|phase4-disk|phase4-disk-run|phase4-disk-test|round1|round1-run|round1-test|maze-pickup|maze-pickup-run|maze-pickup-test|maze-capacity|maze-capacity-test|maze-capacity-run|maze-demo|maze-demo-run|maze-demo-verify|maze-demo-stress|scroll-demo|scroll-demo-run|scroll-demo-verify}" >&2
     exit 2
     ;;
 esac

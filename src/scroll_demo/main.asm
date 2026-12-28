@@ -37,6 +37,7 @@ RUNTIME_ROM equ $0200
         ifdef PHASE4_DISK
         include "disk_layout.inc"
         include "disk_audio_layout.inc"
+        include "disk_presentation_layout.inc"
         include "disk_text_save.inc"
         ifgt DISK_TEXT_SAVE_END-($a000+DISK_VECTORS)
         error "Owner 1 text save overlaps fixed interrupt code"
@@ -396,6 +397,7 @@ p4_copy_sprite_word
         blo p4_copy_sprite_tail
         endc
         endc
+disk_game_restart
         ldx #0
 clear_dp
         clr ,x+
@@ -404,6 +406,11 @@ clear_dp
         inc radar_flash
         ifdef PHASE4
         inc hud_mode           ; Dark is the boot theme.
+        ifdef PHASE4_DISK
+        lda pres_theme
+        eora #1
+        sta hud_mode
+        endc
         endc
         clr state_a+valid
         clr state_b+valid
@@ -518,6 +525,8 @@ gameplay_visible
         lda #aud_off
         sta aud_active
         jsr disk_audio_switch
+        lda #2
+        sta pres_mode
         endc
         lda #VBORD
         sta GIRQ
@@ -581,6 +590,11 @@ wait_blank
         rts
 
 frame_start
+        ifdef PHASE4_DISK
+        lda game_state
+        cmpa #4
+        lbeq disk_game_return
+        endc
         tst profiler
         beq no_profile_start
         lda #$36
@@ -591,6 +605,12 @@ no_profile_start
         endc
         ifdef MAZE
         jsr input
+        ifdef PHASE4_DISK
+        tst pres_attract
+        beq disk_player_frame
+        jsr disk_attract_input
+disk_player_frame
+        endc
         jsr simulation
         ifdef PICKUP
         jsr pickup_check
@@ -1438,6 +1458,10 @@ input
         ; Read each keyboard column once, including T on column four.
         include "maze_keys.inc"
         ifdef PHASE4_DISK
+        tst pres_control
+        beq disk_keyboard_control
+        jsr disk_game_joystick
+disk_keyboard_control
         jsr disk_audio_credits
         endc
         else

@@ -157,7 +157,10 @@ emu.register_frame_done(function()
         for addr = 0x0f01, 0x0f0a do w(addr, 0) end
         monitor_gameplay()
     end
-    if age == 0 and b(7) < 4 then return end
+    if age == 0 and (b(0x153e)==1 or b(7) < 4) then
+        space:set_value(b(0x153e)==1 and b(0x1535) == 0 and 1 or 0)
+        return
+    end
     age = age+1
     local top = word(0x37)//8
     if prev_y and prev_y >= 84 and top < 84 then crossed = true end

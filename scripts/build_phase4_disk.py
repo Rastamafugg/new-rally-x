@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 import zlib
 
 from build_phase4_audio import compile_audio
+from build_phase4_presentation import generate as generate_presentation
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -281,7 +282,19 @@ def compile_gameplay():
         raise ValueError("XOR theme patches overlap the end of page 3D")
     if len(pages[0x3d]) > 0xda0:
         raise ValueError("Page 3D car routines exceed $0D9F")
-    pages[0x3d] = (pages[0x3d].ljust(0x1000, b"\0") + b"\x39").ljust(0x1c00, b"\0") + patch
+    presentation = generate_presentation(work)
+    (work / "presentation-imports.inc").write_text("".join(
+        f"{name} equ ${symbols[name]:04x}\n" for name in (
+            "score", "keyboard_init", "wait_fresh_blank", "disk_audio_post",
+            "disk_audio_service", "disk_audio_switch", "disk_audio_next_source",
+            "disk_audio_compare_joystick")))
+    menu, menu_symbols = assemble(work, "disk_presentation", SOURCE / "disk_presentation.asm")
+    if len(menu) > 0xc00:
+        raise ValueError("Presentation exceeds $3D:$1000-$1BFF")
+    presentation.update(bytes=len(menu), headroom_bytes=0xc00-len(menu), symbols=menu_symbols,
+                        code_bytes=menu_symbols['pres_code_end']-0xd000,
+                        data_bytes=menu_symbols['pres_end']-menu_symbols['pres_font_end'])
+    pages[0x3d] = (pages[0x3d].ljust(0x1000, b"\0") + menu).ljust(0x1c00, b"\0") + patch
 
     text_save_end = symbols["DISK_TEXT_SAVE_END"] - 0xa000
     static_save_end = 0x1500 + (work / "hud.bin").stat().st_size // 3
@@ -290,6 +303,7 @@ def compile_gameplay():
     return pages, {
         "symbols": symbols,
         "audio": audio,
+        "presentation": presentation,
         "car_draw_bytes": car_sizes,
         "theme_patch_bytes": len(patch),
         "light_sha256": light_hashes,

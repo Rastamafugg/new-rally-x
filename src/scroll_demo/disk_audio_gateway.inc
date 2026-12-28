@@ -159,6 +159,84 @@ disk_joy_axis_b
         stb $ff23
         sta 1,s
         puls cc,d,pc
+; Gameplay directions use left/right/up/down = 1/2/4/8, smoke = 16.
+; Use the same comparator transaction as the menu, preserving audio routing.
+disk_game_joystick
+        clr keys
+        clra
+        ldb #80
+        jsr disk_audio_compare_joystick
+        tsta
+        bne disk_game_x_high
+        lda #1
+        sta keys
+disk_game_x_high
+        clra
+        ldb #176
+        jsr disk_audio_compare_joystick
+        tsta
+        beq disk_game_y_low
+        lda #2
+        sta keys
+disk_game_y_low
+        lda #1
+        ldb #80
+        jsr disk_audio_compare_joystick
+        tsta
+        bne disk_game_y_high
+        lda keys
+        ora #4
+        sta keys
+disk_game_y_high
+        lda #1
+        ldb #176
+        jsr disk_audio_compare_joystick
+        tsta
+        beq disk_game_button
+        lda keys
+        ora #8
+        sta keys
+disk_game_button
+        lda #$ff
+        sta $ff02
+        lda $ff00
+        anda #5
+        cmpa #5
+        beq disk_game_joy_done
+        lda keys
+        ora #16
+        sta keys
+disk_game_joy_done
+        rts
+; Deterministic attract driving with a finite timeout and immediate key exit.
+disk_attract_input
+        lda keys
+        bne disk_attract_exit
+        ldd pres_idle
+        addd #1
+        std pres_idle
+        cmpd #600
+        bhs disk_attract_exit
+        lsrb
+        lsrb
+        lsrb
+        lsrb
+        lsrb
+        andb #3
+        ldx #disk_attract_directions
+        lda b,x
+        sta keys
+        lda #16
+        sta pressed
+        rts
+disk_attract_exit
+        clr keys
+        clr pressed             ; do not let game-over's legacy restart consume Fire
+        lda #4
+        sta game_state
+        rts
+disk_attract_directions
+        fcb 4,2,8,1
 disk_audio_gate_end
         ifgt disk_audio_gate_end-(DISK_GATEWAYS+$200)
         error "Audio gateways exceed fixed RAM"

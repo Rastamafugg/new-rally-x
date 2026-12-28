@@ -1,5 +1,12 @@
 ; A = tile row, B = tile column. Return X in the $8000 tile aperture.
 ; Carry set means outside the map. Y, U and DP are preserved.
+; Presentation never executes out of a remapped framebuffer aperture.
+disk_game_return
+        lda #DISK_CARS_3
+        sta MMU+6
+        jsr $c003+DISK_PRESENTATION
+        jmp disk_game_restart
+
 disk_tile_address
         cmpb #DISK_TILE_PITCH
         bhs disk_tile_outside

@@ -9,6 +9,7 @@ import shutil
 import struct
 import subprocess
 import zlib
+import random
 
 from build_phase4_disk import (
     FIXTURE_OUTPUT, HEADER, IMAGE, IMAGE_BYTES, OUTPUT, PAGES, PAGE_BYTES, RECORD, SECTOR_BYTES,
@@ -332,6 +333,56 @@ def verify_gameplay_mame(mame, rompath, image, output, pages, gameplay, light):
     print("Zero gameplay writes to $FF40, $FFDE and $FFDF")
 
 
+def verify_presentation_mame(mame, rompath, image, output, gameplay):
+    work = output / ("presentation-modern" if Path(mame).suffix.lower()=='.exe' else "presentation")
+    work.mkdir(exist_ok=True)
+    local_image=work/image.name
+    shutil.copyfile(image,local_image)
+    symbols = dict(gameplay['symbols'], **gameplay['presentation']['symbols'])
+    lua = work/'verify.lua'
+    rng = random.Random(0x5123d)
+    (work/'random-low.bin').write_bytes(bytes(rng.randrange(256) for _ in range(0xb00)))
+    (work/'random-settings.bin').write_bytes(bytes(rng.randrange(256) for _ in range(0xe0)))
+    lua.write_text('local s = {' + ','.join(f'{k}={v}' for k,v in symbols.items()) + '}\n'
+        + 'local m = type(manager.machine)=="function" and manager:machine() or manager.machine\n'
+          'local dbg = type(m.devices[":maincpu"].debug)=="function" and m.devices[":maincpu"]:debug() or m.devices[":maincpu"].debug\n'
+          'dbg:bpset(0x2000, '
+          '\"(b@ffa0&3f)==38 && (b@ffa1&3f)==39 && s==1fff\", '
+          '\"load random-low.bin,0,b00;load random-settings.bin,1520,e0;g\")\n'
+        + Path(__file__).with_name('verify_phase4_presentation.lua').read_text())
+    result = subprocess.run([mame,'coco3','-ram','512K','-rompath',str(rompath),
+        '-flop1',str(local_image),'-video','none','-sound','none','-nothrottle',
+        '-noreadconfig','-debug','-debugger','none','-log','-seconds_to_run','240',
+        '-autoboot_delay','0','-autoboot_script',str(lua)],cwd=work,
+        stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120)
+    log=work/'mame-presentation.log'
+    log.write_text(result.stdout)
+    for line in result.stdout.splitlines():
+        if line.startswith('PRESENTATION_'): print(line)
+    require(result.returncode==0 and 'PRESENTATION_OK' in result.stdout
+            and 'PRESENTATION_FAIL' not in result.stdout, f'Presentation verification failed. See {log}')
+    require('PRESENTATION_PORT_WRITE' not in (work/'error.log').read_text(),
+            'Presentation/gameplay cycle wrote a ROM control port')
+
+
+def verify_presentation(pages, gameplay):
+    menu = gameplay['presentation']
+    symbols = menu['symbols']
+    size = symbols['pres_end']-0xd000
+    require(0 < size == menu['bytes'] <= 0xc00 and menu['headroom_bytes']==0xc00-size,
+            'Presentation exceeds its page 3D reservation')
+    require(symbols['pres_code_end']==symbols['pres_font']
+            and symbols['pres_font_end']-symbols['pres_font']==menu['font_bytes'],
+            'Presentation code/font boundaries disagree')
+    require(pages[0x3d][0x1000]==0x7e and pages[0x3d][0x1003]==0x7e
+            and not any(pages[0x3d][0x1000+size:0x1c00]),
+            'Presentation entry points or headroom damaged')
+    require(gameplay['car_draw_bytes']['3D']<=0xda0 and menu['screen_count']==6,
+            'Presentation overlaps sprites or has missing screens')
+    print(f"Presentation {size}/3072 bytes ({menu['headroom_bytes']} free), "
+          f"code {menu['code_bytes']}, original glyphs {menu['font_bytes']}, data {menu['data_bytes']}")
+
+
 
 def verify_expansion_audio(mame, rompath, image, output, page, gameplay):
     """MAME 0.277+ has an SSC and Orchestra-90 plus Lua bus taps for AY."""
@@ -446,6 +497,7 @@ def main():
     parser.add_argument("--audio-mame", help="MAME 0.277+ executable for expansion and timing checks")
     parser.add_argument("--audio-rompath", type=Path, help="ROM directory for expansion checks")
     parser.add_argument("--audio-only", action="store_true", help="skip legacy gameplay emulation")
+    parser.add_argument("--presentation-only", action="store_true", help="run native menu emulation without legacy gameplay")
     args = parser.parse_args()
     if args.audio_only and (not args.audio_mame or args.host_only or args.fixture):
         parser.error("--audio-only requires --audio-mame and a gameplay disk")
@@ -485,9 +537,12 @@ def main():
         verify_audio(pages, manifest)
         verify_cartridges()
         gameplay = manifest["gameplay"]
+        verify_presentation(pages, gameplay)
         light = verify_themes(pages, gameplay)
         if not args.host_only and not args.audio_only:
-            verify_gameplay_mame(args.mame, args.rompath.resolve(), image, output, pages, gameplay, light)
+            verify_presentation_mame(args.mame, args.rompath.resolve(), image, output, gameplay)
+            if not args.presentation_only:
+                verify_gameplay_mame(args.mame, args.rompath.resolve(), image, output, pages, gameplay, light)
         if args.audio_mame and not args.host_only:
             verify_expansion_audio(args.audio_mame, (args.audio_rompath or args.rompath).resolve(),
                                    image, output, pages[0x32], gameplay)

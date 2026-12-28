@@ -38,6 +38,9 @@ aw_reset_digit
         decb
         bne aw_reset_digit
         lda #3
+        ifdef PHASE4_DISK
+        adda pres_lives
+        endc
         sta lives
         clr aw_life_bits
         jmp awards_life
@@ -307,6 +310,9 @@ aw_score_added
 
 ; Default schedule: one life at 20,000 and one at 80,000, once each per game.
 aw_check_lives
+        ifdef PHASE4_DISK
+        jmp disk_bonus_check
+        endc
         lda aw_life_bits
         bita #1
         bne aw_check_80k
@@ -342,6 +348,45 @@ aw_award_80k
         sta aw_life_bits
 aw_check_done
         rts
+
+        ifdef PHASE4_DISK
+; Thresholds are in ten-thousand units. Spec DIP 00 disables awards;
+; 02/04/06 give 20K then 80/100/120K with 3 lives, 20/40/60K with 4.
+disk_bonus_check
+        lda pres_bonus
+        beq aw_check_done
+        ldb #2
+        tst pres_lives
+        beq disk_bonus_first
+        tfr a,b
+        lslb
+disk_bonus_first
+        lda #1
+        bsr disk_bonus_threshold
+        tst pres_lives
+        bne aw_check_done
+        ldb pres_bonus
+        lslb
+        addb #6
+        lda #2
+disk_bonus_threshold
+        bita aw_life_bits
+        bne aw_check_done
+        pshs a,b
+        lda score
+        ldb #10
+        mul
+        addb score+1
+        cmpb 1,s
+        blo disk_bonus_no
+        lda ,s
+        ora aw_life_bits
+        sta aw_life_bits
+        inc lives
+        AUD_CUE AUD_LIFE
+disk_bonus_no
+        puls a,b,pc
+        endc
 
 aw_drain_periods
         fcb 9,9,7,8,8,7,7,7,6,6,6,6,6,6,6,5,5,5,5
