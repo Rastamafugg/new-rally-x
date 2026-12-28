@@ -18,7 +18,7 @@ Options commit at the next game boundary. Lives and bonus schedules follow
 the port options in `spec/options-debug.json`: Off; 20K/80K, 20K/100K,
 or 20K/120K with three starting lives; 20K, 40K, or 60K with four.
 Starting Round is selected before placement. Controls displays the active
-keyboard bindings; the control-device option selects keyboard or the right
+keyboard or joystick bindings; the control-device option selects keyboard or the right
 joystick for gameplay. Sound settings apply immediately through the fixed
 audio gateway. Waveform is editable only for DAC and Orchestra-90; other
 active backends display 1-bit or Native. Off disables all dependent rows.

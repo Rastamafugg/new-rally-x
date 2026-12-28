@@ -411,6 +411,19 @@ pres_row_colour
         sta pres_ink
         pshs x,u
         ldy ,u
+        lda pres_screen
+        cmpa #3
+        bne pres_binding_ready
+        tst pres_control
+        beq pres_binding_ready
+        ldb pres_paint
+        cmpb #5
+        bhs pres_binding_ready
+        ldy #pres_joy_controls
+        lslb
+        clra
+        ldy d,y
+pres_binding_ready
         jsr pres_text
         puls x,u
         leax 60,x              ; value starts at column 17

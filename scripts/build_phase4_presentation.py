@@ -74,6 +74,7 @@ def generate(work):
     values('pres_bonus_four',['OFF','20K','40K','60K'])
     values('pres_round_values',[str(i) for i in range(1,20)])
     values('pres_controls',['KEYBOARD','JOYSTICK'])
+    values('pres_joy_controls',['UP AXIS','DOWN AXIS','LEFT AXIS','RIGHT AXIS','SMOKE FIRE'])
     values('pres_sources',['GMC','PB1','DAC','ORCH-90','OFF','AY','SSC'])
     values('pres_waves',['TRIANGLE','SQUARE'])
     values('pres_octaves',['NORMAL','-1 OCTAVE'])
