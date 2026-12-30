@@ -181,6 +181,7 @@ emu.register_frame_done(function()
     if status >= 0xe1 and status <= 0xe6 and frames > 180
         and pc.value >= 0x8000 and mem:read_u8(0x2600) == 0x34
         and (mem:read_u8(0xffa1) & 0x3f) == 0x39 then
+        assert((mem:read_u8(0xffa2) & 0x3f) == 0x3a, "Loader did not restore BASIC PAR2")
         print(string.format("Loader status %02X", status))
         m:exit()
     end

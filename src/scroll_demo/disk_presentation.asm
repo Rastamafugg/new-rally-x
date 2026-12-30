@@ -162,7 +162,14 @@ pres_paint_next
         andcc #$af
 pres_loop
         jsr wait_fresh_blank
+        lda aud_source
         jsr disk_audio_service
+        cmpa aud_source
+        beq pres_read_input
+        lda pres_screen
+        cmpa #2
+        beq pres_paint_all     ; an asynchronous SSC failure selected Off
+pres_read_input
         jsr pres_read
         sta pres_input
         bita #16

@@ -18,7 +18,9 @@ local function rt(start, finish, name, cb)
 end
 
 local flags = cpu.state.CC
-local select, firq_enable = 0x33, 0
+local select, firq_enable, init0 = 0x33, 0, 0
+local basic_par2, disk_calls = nil, 0
+local ssc_field, ssc_first, ssc_modes, ssc_min = nil, false, 0, nil
 local probe, live = false, false
 local probe_hits = {}
 local forbidden, sample_writes, port_writes = 0, 0, 0
@@ -38,6 +40,15 @@ local test_ay = {}
 local ay_index = 0
 local no_ssc_ready = false
 
+wt(0xff90, 0xff90, "GIME INIT0", function(_, data) init0 = data end)
+wt(0x00ea, 0x00ea, "Disk BASIC operation", function(_, data)
+    local pc = cpu.state.PC.value
+    if pc < 0x2600 or pc >= 0x3500 or data ~= 2 then return end
+    local par2 = b(0xffa2) & 63
+    basic_par2 = basic_par2 or par2
+    check(par2 == basic_par2, "DSKCON entered with the staging window mapped")
+    disk_calls = disk_calls+1
+end)
 wt(0xff7f, 0xff7f, "MPI selection", function(_, data)
     select = data & 0x33
 end)
@@ -48,6 +59,7 @@ wt(0xffde, 0xffdf, "ROM mode", function(addr)
 end)
 wt(0xff40, 0xff41, "GMC and FDC", function(addr)
     if probe and addr == 0xff40 then
+        check(init0 & 4 ~= 0, "Probe ran with SCS disabled")
         local slot = select & 3
         probe_hits[slot] = (probe_hits[slot] or 0)+1
     end
@@ -74,7 +86,31 @@ end)
 rt(0xff5d, 0xff5d, "Ladybug AY readback", function()
     if config.ay and select & 3 == config.ay then return test_ay[ay_index] or 0 end
 end)
-wt(0xff7e, 0xff7e, "SSC command", function()
+wt(0xff7d, 0xff7d, "SSC reset", function(_, data)
+    local pc = cpu.state.PC.value
+    if probe or (pc >= 0xa000 and pc < 0xc000) then
+        check(init0 & 4 ~= 0, "SSC reset with SCS disabled")
+        if not probe and data == 0 then
+            ssc_field, ssc_first = b(symbols.fields), true
+        end
+    end
+end)
+wt(0xff7e, 0xff7e, "SSC command", function(_, data)
+    local pc = cpu.state.PC.value
+    if pc >= 0xa000 and pc < 0xc000 then
+        check(init0 & 4 ~= 0 and select & 0x30 == 0x30, "SSC command with incorrect SCS or CTS")
+        check(b(0xff01) & 8 == 0 and b(0xff03) & 8 ~= 0 and b(0xff23) & 8 ~= 0,
+              "SSC command without cartridge analog audio enabled")
+        if ssc_first then
+            local elapsed = (b(symbols.fields)-ssc_field) & 255
+            check(data == 0xaf and elapsed >= 4, "SSC command sent before four field edges")
+            ssc_modes = ssc_modes+1
+            ssc_min = math.min(ssc_min or elapsed, elapsed)
+            ssc_first = false
+        else
+            check(ssc_field ~= nil, "SSC command without a prior reset")
+        end
+    end
     if live then port_writes = port_writes+1 end
 end)
 rt(0xff7e, 0xff7e, "SSC timeout fixture", function()
@@ -283,6 +319,7 @@ emu.register_frame_done(function()
             check(actual == (config.slots[id] or 255), "Incorrect probe slot for source "..id)
             inventory[#inventory+1] = string.format("%02x", actual)
         end
+        check(disk_calls > 2, "Disk BASIC PAR2 check did not observe payload calls")
         check(next(probe_hits) ~= nil, "Expansion scan did not touch any non-FDC slots")
         check(probe_hits[3] == nil, "Expansion probe touched the boot FDC slot")
         if config.skip then check(probe_hits[config.skip] == nil, "DECB ROM signature not skipped") end
@@ -339,6 +376,10 @@ emu.register_frame_done(function()
             end
             if source == 0 or source == 5 or source == 6 then
                 check(port_writes > 0, "PSG did not publish any registers")
+            end
+            if source == 6 then
+                check(ssc_modes > 0 and not ssc_first, "SSC direct-register mode was not reached")
+                print(string.format("AUDIO_SSC modes=%d min_reset_fields=%d", ssc_modes, ssc_min))
             end
             if source == 4 then check(port_writes == 0, "Off wrote to PSG hardware") end
             if gmc_gap then check(gmc_gap >= 16, "GMC writes too close") end

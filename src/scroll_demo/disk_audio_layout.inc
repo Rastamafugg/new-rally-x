@@ -26,6 +26,9 @@ aud_credit_keys equ aud_pub_mix+2
 aud_start_pending equ aud_credit_keys+1
 aud_record      equ aud_start_pending+1 ; six unpacked digits
 aud_wave_active equ aud_record+6
+aud_ssc_pending equ aud_wave_active+1
+aud_ssc_field   equ aud_ssc_pending+1
+aud_ssc_settle  equ 4               ; video field edges after reset release
 aud_ticks       equ $0f10
 aud_seen        equ aud_ticks+2     ; accepted starts per cue (mod 256)
 aud_tracks      equ aud_seen+16     ; 16 [next,duration,note,level,param,pad]
@@ -55,6 +58,9 @@ AUD_SMOKE       equ $0d
 AUD_SPECIAL     equ $0e
 AUD_START       equ $0f
 
+        ifge aud_ssc_field-aud_ticks
+        error "Audio settings state overlaps sequencer state"
+        endc
         ifgt aud_tracks_end-$1000
         error "Audio state exceeds fixed RAM"
         endc

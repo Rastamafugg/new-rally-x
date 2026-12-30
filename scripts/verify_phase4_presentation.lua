@@ -41,6 +41,10 @@ local function page(p,off,len)
     for a=0x4000+off,0x4000+off+len-1 do data[#data+1]=string.char(b(a)) end
     w(0xffa2,old) return table.concat(data)
 end
+local function menu_row(index)
+    local offset=(8+2*index)*1024
+    return page(offset//8192,offset%8192,1024)
+end
 local function guards()
     for _,p in ipairs({0x3e,0x3f}) do
         check(page(p,0x10f0,16)==string.rep(string.char(0xa5),16),"Owner underrun")
@@ -67,7 +71,18 @@ local task=coroutine.create(function()
     key(down) key(enter) check(b(s.pres_bonus)==2,"Bonus selection failed")
     key(down) key(enter) key(enter) key(enter)
     check(b(s.pres_round)==3,"Starting round selection failed")
-    key(down) key(down) key(enter) screen(2)
+    key(down) key(down)
+    local options_rows={}
+    for index=0,6 do options_rows[index]=menu_row(index) end
+    check(options_rows[5]~=string.rep(string.char(0),1024)
+        and options_rows[6]~=string.rep(string.char(0),1024),"Options-only rows were not populated")
+    key(enter) screen(2)
+    check(b(s.pres_count)==5 and b(s.pres_select)==0,"Incorrect Sound selection bounds")
+    for index=5,6 do
+        check(menu_row(index)==string.rep(string.char(0),1024),"Options row leaked onto Sound")
+    end
+    key(up) check(b(s.pres_select)==4,"Sound Up did not wrap to Back")
+    key(down) check(b(s.pres_select)==0,"Sound Down did not wrap to Source")
     -- Stock DAC -> Off -> PB1 -> DAC, skipping undetected expansions.
     key(enter) check(b(s.aud_source)==4,"Source did not select Off")
     key(down) key(enter) check(b(s.aud_wave)==0,"Off waveform was editable")
@@ -80,7 +95,41 @@ local task=coroutine.create(function()
     key(down) key(enter) check(b(s.aud_octave)==1,"Octave selection failed")
     key(down) key(enter) check(b(s.aud_mix)==1,"Mix selection failed")
     check(b(s.aud_seen+6)>0,"Sound previews were not serviced")
-    key(back) screen(1) key(back) screen(0)
+    if modern then
+        key(up) key(up) key(up) key(enter)
+        check(b(s.aud_source)==4,"Timeout fixture did not start from Off")
+        local off_rows={}
+        for index=0,4 do off_rows[index]=menu_row(index) end
+        local mask=b(s.aud_mask)
+        w(s.aud_mask,mask|0x40)
+        local polls=0
+        local tap=mem:install_read_tap(0xff7e,0xff7e,"SSC not ready",function()
+            polls=polls+1
+            return 0x1f
+        end)
+        key(enter)
+        tap:remove()
+        w(s.aud_mask,mask)
+        check(polls>0 and b(s.aud_source)==4,"SSC timeout did not return to Off")
+        for index=0,4 do
+            check(menu_row(index)==off_rows[index],"SSC timeout left stale Sound row "..index)
+        end
+        print("PRESENTATION_SSC timeout restored Off bitmap")
+        key(enter) key(enter)
+        check(b(s.aud_source)==2,"Timeout fixture did not restore DAC")
+    end
+    key(back) screen(1)
+    check(b(s.pres_count)==7 and b(s.pres_select)==0,"Back did not restore Options")
+    -- Selection moves from Sound to the first row, changing those highlights.
+    for _,index in ipairs({1,2,3,4,6}) do
+        check(menu_row(index)==options_rows[index],"Back did not restore Options row "..index)
+    end
+    key(down) key(down) key(down) key(down) key(down)
+    for index=0,6 do
+        check(menu_row(index)==options_rows[index],"Restored Options bitmap mismatch on row "..index)
+    end
+    key(enter) screen(2) key(up) key(enter) screen(1)
+    key(back) screen(0)
     key(down) key(down) key(enter) screen(3)
     key(back) screen(0)
     key(down) key(down) key(down) key(enter) screen(4)

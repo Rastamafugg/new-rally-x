@@ -6,3 +6,4 @@ Thumbs.db
 *.rom
 *.tiled-session
 *.tmx.autosave
+cfg/

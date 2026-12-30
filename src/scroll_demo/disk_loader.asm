@@ -286,12 +286,19 @@ sector_done
 disk_read
         std DCTRACK
         stx DCBUF
+        ; Disk BASIC owns PAR2 during DSKCON. Resume staging on return.
+        lda MMU+2
+        pshs a
+        lda saved_window
+        sta MMU+2
         lda #2
         sta DCOP
         clr DCDRIVE
         jsr [DSKCON]
         tst DCSTAT
-        bne bad_io
+        bne bad_io             ; failed restores BASIC's PAR2 and stack
+        puls a
+        sta MMU+2
         rts
 
 ; IEEE CRC-32. The reflected state is stored most significant byte first.

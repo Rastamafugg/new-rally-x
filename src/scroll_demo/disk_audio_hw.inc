@@ -7,6 +7,7 @@ audio_switch
         lda $ff93
         lda #$6c
         sta $ff90
+        clr aud_ssc_pending
         clr aud_level
         clr aud_step
         clr aud_step+1
@@ -31,16 +32,18 @@ audio_switch
         cmpa #6
         bne audio_init_ay
         lbsr audio_ssc_reset
-        lda #$af
-        lbsr audio_ssc_send
-        bcs audio_switch_failed
-audio_init_ay
-        lbsr audio_mute_ay
-        bcs audio_switch_failed
-        ldd #$3807              ; disable noise, enable tone on all channels
-        lbsr audio_ay_write
-        bcs audio_switch_failed
+        lda fields
+        sta aud_ssc_field
+        inc aud_ssc_pending
         bra audio_switch_done
+audio_init_ay
+        bsr audio_init_psg
+        bra audio_switch_done
+audio_init_psg
+        lbsr audio_mute_ay
+        bcs audio_hw_done
+        ldd #$3807              ; disable noise, enable tone on all channels
+        lbra audio_ay_write
 audio_init_gmc
         lbsr audio_route_cart
         lbsr audio_mute_gmc
@@ -48,8 +51,6 @@ audio_init_gmc
 audio_init_sampled
         lbsr audio_sampled_init
         bra audio_switch_done
-audio_switch_failed
-        lbsr audio_ssc_reset
 audio_fallback
         lda #aud_off
         sta aud_source
@@ -181,6 +182,21 @@ audio_ssc_reset
         rts
 
 audio_publish
+        tst aud_ssc_pending
+        beq audio_publish_active
+        ; The PIC can report ready before it accepts direct-register mode.
+        ; Keep the mixer and field clock running while the hardware settles.
+        lda fields
+        suba aud_ssc_field
+        cmpa #aud_ssc_settle
+        lblo audio_hw_done
+        lda #$af
+        lbsr audio_ssc_send
+        bcs audio_pub_failed
+        lbsr audio_init_psg
+        bcs audio_pub_failed
+        clr aud_ssc_pending
+audio_publish_active
         lda aud_active
         cmpa #aud_off
         lbeq audio_hw_done
@@ -422,7 +438,7 @@ audio_copy_firq
         std aud_firq_jump+1
         lda #$20
         sta $ff91
-        ldd #893
+        ldd #893                ; 3.579545 MHz / 4000 Hz, less two timer counts
         stb $ff95
         sta $ff94
         lda $ff93
